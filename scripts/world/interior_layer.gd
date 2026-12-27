@@ -249,6 +249,16 @@ func _paint_chapel() -> void:
         draw_rect(Rect2(x+8,55,74,82),Color("#8b679b"))
     texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
     COFFIN_ART.paint(self,order)
+    if not order.is_empty():
+        var memory: Dictionary = COFFIN_ART.LORE.story(str(order.get("id","")))
+        if not memory.is_empty():
+            # Pequena placa de identificação: o homenageado não é o cliente.
+            var label := "Em memória de "+str(memory["name"])
+            var label_width := ThemeDB.fallback_font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x
+            var plaque := Rect2(575.0-label_width*0.5-9.0,420.0,label_width+18.0,25.0)
+            draw_rect(plaque,Color("#302536"))
+            draw_rect(plaque,Color("#97724b"),false,1.0)
+            _text(Vector2(575.0-label_width*0.5,438),label,15,PAPER)
     var flower_colors := [Color("#eee4cd"),Color("#bb5368"),Color("#e9ca73"),Color("#a781cc")]
     var flower: int = int(choices.get("flowers",-1))
     for p in [Vector2(275,245),Vector2(460,310),Vector2(690,310)]:

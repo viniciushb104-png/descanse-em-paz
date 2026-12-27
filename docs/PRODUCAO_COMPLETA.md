@@ -59,3 +59,10 @@ Fechar primeiro um ciclo completo de cremação fictícia da família de Celeste
 - Testes exigem as seis artes, abrem o leitor de cada página de serviço nas três mesas de consulta, alternam as contracapas das duas revistas, retornam à página anterior e confirmam que os recursos do jogo, estoque e casos não mudam.
 - CI #256 (entrega 03) concluído com sucesso, inclusive exportação e publicação Pages. A versão atual deve passar novamente pela compilação e publicação Web.
 - Próximo lote: sprites dos homenageados e melhorias na capela, preservando os cinco pedidos de cada família.
+
+## Entrega 05 — homenageados e despedida visual (27/12/2026)
+- Quatro PNGs independentes originais em assets/sprites/funeral_people, associados à lore existente: Ernesto Vale, Artur, Rosa e Augusto. Sem novo cliente, alteração de orçamento ou alteração dos 20 casos. Identidades visuais criadas a partir da descrição de cada memória (trajes, lírio, broche e relógio).
+- Encaixes internos normalizados por modelo para os 12 caixões, incluindo transparência e margens dos sprites. A placa de memória identifica o homenageado, não o cliente vivo. Ordens genéricas não recebem um personagem inventado.
+- O caixão aberto mostra o homenageado enquanto a despedida não estiver concluída. Após a confirmação já existente de despedida, usa o sprite fechado se disponível, senão a tampa autorizada; a tampa não fica duplicada ao fundo e a pessoa não aparece. Estado derivado da ordem persistida, sem mudanças no formato de save. A capela vazia conserva a demonstração do caixão.
+- Testes cobrem quatro sprites, transparência, encaixe nos 12 modelos, inexistência de pessoa em ordens genéricas e a transição para fechado. Pendências: arte separada de corpo completo fechado/borda dos 12 modelos, mobiliário e cenário navegável da capela; revisão de escala no navegador.
+- Revisão local de composição: Godot gerou uma prancha de inspeção com os 12 caixões e os quatro homenageados alternados; sem sobreposição das bordas nos exemplos. Serenidade permanece com a resolução original inferior às demais artes aprovadas. Suíte local: 26/26. CI #257 (entrega 04) concluído com sucesso.

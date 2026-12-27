@@ -21,6 +21,38 @@ func _initialize() -> void:
         push_error("Encaixe modular ou interacao invalida")
         quit(6)
         return
+    # Quatro homenageados originais, cada um com PNG próprio e fundo transparente.
+    var coffins = preload("res://scripts/systems/coffin_catalog.gd")
+    var seen_people: Dictionary = {}
+    for story_id in lore.STORIES:
+        var case_order := {"id":str(story_id),"progress":{}}
+        var body: Texture2D = art.person_texture(case_order)
+        if body==null or body.resource_path in seen_people or body.get_image().get_pixel(0,0).a!=0.0:
+            push_error("Homenageado ausente, repetido ou sem transparência: "+str(story_id))
+            quit(27)
+            return
+        seen_people[body.resource_path]=true
+        for model in coffins.MODELS:
+            var base: Texture2D = art.model_texture(str(model),"aberto")
+            var area: Rect2 = art.person_area(str(model),base)
+            var body_fit: Rect2 = art.fit(body,area)
+            if not art.OPEN_RECT.encloses(area) or not area.grow(0.01).encloses(body_fit) or body_fit.size.y<65.0 or body_fit.size.x<20.0:
+                push_error("Encaixe inválido: "+str(story_id)+" / "+str(model))
+                quit(28)
+                return
+        case_order["progress"]["wake"]={"choices":{},"received":true,"farewell":true,"done":false}
+        if not art.closed(case_order) or art.person_texture(case_order)!=null:
+            push_error("Caixão não fechou depois da despedida")
+            quit(29)
+            return
+        case_order["progress"]["wake"]["done"]=true
+        if not art.closed(case_order):
+            quit(30)
+            return
+    if art.closed({}) or art.person_texture({})!=null or art.person_texture({"id":"field_unknown","progress":{}})!=null:
+        push_error("Capela sem ordem inventou um homenageado")
+        quit(31)
+        return
     var ultimo_open: Texture2D = art.model_texture("ultimo_suspiro","aberto")
     var ultimo_lid: Texture2D = art.model_texture("ultimo_suspiro","tampa")
     if ultimo_open==null or ultimo_lid==null or ultimo_open.get_image().get_pixel(0,0).a!=0.0 or ultimo_lid.get_image().get_pixel(0,0).a!=0.0:
