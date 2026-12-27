@@ -159,6 +159,9 @@ jobs:
       - name: Validar ciclo atual de sepultamento e integridade de save/estoque
         run: XDG_DATA_HOME="$RUNNER_TEMP/test-production-integrity" bash tools/run_smoke.sh res://tests/production_integrity_smoke.gd
 
+      - name: Validar jornada alternativa Lanternas de Celeste
+        run: XDG_DATA_HOME="$RUNNER_TEMP/test-cremation-journey" bash tools/run_smoke.sh res://tests/cremation_journey_smoke.gd
+
       - name: Exportar versao Web sem threads
         run: |
           set -euo pipefail

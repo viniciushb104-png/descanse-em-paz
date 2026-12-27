@@ -14,6 +14,7 @@ const COFFIN_ART = preload("res://scripts/world/chapel_coffin_art.gd")
 const COFFINS = preload("res://scripts/systems/coffin_catalog.gd")
 const MAGAZINE = preload("res://scripts/systems/funeral_magazine_data.gd")
 const URNS = preload("res://scripts/systems/urn_catalog.gd")
+const CREMATION = preload("res://scripts/systems/cremation_story.gd")
 var urn_stock: Dictionary = {"essencia":1}
 # Encaminhamento paralelo, independente dos 20 casos e da fila de sepultamento.
 var cremation_referral: Dictionary = {}
@@ -499,23 +500,25 @@ func referral_menu() -> void:
     if case_index<3:
         game()._show("Madame Amália Umbra","A Violeta ainda está conhecendo o Empório. Termine o atendimento dela no caso 03; depois teremos uma nova consulta sobre cremação.",[{"text":"Fechar","action":"close"}])
         return
-    if not cremation_referral.is_empty():
-        game()._show("Madame Amália Umbra","O encaminhamento da família de Celeste já está registrado. "+referral_hint(),[{"text":"Fechar","action":"close"}])
+    var status := str(cremation_referral.get("status",""))
+    if status=="waiting":
+        game()._show("Isadora | Família de Celeste",CREMATION.MEMORY+"\n\nTrouxe a pasta CE-027 para a conferência. Entendemos a proposta da urna "+str(cremation_referral.get("name",""))+" (R$ %d), o serviço fictício separado de R$ %d e que a autorização precisa ser verificada por Baltazar. Escolhemos seguir, sem serviços adicionais." % [int(cremation_referral.get("price",0)),CREMATION.SERVICE_PRICE],[{"text":"Registrar concordância e receber pasta","action":"cremation_packet"},{"text":"Aguardar mais um pouco","action":"close"}])
         return
-    game()._show("Família de Celeste","Celeste conversava conosco sobre a vontade de ser cremada. Queremos saber quais são as opções, sem contratar nada antes de conferir os documentos.",[{"text":"Família escolhe conhecer a cremação","action":"cremation_refer"},{"text":"Respeitar o tempo da família","action":"close"}])
+    if status=="ready_delivery":
+        game()._show("Isadora | Família de Celeste","É a lembrança da mamãe. A etiqueta CE-027 confere e a urna é "+str(cremation_referral.get("name",""))+". Vou colocar uma lanterna de papel ao lado dela; a casa vai continuar recebendo luz.\n\nTotal fictício combinado: R$ %d (serviço e urna). Confirme a entrega e registre o atendimento uma única vez." % (CREMATION.SERVICE_PRICE+int(cremation_referral.get("price",0))),[{"text":"Entregar a lembrança e registrar","action":"cremation_deliver"},{"text":"Conferir depois","action":"close"}])
+        return
+    if not cremation_referral.is_empty():
+        game()._show("Madame Amália Umbra",referral_hint(),[{"text":"Fechar","action":"close"}])
+        return
+    game()._show("Família de Celeste",CREMATION.MEMORY+"\n\nCeleste conversava conosco sobre a vontade de ser cremada. Queremos conhecer as opções, sem contratar nada antes de conferir os documentos.",[{"text":"Família escolhe conhecer a cremação","action":"cremation_refer"},{"text":"Respeitar o tempo da família","action":"close"}])
 
 func referral_hint() -> String:
-    match str(cremation_referral.get("status","")):
-        "referred": return "Procure Violeta no Empório para escolher a urna."
-        "quoted": return "Leve a proposta ao escritório de Baltazar."
-        "reviewed": return "Procure Cinério no crematório para triagem."
-        "waiting": return "Encaminhamento registrado; operação aguarda o futuro minigame e autorização."
-    return ""
+    return CREMATION.hint(str(cremation_referral.get("status","")))
 
 func refer_cremation() -> void:
     if room!="funeraria" or case_index<3 or not cremation_referral.is_empty():
         return
-    cremation_referral = {"customer":"Família de Celeste","status":"referred"}
+    cremation_referral = {"id":CREMATION.ID,"customer":CREMATION.FAMILY,"status":"referred"}
     game()._save_game()
     game()._show("Madame Amália Umbra","Encaminhei a família ao Empório. A Violeta conhece urnas como Baltazar conhece planilhas: com entusiasmo preocupante. A escolha não autoriza a cremação.",[{"text":"Ir ao Empório","action":"leave_room"},{"text":"Depois","action":"close"}])
 
@@ -554,14 +557,21 @@ func confirm_urn(id: String) -> void:
     cremation_referral["name"] = model["name"]
     cremation_referral["price"] = model["price"]
     cremation_referral["status"] = "quoted"
+    cremation_referral["packet_step"] = 0
+    cremation_referral["record_step"] = 0
+    cremation_referral["record_mistakes"] = 0
     game()._save_game()
     game()._show("Sra. Violeta","Proposta anotada, sem cobrança nem reserva definitiva. Leve-a ao Baltazar; a urna será separada quando o serviço autorizado estiver pronto para execução.",[{"text":"Ir ao escritório","action":"leave_room"},{"text":"Depois","action":"close"}])
 
 func cremation_office() -> void:
     if room!="office":
         return
-    if str(cremation_referral.get("status",""))!="quoted":
-        game()._show("Baltazar | Cremação","Nenhuma proposta nova para conferência. "+referral_hint(),[{"text":"Fechar","action":"close"}])
+    var status := str(cremation_referral.get("status",""))
+    if status=="packet_ready":
+        cremation_packet_step()
+        return
+    if status!="quoted":
+        game()._show("Baltazar | Cremação",referral_hint(),[{"text":"Fechar","action":"close"}])
         return
     sync_urn_stock()
     if not URNS.can_offer(str(cremation_referral.get("urn","")),urn_stock):
@@ -571,13 +581,95 @@ func cremation_office() -> void:
         return
     game()._show("Baltazar | Cremação","Urna "+str(cremation_referral["name"])+" | R$ %d. Isso é proposta, não licença! Vamos encaminhar o pedido para a triagem de documentos, sem declarar autorização que ainda não existe." % int(cremation_referral["price"]),[{"text":"Registrar encaminhamento para triagem","action":"cremation_review"},{"text":"Depois","action":"close"}])
 
+func cremation_packet_step() -> void:
+    if room!="office" or str(cremation_referral.get("status",""))!="packet_ready":
+        return
+    var step := clampi(int(cremation_referral.get("packet_step",0)),0,CREMATION.PACKET.size())
+    if step>=CREMATION.PACKET.size():
+        game()._show("Baltazar | Pasta CE-027","Os três registros ficcionais foram conferidos. Não confunda esta simulação com requisitos legais reais. A ordem pode seguir para Cinério.",[{"text":"Liberar ordem autorizada","action":"cremation_authorize"},{"text":"Depois","action":"close"}])
+        return
+    var item: Dictionary = CREMATION.PACKET[step]
+    var opts: Array = []
+    for i in item["options"].size():
+        opts.append({"text":item["options"][i],"action":"cremation_pick_"+str(i)})
+    opts.append({"text":"Guardar e voltar","action":"close"})
+    game()._show("Baltazar | "+str(item["title"]),"%d/3 registros conferidos.\n\n%s" % [step,item["clue"]],opts)
+
+func cremation_pick(index: int) -> void:
+    if room!="office" or str(cremation_referral.get("status",""))!="packet_ready":
+        return
+    var step := int(cremation_referral.get("packet_step",0))
+    if step<0 or step>=CREMATION.PACKET.size():
+        return
+    if index!=int(CREMATION.PACKET[step]["correct"]):
+        game()._show("Baltazar | Registro divergente","Não podemos avançar com uma pasta que não confere. Leia a pista e tente outra vez. Nenhum serviço foi liberado.",[{"text":"Rever registro","action":"cremation_packet_resume"},{"text":"Depois","action":"close"}])
+        return
+    cremation_referral["packet_step"]=step+1
+    game()._save_game()
+    cremation_packet_step()
+
 func cremation_triage() -> void:
     if room!="crematorio":
         return
-    if str(cremation_referral.get("status",""))!="reviewed":
-        game()._show("Seu Cinério Brasa","Nenhuma proposta nova para triagem. "+referral_hint(),[{"text":"Fechar","action":"close"}])
+    var status := str(cremation_referral.get("status",""))
+    if status=="reviewed":
+        game()._show("Seu Cinério Brasa","Recebi a proposta da família de Celeste. Antes de qualquer serviço, precisamos da documentação e da autorização aplicáveis. Minha fornalha tem paciência; a lei não aceita atalhos.",[{"text":"Registrar pedido e aguardar documentos","action":"cremation_wait"},{"text":"Consultar referência","action":"legal_cremacao"},{"text":"Depois","action":"close"}])
+    elif status=="authorized":
+        game()._show("Seu Cinério Brasa","A pasta CE-027 foi conferida no escritório. Vamos separar a urna aprovada, confirmar a identificação e concluir o livro de registros fictício. Nenhum procedimento técnico real é representado.",[{"text":"Separar a urna e iniciar registros","action":"cremation_reserve"},{"text":"Depois","action":"close"}])
+    elif status=="reserved":
+        game()._show("Seu Cinério Brasa","A urna está separada. Confira os registros de Celeste; nenhum outro atendimento pode usar essa unidade.",[{"text":"Retomar livro de rastreabilidade","action":"cremation_records"},{"text":"Depois","action":"close"}])
+    else:
+        game()._show("Seu Cinério Brasa",referral_hint(),[{"text":"Fechar","action":"close"}])
+
+func cremation_reserve() -> void:
+    if room!="crematorio" or str(cremation_referral.get("status",""))!="authorized":
         return
-    game()._show("Seu Cinério Brasa","Recebi a proposta da família de Celeste. Antes de qualquer serviço, precisamos da documentação e da autorização aplicáveis. Minha fornalha tem paciência; a lei não aceita atalhos.",[{"text":"Registrar pedido e aguardar autorização","action":"cremation_wait"},{"text":"Consultar referência","action":"legal_cremacao"},{"text":"Depois","action":"close"}])
+    var id := str(cremation_referral.get("urn",""))
+    sync_urn_stock()
+    if not URNS.can_offer(id,urn_stock) or not take_urn(id):
+        cremation_referral["status"]="referred"
+        game()._save_game()
+        game()._show("Seu Cinério Brasa","A unidade oferecida não está mais disponível. Volte à Violeta para rever a proposta com a família. Nenhum valor foi cobrado.",[{"text":"Voltar","action":"close"}])
+        return
+    cremation_referral["status"]="reserved"
+    cremation_referral["urn_reserved"]=true
+    cremation_referral["record_step"]=0
+    cremation_referral["record_mistakes"]=0
+    game()._save_game()
+    game()._start_cremation_records()
+
+func cremation_record_progress(step: int, mistakes: int) -> void:
+    if str(cremation_referral.get("status",""))!="reserved" or not bool(cremation_referral.get("urn_reserved",false)):
+        return
+    cremation_referral["record_step"]=clampi(step,0,CREMATION.RECORDS.size())
+    cremation_referral["record_mistakes"]=maxi(0,mistakes)
+    game()._save_game()
+
+func cremation_operation_finished(success: bool, quality: int) -> void:
+    if str(cremation_referral.get("status",""))!="reserved" or not bool(cremation_referral.get("urn_reserved",false)):
+        game()._close()
+        return
+    if success and int(cremation_referral.get("record_step",0))==CREMATION.RECORDS.size():
+        cremation_referral["status"]="ready_delivery"
+        cremation_referral["quality"]=quality
+        game()._save_game()
+        game()._show("Seu Cinério Brasa","Registros completos. A lembrança está pronta para a entrega à Isadora na Umbra. Qualidade: %d%%. Nada foi cobrado antes do fechamento." % quality,[{"text":"Voltar ao expediente","action":"close"}])
+    else:
+        game()._save_game()
+        game()._show("Seu Cinério Brasa","Progresso guardado. A urna permanece vinculada à ordem CE-027; retome comigo quando quiser.",[{"text":"Voltar","action":"close"}])
+
+func cremation_deliver() -> void:
+    if room!="funeraria" or str(cremation_referral.get("status",""))!="ready_delivery" or not bool(cremation_referral.get("urn_reserved",false)):
+        return
+    var sale := maxi(0,int(cremation_referral.get("price",0)))
+    var net := CREMATION.SERVICE_PRICE-CREMATION.DIRECT_COST+sale
+    cremation_referral["status"]="completed"
+    cremation_referral["urn_reserved"]=false
+    game().money+=net
+    game().reputation=mini(100,game().reputation+3)
+    game().compliance=mini(100,game().compliance+2)
+    game()._save_game()
+    game()._show("Isadora | Lembranças de Celeste","Obrigada por respeitar nossa escolha e preservar a história dela.\n\nRegistros concluídos. Serviço R$ %d + urna R$ %d − custo direto R$ %d = R$ %d no caixa (valores fictícios, custo de compra da urna registrado anteriormente)." % [CREMATION.SERVICE_PRICE,sale,CREMATION.DIRECT_COST,net],[{"text":"Encerrar atendimento","action":"close"}])
 
 func sync_coffin_stock() -> void:
     coffin_stock = COFFINS.normalize(coffin_stock,int(inventory.get("caixao",0)))
@@ -840,6 +932,11 @@ func reject_case() -> void:
     show_case()
 
 func handle_choice(action: String) -> bool:
+    if action.begins_with("cremation_pick_"):
+        var choice := action.trim_prefix("cremation_pick_")
+        if choice.is_valid_int():
+            cremation_pick(int(choice))
+        return true
     if action.begins_with("urn_buy_"):
         buy_urn(action.trim_prefix("urn_buy_"))
         return true
@@ -896,7 +993,33 @@ func handle_choice(action: String) -> bool:
             if room=="crematorio" and str(cremation_referral.get("status",""))=="reviewed":
                 cremation_referral["status"]="waiting"
                 game()._save_game()
-                game()._show("Seu Cinério Brasa","Pedido registrado. A execução ficará bloqueada até a futura etapa de autorização e operação. Nenhum valor foi cobrado.",[{"text":"Voltar ao expediente","action":"close"}])
+                game()._show("Seu Cinério Brasa","Pedido registrado. Aguarde a pasta ficcional apresentada pela família na Umbra; não podemos avançar sem a conferência. Nenhum valor foi cobrado.",[{"text":"Voltar ao expediente","action":"close"}])
+            return true
+        "cremation_packet":
+            if room=="funeraria" and str(cremation_referral.get("status",""))=="waiting":
+                cremation_referral["status"]="packet_ready"
+                cremation_referral["packet_step"]=0
+                game()._save_game()
+                game()._show("Madame Amália Umbra","A família confirmou a proposta e trouxe os registros fictícios. Leve a pasta CE-027 a Baltazar. Ainda não houve cobrança.",[{"text":"Ir ao escritório","action":"leave_room"}])
+            return true
+        "cremation_packet_resume":
+            cremation_packet_step()
+            return true
+        "cremation_authorize":
+            if room=="office" and str(cremation_referral.get("status",""))=="packet_ready" and int(cremation_referral.get("packet_step",0))==CREMATION.PACKET.size():
+                cremation_referral["status"]="authorized"
+                game()._save_game()
+                game()._show("Baltazar | Ordem CE-027","Ordem fictícia autorizada. Cinério pode separar o modelo aprovado e fazer a conferência de rastreabilidade.",[{"text":"Ir ao crematório","action":"leave_room"}])
+            return true
+        "cremation_reserve":
+            cremation_reserve()
+            return true
+        "cremation_records":
+            if room=="crematorio" and str(cremation_referral.get("status",""))=="reserved":
+                game()._start_cremation_records()
+            return true
+        "cremation_deliver":
+            cremation_deliver()
             return true
     if action.begins_with("coffin_buy_"):
         buy_coffin(action.trim_prefix("coffin_buy_"))

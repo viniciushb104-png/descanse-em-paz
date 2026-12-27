@@ -124,6 +124,6 @@ static func urn_pages(stock: Dictionary = {}, mode: String = "browse", cash: int
             else:
                 page["action"]="urn_select_"+id
         out.append(page)
-    out.append({"title":"Da escolha à entrega","section":"Serviços","body":"A urna não autoriza uma cremação. Baltazar confere os registros e Cinério recebe apenas ordens adequadas. O minigame operacional será acrescentado em etapa futura.","art":ART+"cremation.svg","book":"urns"})
+    out.append({"title":"Da escolha à entrega","section":"Serviços","body":"A urna não autoriza uma cremação. Baltazar confere os registros e Cinério recebe apenas ordens adequadas. A jornada de Celeste apresenta uma conferência abstrata de identificação e rastreabilidade, seguida de entrega à família.","art":ART+"cremation.svg","book":"urns"})
     out.append({"title":"Orçamento e memória","section":"Serviços","body":"A família confirma o modelo, o preço e os serviços em separado. Nenhum adicional é obrigatório.","art":ART+"quote.svg","book":"urns"})
     return out

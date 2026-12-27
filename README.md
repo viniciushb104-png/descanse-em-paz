@@ -148,3 +148,9 @@ O mapa foi redesenhado para preservar a leitura visual e o enquadramento dos pre
 - Após a conclusão, a cova B-13 passa a apresentar uma sepultura finalizada no mapa.
 - Casos sem sepultamento explícito (por exemplo cremação, orientações e simples compras) **não geram enterro** automaticamente.
 - Teste de regressão: `tests/oficio_osvaldo_smoke.gd`. Detalhes e plano de expansão: `docs/MINIGAME_OSVALDO_V1.md`.
+
+## Produção da versão completa — 27/12/2026
+- Integridade de reserva e ocupação dos jazigos, escavação contextual retomável, recuperação de salvamento e Diário atualizado.
+- **Missão alternativa Lanternas de Celeste:** após o caso 03, Madame Amália recebe a família. A jornada passa pela revista de urnas, Violeta, Baltazar e Seu Cinério, confere registros fictícios, reserva o modelo e conclui a entrega. A atividade de rastreabilidade é abstrata e não representa técnicas de cremação.
+- Novo retrato ilustrado de Seu Cinério Brasa e testes de ponta a ponta do sepultamento atual e da jornada de Celeste.
+- A produção completa continua em [docs/PRODUCAO_COMPLETA.md](docs/PRODUCAO_COMPLETA.md).

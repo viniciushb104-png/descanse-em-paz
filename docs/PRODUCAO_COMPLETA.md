@@ -34,3 +34,13 @@ Pontos restantes: não resolver duplicatas preexistentes automaticamente sem aud
 
 ## Próxima entrega
 Fechar primeiro um ciclo completo de cremação fictícia da família de Celeste (hoje espera triagem), com autorização, identificação e conferência, saída de estoque e lançamento único, integrando missão à lore e deixando arte final para lotes consistentes. Em seguida concluir revista e aprimorar a capela, incluindo sprites de homenageados. Manter arquivos aprovados e seguir esta lista.
+
+## Entrega 02 — Lanternas de Celeste (27/12/2026)
+- Retrato original de Seu Cinério Brasa instalado em assets/portraits/cinerio.png (512×512, RGBA; arte gerada para o universo, com lapela de chama, gravata vinho, cabelos cinza/cobre, bigode e cavanhaque). Sem moldura desenhada: usa a interface de diálogo já existente. Não substitui sprite de caminhada; esse ainda deverá ser produzido.
+- Lore: Celeste Luzia fabricava lanternas de papel; Isadora, sua filha, deseja preservar essa memória com a urna escolhida sem ostentação. A missão alternativa se inicia após o caso 03.
+- Jornada real no jogo: Amália (pedido) → Violeta (escolha e proposta) → Baltazar (encaminhamento) → Cinério (triagem bloqueada) → Umbra (família confirma serviço e apresenta pasta fictícia) → Baltazar (três registros verificáveis) → Cinério (autorização já conferida e reserva única) → atividade "Livro de Rastreabilidade" (três cartões e progressão persistida; sem técnica real) → Umbra (entrega à Isadora e registro da receita).
+- Valores fictícios escolhidos para a nova missão: serviço R$ 620, custo direto R$ 280, urna conforme catálogo; nenhum valor é registrado antes da entrega confirmada. A unidade de urna é retirada do estoque uma única vez na reserva e continua vinculada à ordem se houver pausa.
+- Diário acompanha a missão alternativa etapa por etapa. Saves antigos em espera continuam jogáveis; 20 casos e os antigos bloqueios permanecem.
+- Teste cremation_journey_smoke.gd valida o retrato, escolha via revista, triagem bloqueada, seleção errada reparável, reserva, minigame, retomada por save, pagamento e estoque únicos e preservação da campanha.
+- Ainda falta: arte definitiva das 12 urnas, Violeta, sprite ambulante de Cinério, cerimônia opcional, acabamento do interior e revisão visual no browser/aparelho. Não considerar todas as frentes concluídas.
+- Próxima prioridade: concluir A Eternidade em Detalhes, páginas 15–20, mantendo a ficha oficial de Amália, depois finalizar a capela e homenageados.

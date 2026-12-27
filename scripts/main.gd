@@ -4,6 +4,7 @@ extends Node2D
 
 const ACTIVITY_CATALOG = preload("res://scripts/systems/activity_catalog.gd")
 const ACTIVITY_GAME = preload("res://scripts/minigames/district_activity.gd")
+const CREMATION_RECORDS = preload("res://scripts/minigames/cremation_records.gd")
 var activity_layer: CanvasLayer
 const FUNERAL_MAGAZINE = preload("res://scripts/ui/funeral_magazine.gd")
 var magazine_layer: CanvasLayer
@@ -232,7 +233,8 @@ func _open_journal() -> void:
         work_note = "\n\nORDEM DE SEPULTAMENTO: %s | %s\n%s" % [plot, str(order.get("customer", "Família")), step]
     elif burial_queue.is_done(BURIAL_QUEUE.INITIAL_ORDER):
         work_note = "\n\nJazigo B-13: servico concluido e registrado."
-    _show("DIARIO DE SANTA MORTALHA", "Objetivo atual:\n" + mission + "\n\nAtendimentos concluidos: %d/20." % rooms.case_index + work_note + "\n\nConsulte os atendentes e o Arquivo Legal no escritorio. Os valores sao ficticios.", [{"text":"Atividades de Santa Mortalha","action":"activities"},{"text":"Galeria de retratos (teste)","action":"portrait_gallery"},{"text":"Fechar diario","action":"close"}])
+    var alternative: String = "\n\nMISSÃO ALTERNATIVA — Lanternas de Celeste\n"+rooms.referral_hint() if rooms.case_index>=3 else ""
+    _show("DIARIO DE SANTA MORTALHA", "Objetivo atual:\n" + mission + "\n\nAtendimentos concluidos: %d/20." % rooms.case_index + work_note + alternative + "\n\nConsulte os atendentes e o Arquivo Legal no escritorio. Os valores sao ficticios.", [{"text":"Atividades de Santa Mortalha","action":"activities"},{"text":"Galeria de retratos (teste)","action":"portrait_gallery"},{"text":"Fechar diario","action":"close"}])
 func _portrait_gallery() -> void:
     _show("GALERIA DE RETRATOS","Teste visual das expressoes. O progresso e o dinheiro nao serao alterados.",[
         {"text":"Baltazar — contador fantasma","action":"portrait_select_baltazar"},
@@ -1226,6 +1228,36 @@ func _activity_menu() -> void:
         options.append({"text":str(item["title"])+" | "+str(item["place"]),"action":"activity_start_"+id})
     options.append({"text":"Voltar","action":"close"})
     _show("Atividades de Santa Mortalha","Treine os desafios livremente. Uma recompensa por atividade por dia. As missões principais e a capela continuam independentes.",options)
+
+func _start_cremation_records() -> void:
+    if rooms.room!="crematorio" or str(rooms.cremation_referral.get("status",""))!="reserved" or not bool(rooms.cremation_referral.get("urn_reserved",false)):
+        return
+    if is_instance_valid(activity_layer) or is_instance_valid(driving_layer) or is_instance_valid(burial_layer):
+        return
+    _close()
+    dialogue_open=true
+    player.virtual_direction=Vector2.ZERO
+    player.velocity=Vector2.ZERO
+    player.set_physics_process(false)
+    activity_layer=CanvasLayer.new()
+    activity_layer.layer=101
+    add_child(activity_layer)
+    var records := CREMATION_RECORDS.new()
+    records.name="CremationRecords"
+    records.setup(int(rooms.cremation_referral.get("record_step",0)),int(rooms.cremation_referral.get("record_mistakes",0)),str(rooms.cremation_referral.get("name","")))
+    activity_layer.add_child(records)
+    records.progressed.connect(rooms.cremation_record_progress)
+    records.finished.connect(_cremation_records_finished)
+    _refresh_ui()
+
+func _cremation_records_finished(success: bool, quality: int) -> void:
+    if not is_instance_valid(activity_layer):
+        return
+    activity_layer.queue_free()
+    activity_layer=null
+    player.set_physics_process(true)
+    rooms.cremation_operation_finished(success,quality)
+    _refresh_ui()
 
 func _start_activity(id: String) -> void:
     if not ACTIVITY_CATALOG.ACTIVITIES.has(id) or is_instance_valid(activity_layer) or is_instance_valid(driving_layer) or is_instance_valid(burial_layer):
