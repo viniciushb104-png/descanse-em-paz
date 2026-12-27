@@ -137,7 +137,7 @@ func _initialize() -> void:
                 push_error("Página de serviço não editorial ou transacional: "+str(ids[i]))
                 quit(25)
                 return
-            if i<2 and not has_art:
+            if not has_art:
                 push_error("Arte definitiva de serviço ausente: "+str(ids[i]))
                 quit(26)
                 return

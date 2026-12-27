@@ -298,7 +298,10 @@ func _toggle_back() -> void:
     section.text = "CONTRACAPA"
     details.text = "Santa Mortalha\nToda memória merece respeito.\nCatálogo de produtos e serviços funerários. Valores fictícios."
     art.texture = null
-    spread.texture = _asset(ASSET_DIR+"duplas/contracapa.webp",ASSET_DIR+"contracapa_fallback.svg")
+    # Cada publicação possui identidade própria. O Empório continua com
+    # a arte neutra enquanto a sua contracapa definitiva não estiver instalada.
+    var back_path := ASSET_DIR+"duplas/contracapa_urnas.webp" if urn_book else ASSET_DIR+"duplas/contracapa.webp"
+    spread.texture = _asset(back_path,ASSET_DIR+"contracapa_fallback.svg")
     spread.visible = true
     paper.visible = false
     body.visible = false

@@ -51,3 +51,11 @@ Fechar primeiro um ciclo completo de cremação fictícia da família de Celeste
 - Sprite frontal próprio de Cinério instalado em assets/sprites/staff/cinerio/front.png, PNG RGBA 118×183, renderizado a 104 px de altura. O atendente genérico permanece somente como fallback, e o ponto (294,373) não mudou. A estrutura suporta a instalação futura de outros atendentes. Pose frontal estática; faltam as demais poses e animações.
 - Testes ampliados: seis serviços em consulta, compra e oferta; assets definitivos 15/16 obrigatórios; sprite de Cinério e ponto de interação preservados.
 - Próximos lotes: páginas 17–20 e contracapa; substituir atendentes provisórios e homenageados; urnas; cenários de interiores ainda compostos de formas simples. Não confundir arte editorial com cenário navegável.
+
+## Entrega 04 — revista Umbra completa em arte (27/12/2026)
+- Página 17: Cerimônias, com Anselmo e a capela; 18: Flores e ornamentação; 19: Serviços opcionais; 20: Orçamento personalizado, com Baltazar; e contracapa própria. Cinco WebP originais em 1672×941. Não foram substituídos os encartes aprovados. Após reinício do ambiente de edição, os arquivos não publicados foram recuperados/recriados a partir das composições exibidas.
+- A revista Umbra tem agora as 20 páginas ilustradas + contracapa. As seis páginas de serviços possuem texto acessível no leitor ampliado e não geram transação. A contracapa também não permite compra. A revista do Empório conserva o fallback neutro e passa a buscar contracapa_urnas.webp separadamente.
+- As imagens de serviços são ilustrações editoriais: não representam, por si só, novos produtos compráveis ou cenários navegáveis.
+- Testes exigem as seis artes, abrem o leitor de cada página de serviço nas três mesas de consulta, alternam as contracapas das duas revistas, retornam à página anterior e confirmam que os recursos do jogo, estoque e casos não mudam.
+- CI #256 (entrega 03) concluído com sucesso, inclusive exportação e publicação Pages. A versão atual deve passar novamente pela compilação e publicação Web.
+- Próximo lote: sprites dos homenageados e melhorias na capela, preservando os cinco pedidos de cada família.

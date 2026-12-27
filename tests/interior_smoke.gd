@@ -95,6 +95,32 @@ func _run() -> void:
                     push_error("Consulta livre permite compra: "+key+" pagina "+str(page_index+1))
                     quit(115)
                     return
+                if action=="magazine_read_coffins" and page_index>=14:
+                    if not game.magazine_view.spread.visible or not game.magazine_view.editorial_button.visible:
+                        push_error("Página de serviço sem imagem ou leitor: "+str(page_index+1))
+                        quit(119)
+                        return
+                    game.magazine_view._open_editorial()
+                    if not is_instance_valid(game.magazine_view.editorial_overlay):
+                        push_error("Leitor ampliado indisponível")
+                        quit(120)
+                        return
+                    game.magazine_view._close_editorial()
+            # A contracapa da Umbra não deve vazar para a revista do Empório.
+            var previous_page: int = game.magazine_view.index
+            game.magazine_view._toggle_back()
+            var back_texture: Texture2D = game.magazine_view.spread.texture
+            var expected_back: String = "res://assets/ui/funeral_magazine/duplas/contracapa.webp" if action=="magazine_read_coffins" else ("res://assets/ui/funeral_magazine/duplas/contracapa_urnas.webp" if ResourceLoader.exists("res://assets/ui/funeral_magazine/duplas/contracapa_urnas.webp","Texture2D") else "res://assets/ui/funeral_magazine/contracapa_fallback.svg")
+            if not game.magazine_view.back_visible or not game.magazine_view.spread.visible or back_texture==null or back_texture.resource_path!=expected_back or game.magazine_view.select_button.visible or game.magazine_view.transaction.visible:
+                push_error("Contracapa incorreta ou transacional: "+action)
+                quit(121)
+                return
+            game.magazine_view._select()
+            game.magazine_view._toggle_back()
+            if game.magazine_view.back_visible or game.magazine_view.index!=previous_page:
+                push_error("Retorno da contracapa perdeu página")
+                quit(122)
+                return
             game._close()
         if game.money!=cash or r.case_index!=old_case or r.inventory!=old_stock or r.coffin_stock!=old_coffins or r.urn_stock!=old_urns:
             push_error("Leitura livre alterou economia ou campanha: "+key+" | caixa="+str(game.money!=cash)+" | caso="+str(r.case_index!=old_case)+" | estoque="+str(r.inventory!=old_stock)+" | caixoes="+str(r.coffin_stock!=old_coffins)+" | urnas="+str(r.urn_stock!=old_urns))
