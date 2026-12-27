@@ -44,3 +44,10 @@ Fechar primeiro um ciclo completo de cremação fictícia da família de Celeste
 - Teste cremation_journey_smoke.gd valida o retrato, escolha via revista, triagem bloqueada, seleção errada reparável, reserva, minigame, retomada por save, pagamento e estoque únicos e preservação da campanha.
 - Ainda falta: arte definitiva das 12 urnas, Violeta, sprite ambulante de Cinério, cerimônia opcional, acabamento do interior e revisão visual no browser/aparelho. Não considerar todas as frentes concluídas.
 - Próxima prioridade: concluir A Eternidade em Detalhes, páginas 15–20, mantendo a ficha oficial de Amália, depois finalizar a capela e homenageados.
+
+## Entrega 03 — arte editorial e NPCs, primeiro lote (27/12/2026)
+- Duas novas ilustrações originais em WebP 1672×941, integradas às páginas 15 (Sepultamento) e 16 (Cremação). A página 15 não existia no repositório; a substituição de arte faltante não alterou nenhuma página já aprovada. Madame Amália mantém os cachos escuros, a mecha branca, as rosas e o vestido vinho. A página 16 apresenta Cinério conforme o retrato criado na entrega 02.
+- Todas as seis páginas de serviço têm carregamento automático da futura arte e leitura ampliada, sem ação de compra, preço ou alteração de progresso. As páginas 17–20 continuam com fallback até a entrega artística.
+- Sprite frontal próprio de Cinério instalado em assets/sprites/staff/cinerio/front.png, PNG RGBA 118×183, renderizado a 104 px de altura. O atendente genérico permanece somente como fallback, e o ponto (294,373) não mudou. A estrutura suporta a instalação futura de outros atendentes. Pose frontal estática; faltam as demais poses e animações.
+- Testes ampliados: seis serviços em consulta, compra e oferta; assets definitivos 15/16 obrigatórios; sprite de Cinério e ponto de interação preservados.
+- Próximos lotes: páginas 17–20 e contracapa; substituir atendentes provisórios e homenageados; urnas; cenários de interiores ainda compostos de formas simples. Não confundir arte editorial com cenário navegável.

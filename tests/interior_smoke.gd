@@ -45,6 +45,18 @@ func _run() -> void:
         push_error("Transicao de portas ausente")
         quit(90)
         return
+    # Cinério tem sprite próprio, preservando a interação do agente já existente.
+    r.enter("crematorio")
+    game._close()
+    await process_frame
+    var interior := game.get_node("InteriorLayer")
+    var cinerio: Texture2D = interior._staff_texture("cinerio")
+    var agent_point: Vector2 = Vector2(294,373)
+    if not interior.visible or cinerio==null or cinerio.resource_path!="res://assets/sprites/staff/cinerio/front.png" or str(r.nearest(agent_point).get("id",""))!="agent":
+        push_error("Sprite de Cinério ou ponto de interação ausente")
+        quit(118)
+        return
+    r.leave()
     # Leitura livre nas tres salas antes de qualquer atendimento.
     for key in ["office","fornecedor","funeraria"]:
         r.enter(key)

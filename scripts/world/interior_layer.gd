@@ -107,6 +107,9 @@ func _draw() -> void:
         draw_rect(Rect2(871,298,190,39),Color("#674b52"))
     if room == "funeraria":
         _madame_amalia(Vector2(294,373))
+    elif room == "crematorio":
+        if not _staff_npc("cinerio",Vector2(294,373),"SEU CINÉRIO"):
+            _npc(Vector2(294,326),Color("#d9b5a0"),Color("#403245"),"SEU CINÉRIO")
     elif room != "office":
         _npc(Vector2(294,326),Color("#d9b5a0"),Color("#403245"),"ATENDENTE")
     var coat := Color("#584051")
@@ -138,6 +141,29 @@ func _npc(p: Vector2,skin: Color,coat: Color,label: String) -> void:
     draw_circle(p+Vector2(-6,-2),2,INK)
     draw_circle(p+Vector2(6,-2),2,INK)
     _text(p+Vector2(-37,-34),label,15,PAPER)
+
+## Sprites de atendentes, com o ponto dos pés igual ao ponto de interação.
+## Assets separados por personagem e pose, preservando o fallback de salas antigas.
+const STAFF_DIR := "res://assets/sprites/staff/"
+var staff_textures: Dictionary = {}
+
+func _staff_texture(id: String, pose: String = "front") -> Texture2D:
+    var path := STAFF_DIR+id+"/"+pose+".png"
+    if not staff_textures.has(path):
+        staff_textures[path] = load(path) if ResourceLoader.exists(path,"Texture2D") else null
+    return staff_textures[path] as Texture2D
+
+func _staff_npc(id: String, feet: Vector2, label: String) -> bool:
+    var tex := _staff_texture(id)
+    if tex == null:
+        return false
+    var height := 104.0
+    var width := height*float(tex.get_width())/maxf(1.0,float(tex.get_height()))
+    draw_texture_rect(tex,Rect2(feet.x-width*0.5,feet.y-height,width,height),false)
+    var font := ThemeDB.fallback_font
+    var label_width := font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x
+    _text(Vector2(feet.x-label_width*0.5,feet.y-height-12),label,15,GOLD)
+    return true
 
 ## Sprite independente da Madame Amalia: mesmo ponto de interacao do catalogo.
 ## Os PNGs sao opcionais para preservar a abertura do jogo durante a instalacao.

@@ -128,6 +128,19 @@ func _initialize() -> void:
             push_error("Página editorial de sepultamento inválida")
             quit(24)
             return
+        var ids := ["sepultamento","cremacao","cerimonias","flores","servicos_opcionais","orcamento"]
+        for i in range(ids.size()):
+            var service: Dictionary = service_pages[14+i]
+            var expected := "res://assets/ui/funeral_magazine/duplas/"+str(ids[i])+"_dupla.webp"
+            var has_art := ResourceLoader.exists(expected,"Texture2D")
+            if service.get("spread")!=expected or not bool(service.get("editorial",false)) or bool(service.get("preview",false))==has_art or not str(service.get("action","")).is_empty() or not str(service.get("transaction_line","")).is_empty():
+                push_error("Página de serviço não editorial ou transacional: "+str(ids[i]))
+                quit(25)
+                return
+            if i<2 and not has_art:
+                push_error("Arte definitiva de serviço ausente: "+str(ids[i]))
+                quit(26)
+                return
     var urns = preload("res://scripts/systems/urn_catalog.gd")
     var urn_pages: Array = magazine.urn_pages({"essencia":1,"legado":1},"offer")
     if urn_pages.size()!=16 or urn_pages[2].get("action","")!="urn_select_essencia" or not str(urn_pages[13].get("action","")).is_empty() or urns.normalize({},3).get("essencia")!=3:

@@ -91,11 +91,11 @@ static func pages(stock: Dictionary = {}, case_id: int = 0, mode: String = "brow
                 page["reason"]="Caixa insuficiente."
         out.append(page)
     out.append(service_page("sepultamento","Sepultamento","Uma despedida com respeito e serenidade.\n\nDa documentação à homenagem final, cada etapa merece cuidado e atenção.\n\nETAPAS DA DESPEDIDA\n1. Conferência da documentação\n2. Escolha do caixão e do local\n3. Organização da cerimônia\n4. Sepultamento autorizado\n\nMadame Amália: Cada despedida tem seu tempo. A pressa nunca deve substituir o cuidado.\n\nDica profissional: respeite as escolhas da família e confirme as autorizações.","burial.svg"))
-    out.append({"title":"Cremação","section":"Serviços","body":"Quando a família manifesta preferência pela cremação, Madame Amália encaminha ao Empório para consultar a revista de urnas de Violeta. A execução depende de documentação e autorização aplicáveis.","art":ART+"cremation.svg"})
-    out.append({"title":"Cerimônias","section":"Serviços","body":"Anselmo organiza flores, iluminação, música, cadeiras e homenagem conforme a família.","art":ART+"ceremony.svg"})
-    out.append({"title":"Flores e ornamentação","section":"Serviços","body":"Arranjos escolhidos pela família. Nenhum adicional é imposto.","art":ART+"flowers.svg"})
-    out.append({"title":"Serviços opcionais","section":"Serviços","body":"Valores e condições devem ser discriminados antes do aceite.","art":ART+"optional.svg"})
-    out.append({"title":"Orçamento personalizado","section":"Serviços","body":"Baltazar: Sou transparente, mas a receita não pode ser invisível! Confirme itens, valores e autorização antes de registrar.","art":ART+"quote.svg"})
+    out.append(service_page("cremacao","Cremação","Quando a família manifesta preferência pela cremação, Madame Amália encaminha ao Empório para consultar a revista de urnas de Violeta. A execução depende de documentação e autorização aplicáveis.","cremation.svg"))
+    out.append(service_page("cerimonias","Cerimônias","Anselmo organiza flores, iluminação, música, cadeiras e homenagem conforme a família.","ceremony.svg"))
+    out.append(service_page("flores","Flores e ornamentação","Arranjos escolhidos pela família. Nenhum adicional é imposto.","flowers.svg"))
+    out.append(service_page("servicos_opcionais","Serviços opcionais","Valores e condições devem ser discriminados antes do aceite.","optional.svg"))
+    out.append(service_page("orcamento","Orçamento personalizado","Baltazar: Sou transparente, mas a receita não pode ser invisível! Confirme itens, valores e autorização antes de registrar.","quote.svg"))
     return out
 
 static func urn_pages(stock: Dictionary = {}, mode: String = "browse", cash: int = 0) -> Array:
