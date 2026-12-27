@@ -10,6 +10,11 @@ const AMALIA_TEXT := "Consultora de despedidas, memória e bom senso\n\nBem-vind
 static func amalia_page() -> Dictionary:
     var full := ResourceLoader.exists(AMALIA_FULL,"Texture2D")
     return {"title":"Madame Amália Umbra","section":"Apresentação","body":AMALIA_TEXT,"art":AMALIA_FULL if full else AMALIA_PREVIEW,"preview":not full,"editorial":true,"spread":SPREAD_DIR+"amalia_dupla.webp"}
+static func service_page(id: String, title: String, description: String, fallback: String) -> Dictionary:
+    var spread_path := SPREAD_DIR+id+"_dupla.webp"
+    var has_spread := ResourceLoader.exists(spread_path,"Texture2D")
+    return {"title":title,"section":"Serviços","body":description,"art":ART+fallback,"spread":spread_path,"preview":not has_spread,"editorial":true}
+
 static func pages(stock: Dictionary = {}, case_id: int = 0, mode: String = "browse", cash: int = 0) -> Array:
     var out: Array = [{"title":"A Eternidade em Detalhes","section":"Capa","body":"Casa Funerária Umbra • Santa Mortalha\nToda memória merece respeito.","art":ART+"cover.svg","spread":SPREAD_DIR+"capa_dupla.webp"}]
     out.append(amalia_page())
@@ -85,7 +90,7 @@ static func pages(stock: Dictionary = {}, case_id: int = 0, mode: String = "brow
             else:
                 page["reason"]="Caixa insuficiente."
         out.append(page)
-    out.append({"title":"Sepultamento","section":"Serviços","body":"Documentação, escolha de caixão, despedida e sepultamento autorizado. Consulte os atendentes.","art":ART+"burial.svg"})
+    out.append(service_page("sepultamento","Sepultamento","Uma despedida com respeito e serenidade.\n\nDa documentação à homenagem final, cada etapa merece cuidado e atenção.\n\nETAPAS DA DESPEDIDA\n1. Conferência da documentação\n2. Escolha do caixão e do local\n3. Organização da cerimônia\n4. Sepultamento autorizado\n\nMadame Amália: Cada despedida tem seu tempo. A pressa nunca deve substituir o cuidado.\n\nDica profissional: respeite as escolhas da família e confirme as autorizações.","burial.svg"))
     out.append({"title":"Cremação","section":"Serviços","body":"Quando a família manifesta preferência pela cremação, Madame Amália encaminha ao Empório para consultar a revista de urnas de Violeta. A execução depende de documentação e autorização aplicáveis.","art":ART+"cremation.svg"})
     out.append({"title":"Cerimônias","section":"Serviços","body":"Anselmo organiza flores, iluminação, música, cadeiras e homenagem conforme a família.","art":ART+"ceremony.svg"})
     out.append({"title":"Flores e ornamentação","section":"Serviços","body":"Arranjos escolhidos pela família. Nenhum adicional é imposto.","art":ART+"flowers.svg"})
