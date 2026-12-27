@@ -101,7 +101,7 @@ func _initialize() -> void:
             return
     # Modelos acima do orçamento máximo atual: arte, consulta e fornecedor funcionam,
     # mas a contratação pelos casos existentes deve permanecer bloqueada.
-    for model in [{"id":"jardim_celestial","page":9,"cost":700,"price":1200},{"id":"nocturne","page":10,"cost":800,"price":1400},{"id":"requiem","page":11,"cost":950,"price":1650},{"id":"eternum","page":12,"cost":1200,"price":2100}]:
+    for model in [{"id":"jardim_celestial","page":9,"cost":700,"price":1200},{"id":"nocturne","page":10,"cost":800,"price":1400},{"id":"requiem","page":11,"cost":950,"price":1650},{"id":"eternum","page":12,"cost":1200,"price":2100},{"id":"legado","page":13,"cost":1500,"price":2600}]:
         var premium_id: String = str(model["id"])
         var premium_page: int = int(model["page"])
         var opened_tex: Texture2D = art.model_texture(premium_id,"aberto")
@@ -118,6 +118,15 @@ func _initialize() -> void:
         if not ResourceLoader.exists(str(preview_pages[premium_page].get("spread","")),"Texture2D") or not str(restricted[premium_page].get("action","")).is_empty() or str(purchase_pages[premium_page].get("action",""))!="coffin_buy_"+premium_id or not str(purchase_pages[premium_page].get("spread","")).is_empty() or not str(preview_pages[premium_page]["body"]).contains("Venda: R$ %d" % int(model["price"])):
             push_error("Catálogo premium inválido: "+premium_id)
             quit(23)
+            return
+    # Serviço editorial: consulta e leitura ampliada, sem transação em nenhum modo.
+    for mode in ["browse","offer","shop"]:
+        var service_pages: Array = magazine.pages({"serenidade":1},5,str(mode),1500)
+        var burial_page: Dictionary = service_pages[14]
+        var burial_spread: String = str(burial_page.get("spread",""))
+        if burial_page.get("title")!="Sepultamento" or burial_page.get("section")!="Serviços" or burial_spread!="res://assets/ui/funeral_magazine/duplas/sepultamento_dupla.webp" or not bool(burial_page.get("editorial",false)) or bool(burial_page.get("preview",false))==ResourceLoader.exists(burial_spread,"Texture2D") or not str(burial_page.get("action","")).is_empty() or not str(burial_page.get("transaction_line","")).is_empty() or not str(burial_page.get("body","")).contains("Sepultamento autorizado"):
+            push_error("Página editorial de sepultamento inválida")
+            quit(24)
             return
     var urns = preload("res://scripts/systems/urn_catalog.gd")
     var urn_pages: Array = magazine.urn_pages({"essencia":1,"legado":1},"offer")
