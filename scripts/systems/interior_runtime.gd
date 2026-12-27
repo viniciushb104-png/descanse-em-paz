@@ -438,13 +438,32 @@ func purchase(kind: String) -> void:
     if game().money < cost:
         game()._show("Saldo insuficiente","Baltazar recomenda planejar as compras antes de autorizar despesas.",[{"text":"Voltar","action":"close"}])
         return
+    sync_urn_stock()
     game().money -= cost
+    urn_stock[URNS.DEFAULT] = int(urn_stock.get(URNS.DEFAULT,0))+2
     inventory[kind] = int(inventory[kind])+2
     game()._save_game()
     stock_menu()
 
 func sync_urn_stock() -> void:
     urn_stock = URNS.normalize(urn_stock,int(inventory.get("urna",0)))
+
+## Para casos antigos sem escolha de modelo, consumir explicitamente a primeira
+## unidade disponível do catálogo; futuras ordens escolhem o SKU aprovado.
+func take_urn(id: String) -> bool:
+    sync_urn_stock()
+    if URNS.item(id).is_empty() or int(urn_stock.get(id,0))<=0:
+        return false
+    urn_stock[id] = int(urn_stock[id])-1
+    inventory["urna"] = int(inventory["urna"])-1
+    return true
+
+func take_legacy_urn() -> bool:
+    sync_urn_stock()
+    for model in URNS.URNS:
+        if take_urn(str(model["id"])):
+            return true
+    return false
 
 func open_urn_magazine(mode: String = "browse") -> void:
     if room!="fornecedor":
@@ -730,18 +749,7 @@ func finish_case() -> void:
     var burial_required := int(item["id"]) in BURIAL_CASES
     var chosen_plot := ""
     if burial_required:
-        for plot in FIELD.north_plots():
-            var id: String = plot["id"]
-            if id=="B-13":
-                continue
-            var used := false
-            for order in game().burial_queue.orders:
-                if str(order["plot"])==id:
-                    used = true
-                    break
-            if not used:
-                chosen_plot = id
-                break
+        chosen_plot = game().burial_queue.next_available_plot(FIELD.north_plots(), ["B-13"])
         if chosen_plot.is_empty():
             game()._show("Sem jazigos livres","Nao ha vaga para este atendimento.",[{"text":"Voltar","action":"close"}])
             return
@@ -763,8 +771,10 @@ func finish_case() -> void:
         for model in COFFINS.MODELS:
             if take_coffin(str(model)):
                 break
-    elif not needed.is_empty():
-        inventory[needed] = int(inventory[needed])-1
+    elif needed=="urna":
+        if not take_legacy_urn():
+            game()._show("Estoque insuficiente","Reponha as urnas no Empório antes de concluir.",[{"text":"Voltar","action":"close"}])
+            return
     game().money += int(item["reward"])
     game().reputation = mini(100,game().reputation+3)
     game().compliance = mini(100,game().compliance+2)
@@ -792,25 +802,17 @@ func authorize_burial() -> void:
         coffin_case_menu()
         return
     var quote: Dictionary = COFFINS.snapshot(model)
-    for plot in FIELD.north_plots():
-        var id: String = plot["id"]
-        if id=="B-13":
-            continue
-        var used := false
-        for order in game().burial_queue.orders:
-            if str(order["plot"])==id:
-                used = true
-                break
-        if used:
-            continue
-        var key := "case_%d" % int(item["id"])
-        if game().burial_queue.enqueue(key,str(item["client"]),id,int(game().day),true,true,quote):
-            take_coffin(model)
-            coffin_selection.clear()
-            pending_burial_id = key
-            game()._save_game()
-            game()._show("Servico agendado","Jazigo "+id+" reservado. "+str(quote["name"])+" separado para a cerimônia. Amália registra a escolha, Gervásio fornece o modelo, Baltazar confere a ordem e Anselmo aguarda na capela. A recompensa sera liberada somente apos o velorio e sepultamento. Visite a capela ao norte.",[{"text":"Ir ao cemiterio","action":"leave_room"}])
-            return
+    var id: String = game().burial_queue.next_available_plot(FIELD.north_plots(), ["B-13"])
+    if id.is_empty():
+        game()._show("Sem jazigos livres","Não há vaga para este atendimento.",[{"text":"Voltar","action":"close"}])
+        return
+    var key := "case_%d" % int(item["id"])
+    if game().burial_queue.enqueue(key,str(item["client"]),id,int(game().day),true,true,quote):
+        take_coffin(model)
+        coffin_selection.clear()
+        pending_burial_id = key
+        game()._save_game()
+        game()._show("Servico agendado","Jazigo "+id+" reservado. "+str(quote["name"])+" separado para a cerimônia. Amália registra a escolha, Gervásio fornece o modelo, Baltazar confere a ordem e Anselmo aguarda na capela. A recompensa será liberada somente após o velório e sepultamento. Visite a capela ao norte.",[{"text":"Ir ao cemitério","action":"leave_room"}])
 
 func complete_burial(service_id: String) -> bool:
     if pending_burial_id.is_empty() or service_id!=pending_burial_id or not game().burial_queue.is_done(service_id):

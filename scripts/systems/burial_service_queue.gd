@@ -12,6 +12,8 @@ static func new_progress() -> Dictionary:
 func enqueue(identifier: String, customer: String, plot: String, day: int, documents_ok: bool, authorized: bool, coffin: Dictionary = {}) -> bool:
     if identifier.is_empty() or plot.is_empty() or not documents_ok or not authorized:
         return false
+    if plot_used(plot):
+        return false
     for item in orders:
         if str(item.get("id", "")) == identifier:
             return false
@@ -23,6 +25,22 @@ func enqueue(identifier: String, customer: String, plot: String, day: int, docum
         "progress": new_progress()
     })
     return true
+
+## Um jazigo reservado ou ocupado não volta a ficar livre automaticamente.
+func plot_used(plot: String) -> bool:
+    if plot.is_empty():
+        return false
+    for item in orders:
+        if str(item.get("plot", "")) == plot:
+            return true
+    return false
+
+func next_available_plot(candidates: Array, excluded: Array = []) -> String:
+    for candidate in candidates:
+        var id := str(candidate.get("id", "")) if candidate is Dictionary else str(candidate)
+        if not id.is_empty() and not id in excluded and not plot_used(id):
+            return id
+    return ""
 
 func ensure_initial_order(stage: int, plot_reserved: bool, day: int) -> bool:
     # A missao de introducao verifica documentos, reserva B-13 e conclui

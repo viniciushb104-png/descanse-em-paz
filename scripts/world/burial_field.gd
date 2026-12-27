@@ -165,8 +165,24 @@ func count_for(id: String) -> int:
             return clampi(int(progress.get("field_hits",0)),0,6)
     return 0
 
+func restore_job() -> void:
+    var order := current()
+    if order.is_empty() or not WAKE.done(order):
+        active = false
+        return
+    var progress: Dictionary = order.get("progress", {})
+    active = bool(progress.get("field_started", false)) or int(progress.get("field_hits", 0)) > 0
+    queue_redraw()
+
 func begin() -> void:
+    var order := current()
+    if order.is_empty() or not WAKE.done(order):
+        return
+    var progress: Dictionary = order["progress"]
+    progress["field_started"] = true
+    game.burial_queue.update_progress(str(order["id"]), progress)
     active = true
+    game._save_game()
     queue_redraw()
 
 func strike() -> void:

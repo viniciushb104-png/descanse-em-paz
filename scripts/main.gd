@@ -32,6 +32,7 @@ const PORTRAIT_EXPRESSIONS = preload("res://scripts/ui/portrait_expressions.gd")
 const CEMETERY_CAT = preload("res://scripts/world/cemetery_cat.gd")
 const LOBBY_MUSIC = preload("res://scripts/systems/lobby_music.gd")
 const BURIAL_QUEUE = preload("res://scripts/systems/burial_service_queue.gd")
+const SAVE_STORE = preload("res://scripts/systems/save_store.gd")
 const BURIAL_MINIGAME = preload("res://scripts/minigames/oficio_osvaldo.gd")
 @onready var rooms: Node = $RoomsRuntime
 ## Piso e objetos agora vivem em camadas separadas.
@@ -114,6 +115,7 @@ func _ready() -> void:
     burial_field = BURIAL_FIELD.new()
     burial_field.name = "BurialField"
     add_child(burial_field)
+    burial_field.restore_job()
     _build_burial_marker()
     rooms.apply_room()
     _ensure_valid_player_position()
@@ -221,7 +223,13 @@ func _open_journal() -> void:
     var work_note: String = ""
     var order: Dictionary = burial_queue.pending()
     if not order.is_empty():
-        work_note = "\n\nORDEM DE SEPULTAMENTO: %s\nServico liberado! Procure Seu Osvaldo no cemitério e interaja para preparar o jazigo. O trabalho pode ser retomado depois." % str(order.get("plot", "B-13"))
+        var plot := str(order.get("plot", "B-13"))
+        var step := "Prepare os cinco pedidos da família, receba-a e conclua a despedida na capela ao norte."
+        if WAKE.done(order):
+            step = "Procure Seu Osvaldo para pegar a pá; siga ao jazigo marcado."
+            if bool(order.get("progress", {}).get("field_started", false)):
+                step = "Pá equipada. %d/6 pazadas. Vá ao jazigo marcado e interaja." % burial_field.count_for(plot)
+        work_note = "\n\nORDEM DE SEPULTAMENTO: %s | %s\n%s" % [plot, str(order.get("customer", "Família")), step]
     elif burial_queue.is_done(BURIAL_QUEUE.INITIAL_ORDER):
         work_note = "\n\nJazigo B-13: servico concluido e registrado."
     _show("DIARIO DE SANTA MORTALHA", "Objetivo atual:\n" + mission + "\n\nAtendimentos concluidos: %d/20." % rooms.case_index + work_note + "\n\nConsulte os atendentes e o Arquivo Legal no escritorio. Os valores sao ficticios.", [{"text":"Atividades de Santa Mortalha","action":"activities"},{"text":"Galeria de retratos (teste)","action":"portrait_gallery"},{"text":"Fechar diario","action":"close"}])
@@ -272,7 +280,7 @@ func _interact(id: String) -> void:
             if burial_queue.has_pending():
                 _start_osvaldo_work()
             elif is_b13_buried():
-                _show("Seu Osvaldo","Sem ordens autorizadas agora. O escritorio manda os proximos clientes. Ate o alem tem expediente!",[{"text":"Nova ordem de sepultamento","action":"field_next"},{"text":"Memórias de Osvaldo","action":"activity_start_memory"},{"text":"Fantasma fora do lugar","action":"activity_start_ghost"},{"text":"Plantão da meia-noite","action":"activity_start_patrol"},{"text":"Voltar","action":"close"}])
+                _show("Seu Osvaldo","Sem ordens autorizadas agora. O escritorio manda os proximos clientes. Ate o alem tem expediente!",[{"text":"Consultar novas ordens de sepultamento","action":"field_offer"},{"text":"Memórias de Osvaldo","action":"activity_start_memory"},{"text":"Fantasma fora do lugar","action":"activity_start_ghost"},{"text":"Plantão da meia-noite","action":"activity_start_patrol"},{"text":"Voltar","action":"close"}])
             elif stage == 0:
                 _show("Seu Osvaldo, o coveiro", "Opa, chefe! Antes de um sepultamento, precisamos conferir documentos, disponibilidade de jazigo e registros. O balcao fica no escritorio. E nada de atalhos!", [{"text": "Entendido!", "action": "talk"}])
             else:
@@ -346,6 +354,9 @@ func _on_choice(action: String) -> void:
         _close()
         burial_field.begin()
         _notify("Siga ao jazigo marcado. E ou INTERAGIR para cavar.",4.0)
+        return
+    if action == "field_offer":
+        _offer_field_job()
         return
     if action == "field_next":
         _create_field_job()
@@ -509,6 +520,7 @@ func _next_day() -> void:
 
 func _save_game() -> void:
     var cfg := ConfigFile.new()
+    cfg.set_value("save", "schema_version",SAVE_STORE.SCHEMA_VERSION)
     cfg.set_value("save", "ghost_phase",ghost_phase)
     cfg.set_value("save", "activity_paid", activity_paid)
     cfg.set_value("save", "expansion_done", expansion_done)
@@ -524,12 +536,18 @@ func _save_game() -> void:
     cfg.set_value("save", "map_version", MAP_SAVE_VERSION)
     rooms.save_state(cfg)
     burial_queue.save_state(cfg)
-    cfg.save("user://save.cfg")
+    var result: Error = SAVE_STORE.write(cfg)
+    if result != OK:
+        push_warning("Falha ao salvar expediente: "+error_string(result))
+        _notify("Não foi possível salvar agora. O último arquivo válido foi preservado.", 5.0)
 
 func _load_game() -> void:
-    var cfg := ConfigFile.new()
-    if cfg.load("user://save.cfg") != OK:
+    var restored: Dictionary = SAVE_STORE.read()
+    if restored.is_empty():
         return
+    var cfg: ConfigFile = restored["config"]
+    if bool(restored["recovered"]):
+        rescue_notice = "Salvamento anterior recuperado com segurança."
     ghost_phase=clampi(int(cfg.get_value("save","ghost_phase",0)),0,5)
     activity_paid = cfg.get_value("save","activity_paid",{})
     expansion_done = cfg.get_value("save","expansion_done",{})
@@ -1107,24 +1125,26 @@ func _start_osvaldo_work() -> void:
     _show("Seu Osvaldo","Chefe, nada de telinha! Pegue a pa e siga ao jazigo %s. Seis pazadas e um servico digno. O defunto nao tem pressa, mas o Baltazar tem planilha." % str(service["plot"]),[{"text":"Pegar a pa e trabalhar","action":"field_begin"},{"text":"Depois","action":"close"}])
 
 func _offer_field_job() -> void:
-    for plot in BURIAL_FIELD.plots():
-        var id: String = plot["id"]
-        if id!="B-13" and not burial_queue.is_done("field_"+id):
-            _show("Seu Osvaldo","Temos outro atendimento ficticio conferido pelo escritorio: jazigo "+id+". Documentacao e autorizacao registradas. Confira o codigo do jazigo e as placas dos jardins. Bora trabalhar antes que a terra cobre aluguel!",[{"text":"Aceitar ordem de servico","action":"field_next"},{"text":"Depois","action":"close"}])
-            return
-    _show("Seu Osvaldo","Todos os jazigos ocupados! Ate o alem tem limite de lotacao.",[{"text":"Voltar","action":"close"}])
+    if burial_queue.has_pending() or not is_b13_buried():
+        _close()
+        return
+    var id: String = burial_queue.next_available_plot(BURIAL_FIELD.plots(), ["B-13"])
+    if not id.is_empty():
+        _show("Seu Osvaldo","Temos outro atendimento fictício conferido pelo escritório: jazigo "+id+". Documentação e autorização registradas. Confira o código do jazigo e as placas dos jardins. Bora trabalhar antes que a terra cobre aluguel!",[{"text":"Aceitar ordem de serviço","action":"field_next"},{"text":"Depois","action":"close"}])
+        return
+    _show("Seu Osvaldo","Todos os jazigos disponíveis estão reservados ou ocupados! Até o além tem limite de lotação.",[{"text":"Voltar","action":"close"}])
 
 func _create_field_job() -> void:
     if burial_queue.has_pending() or not is_b13_buried():
         _close()
         return
-    for plot in BURIAL_FIELD.plots():
-        var id: String = plot["id"]
-        if id!="B-13" and not burial_queue.is_done("field_"+id):
-            if burial_queue.enqueue("field_"+id,"Atendimento autorizado "+id,id,day,true,true):
-                _save_game()
-                _start_osvaldo_work()
-            return
+    var id: String = burial_queue.next_available_plot(BURIAL_FIELD.plots(), ["B-13"])
+    if id.is_empty():
+        _offer_field_job()
+        return
+    if burial_queue.enqueue("field_"+id,"Atendimento autorizado "+id,id,day,true,true):
+        _save_game()
+        _start_osvaldo_work()
 
 func _burial_progress(progress: Dictionary, service_id: String) -> void:
     burial_queue.update_progress(service_id, progress)

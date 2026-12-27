@@ -1,0 +1,36 @@
+# Santa Mortalha — produção da versão completa
+
+Objetivo autoral: entregar **Descanse em Paz & Pague em Dia** como jogo completo de comédia gótica, exploração, gestão e narrativa funerária ficcional. Preservar a campanha atual, os 20 atendimentos, os minigames, os sprites aprovados, o progresso de jogadores e a identidade Asas do Medo Games. Não substituir o projeto por um protótipo menor.
+
+## Protocolo de evolução
+- Cada alteração deve integrar-se ao jogo real, não somente a um arquivo de arte ou a um teste isolado.
+- Manter as regras: dignidade das famílias, humor sobre burocracia e personagens, preços fictícios, sem procedimentos reais gráficos, sem recompensar luxo ou pressionar compras.
+- Salvar em etapas, preferir mudanças pequenas, preservar compatibilidade, rodar toda a suíte antes de atualizar main e conferir o Pages após o CI.
+- Conteúdo artístico só é considerado concluído depois de instalado, conectado ao jogo e inspecionado em escala real. A presença de uma prévia/fallback não equivale a arte final.
+- Exportação Web e Android são entregas diferentes; não afirmar publicação comercial sem testes, assinatura apropriada e verificação.
+
+## Etapas e critério final
+1. Integridade da produção: ordens, reserva de jazigos, saves, estoque, testes de fluxo atual e documentação.
+2. Casa Funerária Umbra: revista de 20 páginas + contracapa, coleção de 12 caixões, identidade de Amália, leitura independente e escolhas reais dentro de orçamento.
+3. Capela e campo: homenageados, bordas/fechados de caixões, despedida, composição visual e animações, cinco pedidos da família, escavação e registro financeiro; primeiras quatro jornadas plenamente jogáveis.
+4. Famílias, lore e economia: novas histórias opcionais e missões alternativas usando toda a coleção sem reescrever os 20 casos; Livro-caixa, agenda, ordem única, busca de pistas e desfechos variados.
+5. Empório: segunda revista de 16 páginas, 12 urnas e Violeta/Gervásio, arte definitiva, compra/reserva/baixa, orçamento e liberdade de escolha.
+6. Cinzas & Cia: transformar a solicitação de Celeste e novas histórias em um ciclo operacional **abstrato** de autorização fictícia, identificação, registro, entrega e fechamento financeiro; casos insuficientemente documentados continuam bloqueados.
+7. Santa Mortalha viva: 13 atividades, translado, seis fases de fantasma, mapa/sinalização, missões principais e alternativas realmente integradas ao progresso, recompensas e economia.
+8. Polimento: consistência dos sprites por ficha oficial, efeitos sonoros e música, opções de áudio, controles, acessibilidade, interface, desempenho, saves legados e revisão de texto; validação Web e mobile.
+9. Release: começo/meio/fim narrativos claros, sem placeholders obrigatórios, todos os sistemas citados jogáveis, testes de ponta a ponta, CI aprovado, documentação atualizada, versão Web efetivamente jogável. Preparação Android após validação em dispositivos reais.
+
+## Entrega 01 — 27/12/2026: sustentação do jogo
+Base: 4cda3d4 (CI Web anterior aprovado). Novas regras:
+- Uma ordem autorizada reserva um jazigo para sempre no estado atual da simulação. Ordem de campo e atendimento narrativo compartilham o mesmo alocador; não oferecer jazigo ocupado/reservado. Nenhum histórico apagado.
+- O jogador confirma uma nova ordem de campo antes de aceitá-la.
+- Pá equipada e impactos do campo atual ficam no save; se fechar o jogo no meio das seis pazadas, retomar o trabalho sem repetir o velório.
+- Diário informa o próximo passo correto: capela, Osvaldo ou jazigo ativo, e número de pazadas.
+- Arquivo de salvamento temporário validado, cópia do último save válido e recuperação de arquivo incompleto/corrompido. Novo jogo remove as cópias após confirmação; erro de escrita tem feedback.
+- Compra legada de duas urnas identifica Essência; consumo genérico dos casos antigos passa a baixar SKU explícito. Futuras ordens usarão o modelo efetivamente selecionado.
+- Novo teste production_integrity_smoke.gd passa pela cerimônia, campo de seis impactos, fechamento/retomada, pagamento único, colisão de reserva e recuperação de save. O teste do minigame antigo continua preservado.
+
+Pontos restantes: não resolver duplicatas preexistentes automaticamente sem auditoria de saves; fluxo antigo ainda preservado para compatibilidade. O saldo econômico deve evoluir numa entrega posterior, sem alterar os custos atuais.
+
+## Próxima entrega
+Fechar primeiro um ciclo completo de cremação fictícia da família de Celeste (hoje espera triagem), com autorização, identificação e conferência, saída de estoque e lançamento único, integrando missão à lore e deixando arte final para lotes consistentes. Em seguida concluir revista e aprimorar a capela, incluindo sprites de homenageados. Manter arquivos aprovados e seguir esta lista.

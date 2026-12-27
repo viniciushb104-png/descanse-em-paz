@@ -156,6 +156,9 @@ jobs:
       - name: Testar sepultamento, persistencia e conclusao unica
         run: XDG_DATA_HOME="$RUNNER_TEMP/test-oficio" bash tools/run_smoke.sh res://tests/oficio_osvaldo_smoke.gd
 
+      - name: Validar ciclo atual de sepultamento e integridade de save/estoque
+        run: XDG_DATA_HOME="$RUNNER_TEMP/test-production-integrity" bash tools/run_smoke.sh res://tests/production_integrity_smoke.gd
+
       - name: Exportar versao Web sem threads
         run: |
           set -euo pipefail

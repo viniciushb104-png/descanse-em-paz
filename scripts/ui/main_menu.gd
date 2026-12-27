@@ -2,7 +2,7 @@ extends Control
 ## Menu de abertura original para Santa Mortalha.
 ## Botões reais: continuar, novo jogo, instrucoes e creditos.
 ## O jogo continua separado em scenes/main.tscn.
-const SAVE_PATH := "user://save.cfg"
+const SAVE_STORE = preload("res://scripts/systems/save_store.gd")
 const GAME_PATH := "res://scenes/main.tscn"
 const INK := Color("#16121e")
 const VIOLET := Color("#291b32")
@@ -40,7 +40,7 @@ func _ready() -> void:
     _install_menu_music()
     _build_modal()
     _refresh_continue()
-    if FileAccess.file_exists(SAVE_PATH):
+    if SAVE_STORE.has_saved_game():
         continue_button.grab_focus()
     else:
         new_button.grab_focus()
@@ -347,26 +347,26 @@ func _show_modal(title_text: String, body_text: String, options: Array) -> void:
 func _close_modal() -> void:
     modal_overlay.visible = false
     _refresh_continue()
-    if FileAccess.file_exists(SAVE_PATH):
+    if SAVE_STORE.has_saved_game():
         continue_button.grab_focus()
     else:
         new_button.grab_focus()
 
 func _refresh_continue() -> void:
-    var has_save := FileAccess.file_exists(SAVE_PATH)
+    var has_save := SAVE_STORE.has_saved_game()
     continue_button.disabled = not has_save
     continue_button.text = "CONTINUAR EXPEDIENTE" if has_save else "SEM SALVAMENTO"
     if is_instance_valid(continue_marker):
         continue_marker.set("disabled_visual", not has_save)
 
 func _continue_game() -> void:
-    if not FileAccess.file_exists(SAVE_PATH):
+    if not SAVE_STORE.has_saved_game():
         _refresh_continue()
         return
     _open_game()
 
 func _request_new_game() -> void:
-    if FileAccess.file_exists(SAVE_PATH):
+    if SAVE_STORE.has_saved_game():
         _show_modal(
             "UM NOVO COMEÇO?",
             "Já existe um expediente salvo em Santa Mortalha.\n\nComeçar um novo jogo vai substituir esse salvamento. Você deseja mesmo recomeçar?",
@@ -376,15 +376,14 @@ func _request_new_game() -> void:
         _start_new_game()
 
 func _start_new_game() -> void:
-    if FileAccess.file_exists(SAVE_PATH):
-        var result: Error = DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
-        if result != OK:
-            _show_modal(
-                "NÃO FOI POSSÍVEL RECOMEÇAR",
-                "O salvamento não pôde ser apagado. Seu progresso continua preservado. Tente novamente.",
-                [{"label":"VOLTAR", "callback":Callable(self, "_close_modal")}]
-            )
-            return
+    var result: Error = SAVE_STORE.clear()
+    if result != OK:
+        _show_modal(
+            "NÃO FOI POSSÍVEL RECOMEÇAR",
+            "O salvamento não pôde ser apagado integralmente. Tente novamente sem perder o expediente ativo.",
+            [{"label":"VOLTAR", "callback":Callable(self, "_close_modal")}]
+        )
+        return
     _open_game()
 
 func _open_game() -> void:
