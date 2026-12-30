@@ -97,3 +97,11 @@ Fechar primeiro um ciclo completo de cremação fictícia da família de Celeste
 - Os três pontos de decoração trocam a arte simultaneamente conforme a escolha já persistida. Vaso vazio menor, arranjos encaixados pelo pé, sem mudar os pontos ou bases de circulação.
 - Teste de produção faz as seleções reais de todas as flores e iluminações, confirma cinco recursos florais independentes e a leitura de escolhas de ambas as categorias após salvamento.
 - Próximo lote: retratos dos homenageados, carta e objetos de memória, visitantes.
+
+
+## Entrega 10 — retratos de memória (30/12/2026)
+- Cinco PNGs transparentes na pasta assets/interiors/chapel/portraits, feitos a partir dos quatro sprites originais: Ernesto Vale (relojoeiro), Artur (jardineiro), Rosa (costureira), Augusto (músico) e porta-retrato neutro. Os personagens são retratados em vida, com olhos abertos e sorriso discreto, preservando cabelos, trajes e detalhes da lore.
+- A escolha Retrato exibe a fotografia individual do homenageado associado ao ID da ordem; antes de escolher, ordens genéricas ou sem pessoa definida mostram cartão sem rosto. Carta, objeto pessoal e sem homenagem não exibem um retrato. A placa de memória e o estado depois da despedida são preservados.
+- Teste de produção confirma que todos os velórios atualmente definidos em FuneralLore têm retratos exclusivos e transparentes; verifica as demais escolhas e gravação/recuperação da seleção real. Não inventa rostos para ordens genéricas.
+- Total desta rodada da capela: 21 sprites originais independentes (2 cadeiras, 4 luzes, 5 estados de música, 5 vasos/arranjos, 5 retratos/cartão). As preferências dos 20 casos, custos, estoque e formato de save são mantidos.
+- Ainda a produzir: retrato de Celeste Luzia para sua missão de cremação (fora do fluxo de velório da capela), familiares/visitantes, carta, objetos de memória, outros cenários e revisão visual em execução Web. A estação de música não toca novas faixas; esta rodada se limita ao visual.

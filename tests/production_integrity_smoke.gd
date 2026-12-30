@@ -204,6 +204,35 @@ func _run() -> void:
     if DECOR.flower_texture(int(restored_choices.get("flowers",-1)))!=DECOR.flower_texture(3) or DECOR.light_texture(int(restored_choices.get("light",-1)))!=DECOR.light_texture(3):
         _fail("Decoração não recuperada pelo save.")
         return
+    # Retratos de todos os homenageados de velórios com lore própria.
+    var portraits := {}
+    for order_id in DECOR.COFFIN.LORE.STORIES:
+        var memory: Dictionary = DECOR.COFFIN.LORE.story(order_id)
+        var order_fixture := {"id":order_id,"customer":"Pessoa contratante"}
+        var tex := DECOR.portrait_texture(order_fixture)
+        if tex==null or tex.get_image().get_pixel(0,0).a!=0.0 or not tex.resource_path.ends_with("/"+str(memory["sprite"])+".png"):
+            _fail("Retrato errado ou ausente: "+str(order_id))
+            return
+        portraits[tex.resource_path] = true
+        if DECOR.memorial_portrait(order_fixture,-1)!=DECOR.PORTRAIT_NEUTRAL or DECOR.memorial_portrait(order_fixture,0)!=tex or DECOR.memorial_portrait(order_fixture,1)!=null or DECOR.memorial_portrait(order_fixture,2)!=null or DECOR.memorial_portrait(order_fixture,3)!=null:
+            _fail("A escolha de homenagem não corresponde ao objeto exibido.")
+            return
+    if portraits.size()!=DECOR.COFFIN.LORE.STORIES.size() or DECOR.portrait_texture({"id":"field_N-01","customer":"Ernesto Vale"})!=DECOR.PORTRAIT_NEUTRAL or DECOR.portrait_texture({})!=DECOR.PORTRAIT_NEUTRAL:
+        _fail("Retrato duplicado ou identidade inventada para ordem genérica.")
+        return
+    game.rooms.wake_interact("wake_tribute")
+    game._on_choice("wake_set_tribute_0")
+    var tribute_order: Dictionary = game.burial_queue.pending()
+    var tribute_choice := int(WAKE.state(tribute_order)["choices"].get("tribute",-1))
+    if tribute_choice!=0 or DECOR.memorial_portrait(tribute_order,tribute_choice)!=DECOR.portrait_texture({"id":QUEUE.INITIAL_ORDER}):
+        _fail("A escolha real do retrato não corresponde ao homenageado.")
+        return
+    var portrait_saved_queue := QUEUE.new()
+    portrait_saved_queue.load_state(STORE.read()["config"])
+    var saved_order: Dictionary = portrait_saved_queue.pending()
+    if DECOR.memorial_portrait(saved_order,int(WAKE.state(saved_order)["choices"].get("tribute",-1)))!=DECOR.portrait_texture(tribute_order):
+        _fail("Retrato não recuperado pelo save.")
+        return
     game.player.global_position = CATALOG.ENTRY
     var values: Array = WAKE.profile(QUEUE.INITIAL_ORDER)["values"]
     for i in WAKE.KEYS.size():

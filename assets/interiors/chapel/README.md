@@ -10,4 +10,6 @@
 
 - flowers_vase.png, flowers_lily.png, flowers_rose.png, flowers_daisy.png e flowers_violet.png — vaso vazio e quatro arranjos botânicos independentes. Cada um é repetido nos três pontos de ornamentação.
 
-A geometria de desenho e bases sólidas vem de scripts/world/chapel_decor.gd. As preferências já guardadas na ordem (flores, luz, música, cadeiras, homenagem) não mudam de formato. A visitante Eudóxia possui sprite frontal independente em assets/sprites/chapel_npcs/eudoxia_front.png. Objetos de homenagem e familiares ainda usam componentes gráficos nativos; serão aprimorados em lotes de arte posteriores.
+- portraits/ — fotos emolduradas de Ernesto Vale, Artur, Rosa e Augusto, mais cartão neutro sem rosto. A associação é pelo ID da ordem e pelo campo sprite da lore, não pelo cliente. O retrato é exibido quando a opção Retrato é selecionada, inclusive depois da despedida; as demais homenagens não mostram uma foto.
+
+A geometria de desenho e bases sólidas vem de scripts/world/chapel_decor.gd. As preferências já guardadas na ordem (flores, luz, música, cadeiras, homenagem) não mudam de formato. A visitante Eudóxia possui sprite frontal independente em assets/sprites/chapel_npcs/eudoxia_front.png. Carta, objeto pessoal e familiares ainda usam componentes gráficos nativos; serão aprimorados em lotes de arte posteriores.

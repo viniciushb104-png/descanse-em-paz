@@ -269,12 +269,8 @@ func _paint_chapel() -> void:
     draw_rect(CHAPEL_DECOR.TRIBUTE_BASE,Color("#5b3945"))
     draw_rect(CHAPEL_DECOR.TRIBUTE_BASE,Color("#bb925e"),false,2.0)
     var tribute := int(choices.get("tribute",-1))
+    CHAPEL_DECOR.paint_portrait(self,order,tribute)
     match tribute:
-        0:
-            draw_rect(Rect2(564,174,22,26),GOLD)
-            draw_rect(Rect2(567,177,16,20),Color("#4f3e54"))
-            draw_circle(Vector2(575,184),4,PAPER)
-            draw_rect(Rect2(571,190,8,6),PAPER)
         1:
             draw_rect(Rect2(561,185,28,16),PAPER)
             draw_line(Vector2(561,185),Vector2(575,194),Color("#a48568"),1.0)
@@ -285,7 +281,7 @@ func _paint_chapel() -> void:
             draw_circle(Vector2(575,193),6,PAPER)
             draw_line(Vector2(575,193),Vector2(575,189),INK,1.0)
             draw_line(Vector2(575,193),Vector2(579,195),INK,1.0)
-    _chapel_plaque("HOMENAGEM" if tribute<0 else str(WAKE.OPTIONS["tribute"][tribute]),Vector2(575,173),14,PAPER)
+    _chapel_plaque("HOMENAGEM" if tribute<0 else str(WAKE.OPTIONS["tribute"][tribute]),Vector2(575,226),14,PAPER)
     _chapel_npc("anselmo",CHAPEL_DECOR.ATTENDANT_FEET-Vector2(0,46),"ANSELMO")
     if order.is_empty() or WAKE.done(order):
         _chapel_npc("eudoxia",CHAPEL_DECOR.VISITOR_FEET-Vector2(0,46),"EUDÓXIA")

@@ -29,6 +29,13 @@ const FLOWER_ART := [
     preload("res://assets/interiors/chapel/flowers_daisy.png"),
     preload("res://assets/interiors/chapel/flowers_violet.png")
 ]
+const PORTRAIT_NEUTRAL = preload("res://assets/interiors/chapel/portraits/neutral.png")
+const PORTRAIT_ART := {
+    "ernesto_vale":preload("res://assets/interiors/chapel/portraits/ernesto_vale.png"),
+    "artur_jardineiro":preload("res://assets/interiors/chapel/portraits/artur_jardineiro.png"),
+    "rosa_costureira":preload("res://assets/interiors/chapel/portraits/rosa_costureira.png"),
+    "augusto_musico":preload("res://assets/interiors/chapel/portraits/augusto_musico.png")
+}
 const FLOWERS := [Vector2(275,245),Vector2(460,310),Vector2(690,310)]
 const LIGHTS := [Vector2(875,245),Vector2(490,240),Vector2(660,240)]
 const TRIBUTE_BASE := Rect2(548,183,54,24)
@@ -169,3 +176,26 @@ static func paint_flowers(ctx: Node2D, choice: int) -> void:
         var fitted := COFFIN.fit(tex,area)
         fitted.position.y=area.end.y-fitted.size.y
         ctx.draw_texture_rect(tex,fitted,false)
+
+
+## O retrato utiliza a mesma identidade ficcional do sprite no caixão.
+## Não usa o nome do cliente e não inventa rosto para ordens genéricas.
+static func portrait_texture(order: Dictionary) -> Texture2D:
+    var memory: Dictionary = COFFIN.LORE.story(str(order.get("id","")))
+    return PORTRAIT_ART.get(str(memory.get("sprite","")),PORTRAIT_NEUTRAL) as Texture2D
+
+static func memorial_portrait(order: Dictionary, choice: int) -> Texture2D:
+    if choice<0:
+        return PORTRAIT_NEUTRAL
+    if choice==0:
+        return portrait_texture(order)
+    return null
+
+static func paint_portrait(ctx: Node2D, order: Dictionary, choice: int) -> void:
+    var tex := memorial_portrait(order,choice)
+    if tex==null:
+        return
+    var area := Rect2(TRIBUTE_BASE.position.x,TRIBUTE_BASE.end.y-73,TRIBUTE_BASE.size.x,68)
+    var fitted := COFFIN.fit(tex,area)
+    fitted.position.y=area.end.y-fitted.size.y
+    ctx.draw_texture_rect(tex,fitted,false)
