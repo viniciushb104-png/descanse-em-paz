@@ -7,6 +7,7 @@ const FIELD = preload("res://scripts/world/burial_field.gd")
 const MAIN = preload("res://scenes/main.tscn")
 const CATALOG = preload("res://scripts/world/interior_catalog.gd")
 const DECOR = preload("res://scripts/world/chapel_decor.gd")
+const CHAPEL_MUSIC = preload("res://scripts/systems/chapel_music.gd")
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -167,12 +168,35 @@ func _run() -> void:
             _fail("Escolha musical ou sua arte inválida.")
             return
         music_paths[tex.resource_path] = true
+        # A ação de configuração real também aciona a trilha correspondente.
+        var audio_choice: int = game._chapel_music_choice(false)
+        game.chapel_music.update_context(audio_choice,false,1.0)
+        if i<3:
+            if audio_choice!=i or game.chapel_music.active_choice!=i or game.chapel_music.stream!=CHAPEL_MUSIC.TRACKS[i] or not CHAPEL_MUSIC.TRACKS[i].loop or CHAPEL_MUSIC.TRACKS[i].get_length()<20.0:
+                _fail("Faixa de música incorreta ou ausente.")
+                return
+            game.chapel_music.update_context(audio_choice,true,1.0)
+            if not is_equal_approx(game.chapel_music.volume_db,CHAPEL_MUSIC.DIALOGUE_VOLUME_DB):
+                _fail("Música não diminuiu durante o diálogo.")
+                return
+        elif audio_choice!=-1 or game.chapel_music.active_choice!=-1 or game.chapel_music.playing or game.chapel_music.stream!=null:
+            _fail("A opção Silêncio ainda reproduz música.")
+            return
         var restored_queue := QUEUE.new()
         restored_queue.load_state(STORE.read()["config"])
         var restored_choice := int(WAKE.state(restored_queue.pending())["choices"].get("music",-1))
         if restored_choice!=i or DECOR.music_texture(restored_choice)!=tex:
             _fail("A arte da estação musical não é recuperada pelo save.")
             return
+    if game._chapel_music_choice(true)!=-1 or CHAPEL_MUSIC.desired_choice("chapel",{},false)!=-1 or CHAPEL_MUSIC.desired_choice("office",game.burial_queue.pending(),false)!=-1:
+        _fail("Trilha da capela vazou para outra atividade, sala ou estado neutro.")
+        return
+    # Troca de sala e término da cerimônia suprimem a faixa mesmo se
+    # a preferência persistida continua sendo Piano.
+    var piano_fixture := {"progress":{"wake":{"choices":{"music":0},"done":true}}}
+    if CHAPEL_MUSIC.desired_choice("chapel",piano_fixture,false)!=-1:
+        _fail("Trilha continuou após finalizar a cerimônia.")
+        return
     if music_paths.size()!=5:
         _fail("Piano, órgão, violino, silêncio ou neutro compartilham a mesma arte.")
         return

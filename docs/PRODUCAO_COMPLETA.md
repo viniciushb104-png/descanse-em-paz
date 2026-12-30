@@ -113,3 +113,10 @@ Fechar primeiro um ciclo completo de cremação fictícia da família de Celeste
 - Eudóxia tem identidade de diálogo e retrato próprio, com as mesmas falas. O Livro de Rastreabilidade da missão Celeste apresenta Cinério e a fotografia em vida de Celeste em duas colunas compactas. Nenhuma mudança nos registros, acesso, valores ou autorização.
 - Testes cobrem os quatro modos de homenagem pela seleção real, retrato de Eudóxia no diálogo, as duas identidades no livro de registros e o ciclo existente. O relógio é o objeto pessoal padrão de demonstração; objetos específicos adicionais ainda precisam ser produzidos.
 - Próximos lotes: familiares, atualização de Anselmo, profundidade e acabamento sonoro da capela, restantes interiores.
+
+
+## Entrega 12 — trilhas instrumentais da capela (30/12/2026)
+- Três faixas originais instrumentais geradas para o jogo: piano, órgão e violino. Exportadas em Ogg Vorbis, aproximadamente 0,8 MB ao todo. Os três originais de 28 s tinham cauda silenciosa; as cópias do jogo reduziram essa cauda, aplicaram fades curtos e ajustaram o ganho do violino para nivelar as faixas. Decodificação, duração e níveis verificados; a revisão auditiva direta não estava disponível neste ambiente.
+- ChapelMusic é uma única voz de áudio: lê a escolha musical da ordem existente, troca a faixa com fade, reduz o volume durante falas, não toca no estado neutro nem Silêncio, não continua após sair, entrar em minigame ou concluir a despedida. O áudio do lobby segue seu próprio controle anterior. Nenhum novo campo de save.
+- Teste de produção ativa pelo fluxo real cada escolha, confirma stream correspondente, duração e repetição, redução de volume, e ausência da trilha em Silêncio, outras salas, estado neutro e cerimônia concluída.
+- Ainda necessários testes de audição no navegador/aparelho, familiares e NPCs finais, profundidade de móveis e acabamento de outros interiores.
