@@ -1,0 +1,166 @@
+extends Node2D
+## Interiores com arte modular: o mesmo mapa de bases sólidas alimenta
+## circulação, desenho e profundidade. Os pontos de interação originais
+## permanecem no InteriorCatalog e ficam à frente dos objetos.
+const OCCLUSION = preload("res://scripts/world/chapel_occlusion.gd")
+const COFFIN_ART = preload("res://scripts/world/chapel_coffin_art.gd")
+const CONFIG := {
+    "hospital":{"folder":"hospital","station":"reception.png","agent":"penelope","label":"DRA. PENÉLOPE","catalog":"office/bookshelf.png","wall_top":0.34},
+    "garagem":{"folder":"garage","station":"workbench.png","agent":"arquimedes","label":"ARQUIMEDES","catalog":"maintenance/toolrack.png","wall_top":0.40},
+    "crematorio":{"folder":"crematory","station":"control_desk.png","agent":"cinerio","label":"SEU CINÉRIO","catalog":"office/bookshelf.png","wall_top":0.295},
+}
+const DIR := "res://assets/interiors/"
+const STAFF := "res://assets/sprites/staff/"
+const VISITORS := "res://assets/sprites/chapel_npcs/"
+const AGENT_FEET := Vector2(294,343)
+const CLIENT_FEET := Vector2(818,344)
+var room_key: String = ""
+var visuals: Array[Dictionary] = []
+var textures: Dictionary = {}
+var customer_label: Label
+var customer_sprite: Sprite2D
+var customer_area: Rect2
+var last_foot := Vector2(INF,INF)
+
+static func supports(key: String) -> bool:
+    return CONFIG.has(key)
+
+static func architecture_path(key: String) -> String:
+    return DIR+str(CONFIG[key]["folder"])+"/architecture.webp" if supports(key) else ""
+
+static func npc_base(feet: Vector2) -> Rect2:
+    return Rect2(feet-Vector2(15,8),Vector2(30,13))
+
+static func prop(id: String, path: String, base: Rect2, size: Vector2, caption: String = "") -> Dictionary:
+    return {"id":id,"path":path,"base":base,"size":size,"caption":caption,"bottom":base.end.y}
+
+static func props(key: String) -> Array[Dictionary]:
+    var result: Array[Dictionary] = []
+    if not supports(key):
+        return result
+    var cfg: Dictionary = CONFIG[key]
+    result.append(prop("board",DIR+"office/cabinet.png",Rect2(194,177,40,25),Vector2(56,76),"CASOS"))
+    result.append(prop("catalog",DIR+str(cfg["catalog"]),Rect2(927,213,87,25),Vector2(114,96),"ORIENTAÇÃO"))
+    result.append(prop("station",DIR+str(cfg["folder"])+"/"+str(cfg["station"]),Rect2(390,270,180,48),Vector2(200,112),"RECADOS"))
+    # Acervo aprovado: bancos na recepção, caixa de ferramentas na garagem,
+    # armário de registros no crematório. Só as bases impedem a circulação.
+    match key:
+        "hospital":
+            for x in [112.0,173.0]:
+                result.append(prop("chair_"+str(int(x)),DIR+"chapel/chair.png",Rect2(x-18,442,36,17),Vector2(50,63)))
+        "garagem":
+            result.append(prop("tools",DIR+"maintenance/toolrack.png",Rect2(96,430,105,30),Vector2(128,94)))
+            result.append(prop("vehicle",DIR+"garage/parked_hearse.png",Rect2(805,427,218,60),Vector2(245,164),"FROTA"))
+        "crematorio":
+            result.append(prop("records",DIR+"office/cabinet.png",Rect2(101,437,46,26),Vector2(65,88)))
+            result.append(prop("urn_display",DIR+"crematory/urn_display.png",Rect2(830,444,180,44),Vector2(202,132),"MOSTRUÁRIO"))
+    var agent := prop("agent",STAFF+str(cfg["agent"])+"/front.png",npc_base(AGENT_FEET),Vector2(89,104),str(cfg["label"]))
+    agent["bottom"]=AGENT_FEET.y
+    result.append(agent)
+    var visitor := prop("client",VISITORS+"family_front.png",npc_base(CLIENT_FEET),Vector2(74,91),"VISITANTE")
+    visitor["bottom"]=CLIENT_FEET.y
+    result.append(visitor)
+    result.sort_custom(func(a:Dictionary,b:Dictionary) -> bool: return float(a["bottom"])<float(b["bottom"]))
+    return result
+
+static func solid_rects(key: String) -> Array[Rect2]:
+    var result: Array[Rect2] = []
+    for spec in props(key):
+        result.append(spec["base"])
+    return result
+
+static func visitor_path(profile: String) -> String:
+    # A representação física é genérica, não um retrato individual do cliente.
+    match profile:
+        "sofredor","reservado","estranho": return VISITORS+"guest_woman_front.png"
+        "economico","confuso": return VISITORS+"guest_man_front.png"
+    return VISITORS+"family_front.png"
+
+func configure(key: String) -> void:
+    room_key=key
+
+func _ready() -> void:
+    texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+    for spec in props(room_key):
+        var holder := Node2D.new()
+        holder.name=str(spec["id"])
+        add_child(holder)
+        var image := Sprite2D.new()
+        image.name="Sprite"
+        holder.add_child(image)
+        var area := _fit_sprite(image,spec,str(spec["path"]))
+        var caption := str(spec["caption"])
+        if not caption.is_empty():
+            var label := Label.new()
+            label.name="Caption"
+            label.text=caption
+            label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+            label.mouse_filter=Control.MOUSE_FILTER_IGNORE
+            label.add_theme_font_size_override("font_size",15)
+            label.add_theme_color_override("font_color",Color("#eadfd0"))
+            label.add_theme_color_override("font_shadow_color",Color("#201624"))
+            label.add_theme_constant_override("shadow_offset_x",1)
+            label.add_theme_constant_override("shadow_offset_y",2)
+            label.size=Vector2(220,20)
+            label.position=Vector2(area.get_center().x-110,area.position.y-21)
+            holder.add_child(label)
+            if spec["id"]=="client":
+                customer_label=label
+        if spec["id"]=="client":
+            customer_sprite=image
+            customer_area=area
+        visuals.append({"holder":holder,"sprite":image,"spec":spec,"area":area})
+    _update_depth(Vector2(INF,INF))
+
+func _texture(path: String) -> Texture2D:
+    if not textures.has(path):
+        textures[path]=load(path) if ResourceLoader.exists(path,"Texture2D") else null
+    return textures[path] as Texture2D
+
+func _fit_sprite(sprite: Sprite2D, spec: Dictionary, path: String) -> Rect2:
+    var tex := _texture(path)
+    var base: Rect2 = spec["base"]
+    var size: Vector2 = spec["size"]
+    var bottom: float = float(spec["bottom"])
+    var region := Rect2(Vector2(base.get_center().x-size.x*0.5,bottom-size.y),size)
+    var fitted := region
+    sprite.texture=tex
+    if tex!=null:
+        fitted=COFFIN_ART.fit(tex,region)
+        fitted.position.y=bottom-fitted.size.y
+        sprite.scale=fitted.size/tex.get_size()
+        sprite.position=fitted.get_center()
+    return fitted
+
+func set_customer(name_value: String, profile: String) -> void:
+    if not is_instance_valid(customer_sprite) or not is_instance_valid(customer_label):
+        return
+    customer_label.text=name_value
+    for i in range(visuals.size()):
+        if visuals[i]["spec"]["id"]!="client":
+            continue
+        var spec: Dictionary=visuals[i]["spec"]
+        customer_area=_fit_sprite(customer_sprite,spec,visitor_path(profile))
+        customer_label.position=Vector2(customer_area.get_center().x-110,customer_area.position.y-21)
+        visuals[i]["area"]=customer_area
+        break
+    last_foot=Vector2(INF,INF)
+
+func _process(_delta: float) -> void:
+    var player := get_parent().get_parent().get_node_or_null("Player") as Node2D
+    if player==null:
+        return
+    var foot := to_local(player.global_position)
+    if foot!=last_foot:
+        _update_depth(foot)
+        last_foot=foot
+
+func _update_depth(foot: Vector2) -> void:
+    for item in visuals:
+        var base: Rect2=item["spec"]["base"]
+        var area: Rect2=item["area"]
+        var holder: Node2D=item["holder"]
+        holder.z_index=18 if OCCLUSION.in_front(area,base.end.y,foot) else 2
+
+func architecture() -> Texture2D:
+    return _texture(architecture_path(room_key))

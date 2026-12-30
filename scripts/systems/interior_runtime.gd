@@ -10,8 +10,12 @@ var case_index: int = 0
 var pending_burial_id := ""
 const BURIAL_CASES := [1,5,16]
 const WAKE = preload("res://scripts/systems/wake_ceremony.gd")
+const LAST_TICKET = preload("res://scripts/systems/last_ticket.gd")
+var ticket_step: int = 0
+const SERVICE_ART = preload("res://scripts/world/service_room_art.gd")
 const CHAPEL_DECOR = preload("res://scripts/world/chapel_decor.gd")
 var chapel_solids: Array[Rect2] = []
+var service_solids: Array[Rect2] = []
 const COFFINS = preload("res://scripts/systems/coffin_catalog.gd")
 const MAGAZINE = preload("res://scripts/systems/funeral_magazine_data.gd")
 const URNS = preload("res://scripts/systems/urn_catalog.gd")
@@ -42,6 +46,7 @@ func inside() -> bool:
     return not room.is_empty()
 
 func save_state(cfg: ConfigFile) -> void:
+    cfg.set_value("save","last_ticket_step",ticket_step)
     cfg.set_value("save","current_room",room)
     cfg.set_value("save","return_point",return_point)
     cfg.set_value("save","case_index",case_index)
@@ -62,6 +67,7 @@ func save_state(cfg: ConfigFile) -> void:
     cfg.set_value("save","case_repairs",repairs)
 
 func load_state(cfg: ConfigFile) -> void:
+    ticket_step = clampi(int(cfg.get_value("save","last_ticket_step",0)),0,LAST_TICKET.COMPLETE)
     room = str(cfg.get_value("save","current_room",""))
     var legacy_archive := room == "biblioteca"
     if legacy_archive:
@@ -114,6 +120,7 @@ func apply_room() -> void:
         game().get_node(item).visible = not inside()
     game().get_node("InteriorLayer").set_room(room)
     _refresh_chapel_layout()
+    service_solids = SERVICE_ART.solid_rects(room)
     var camera := game().get_node("Player/Camera2D") as Camera2D
     if inside():
         camera.zoom = Vector2.ONE
@@ -156,6 +163,9 @@ func walkable(pos: Vector2) -> bool:
         for rect in chapel_solids:
             if rect.has_point(pos):
                 return false
+    for rect in service_solids:
+        if rect.has_point(pos):
+            return false
     return pos.x >= 65.0 and pos.x <= 1088.0 and pos.y >= 164.0 and pos.y <= 575.0
 
 func _refresh_chapel_layout(relocate: bool = false) -> void:
@@ -226,6 +236,14 @@ func interact(id: String) -> void:
     match id:
         "exit":
             leave()
+        "service_note":
+            ticket_menu()
+        "service_vehicle":
+            if room=="garagem":
+                game()._show_character("Arquimedes Ossário","O carro está descansando entre viagens. Podemos fazer um percurso de treino, sem cobrar nem alterar os serviços autorizados.", "motorista",[{"text":"Treinar direção","action":"drive_training"},{"text":"Voltar","action":"close"}])
+        "service_urn_display":
+            if room=="crematorio":
+                game()._show_character("Seu Cinério Brasa","O mostruário apresenta apenas modelos de memória. A escolha pertence à família; nenhum artigo pode ser reservado aqui sem a ordem conferida. Gervásio e Violeta cuidam do acervo no Empório.", "crematorio",[{"text":"Consultar encaminhamentos","action":"cremation_triage"},{"text":"Voltar","action":"close"}])
         "agent":
             if room == "fornecedor":
                 stock_menu()
@@ -256,6 +274,69 @@ func interact(id: String) -> void:
                     "garagem": lesson="transporte"
                     "fiscalizacao": lesson="ambiente"
                 game()._show("Balcao de orientacao",str(CATALOG.ROOMS[room]["description"]),[{"text":"Consultar referencia","action":"legal_"+lesson},{"text":"Fechar","action":"close"}])
+
+## A mesa é livre e usa exclusivamente os recados do álbum de memórias,
+## sem alterar os casos principais, a fila de sepultamentos ou o estoque.
+func ticket_menu() -> void:
+    if not SERVICE_ART.supports(room):
+        return
+    var person: Array=LAST_TICKET.PEOPLE[room]
+    var text: String=LAST_TICKET.hint(ticket_step)
+    var options: Array=[{"text":"Voltar","action":"close"}]
+    if ticket_step==LAST_TICKET.COMPLETE:
+        text="O mural está completo: o último bilhete de Teodoro Lume, a rota da Ponte do Relógio e a lembrança azul da linha 7. Uma cidade também é feita das pequenas histórias que seus moradores guardam."
+    elif room==LAST_TICKET.expected_room(ticket_step):
+        match ticket_step:
+            0:
+                text="Encontrei um bilhete de bonde antigo numa caixa de recordações do bairro. Foi do Teodoro Lume, um velho cobrador que fazia todos rir. Quero montar um mural público de memórias, sem nenhum dado pessoal. Você pode descobrir de qual passeio era o bilhete? Arquimedes conhecia o bonde."
+                options.push_front({"text":"Ajudar a montar o mural","action":"ticket_accept"})
+            1,2:
+                var clue: Dictionary=LAST_TICKET.CLUES[ticket_step]
+                text=str(clue["body"])
+                var answers: Array=clue["options"]
+                for i in range(answers.size()-1,-1,-1):
+                    options.push_front({"text":str(answers[i]),"action":"ticket_pick_%d_%d" % [ticket_step,i]})
+            3:
+                text="A Ponte do Relógio, a linha 7... agora faz sentido! Teodoro sempre dizia que o melhor passeio não era chegar ao destino, era descobrir quem se sentava ao nosso lado. Obrigada por devolver essa história à cidade."
+                options.push_front({"text":"Completar o mural de memórias","action":"ticket_finish"})
+    game()._show_character(str(person[0]),LAST_TICKET.TITLE+"\n\n"+text,str(person[1]),options)
+
+func ticket_choice(action: String) -> bool:
+    if not action.begins_with("ticket_"):
+        return false
+    if not SERVICE_ART.supports(room):
+        return true
+    # O estado e o lugar são conferidos mesmo se uma ação antiga reaparecer.
+    if room!=LAST_TICKET.expected_room(ticket_step):
+        ticket_menu()
+        return true
+    if action=="ticket_accept" and ticket_step==0:
+        ticket_step=1
+        game()._save_game()
+        ticket_menu()
+        return true
+    if action.begins_with("ticket_pick_") and ticket_step in [1,2]:
+        var args:=action.trim_prefix("ticket_pick_").split("_")
+        if args.size()!=2 or not args[0].is_valid_int() or not args[1].is_valid_int() or int(args[0])!=ticket_step:
+            return true
+        if not LAST_TICKET.correct(ticket_step,int(args[1])):
+            game()._show("Uma lembrança fora do lugar","Confira as pistas e tente novamente. Nada foi consumido ou perdido.",[{"text":"Rever a pista","action":"ticket_reopen"},{"text":"Voltar","action":"close"}])
+            return true
+        var clue: Dictionary=LAST_TICKET.CLUES[ticket_step]
+        ticket_step+=1
+        game()._save_game()
+        var person: Array=LAST_TICKET.PEOPLE[room]
+        game()._show_character(str(person[0]),str(clue["reply"]),str(person[1]),[{"text":"Continuar a viagem","action":"close"}])
+        return true
+    if action=="ticket_finish" and ticket_step==3:
+        ticket_step=LAST_TICKET.COMPLETE
+        game().money+=LAST_TICKET.REWARD
+        game().reputation=mini(100,game().reputation+LAST_TICKET.REPUTATION)
+        game()._save_game()
+        game()._show("Mural de memórias concluído","Teodoro voltou às conversas da cidade. Recompensa única: R$ %d fictícios e +%d de reputação." % [LAST_TICKET.REWARD,LAST_TICKET.REPUTATION],[{"text":"Fechar","action":"close"}])
+        return true
+    ticket_menu()
+    return true
 
 func show_board() -> void:
     var item: Dictionary = CASES.active(case_index)
@@ -946,6 +1027,8 @@ func reject_case() -> void:
     show_case()
 
 func handle_choice(action: String) -> bool:
+    if ticket_choice(action):
+        return true
     if action.begins_with("cremation_pick_"):
         var choice := action.trim_prefix("cremation_pick_")
         if choice.is_valid_int():

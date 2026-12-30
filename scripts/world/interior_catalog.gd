@@ -37,6 +37,12 @@ static func points(key: String) -> Array:
         {"id":"catalog","name":"Arquivo Legal" if key=="office" else "Catalogo e informacoes","p":Vector2(970,450) if key=="office" else Vector2(971,263)},
         {"id":"board","name":"Livro de ocorrencias","p":Vector2(214,218)}
     ]
+    if key in ["hospital","garagem","crematorio"]:
+        result.append({"id":"service_note","name":"Mesa de recados","p":Vector2(480,348)})
+    if key=="garagem":
+        result.append({"id":"service_vehicle","name":"Carro da Última Viagem","p":Vector2(914,520)})
+    if key=="crematorio":
+        result.append({"id":"service_urn_display","name":"Mostruário de urnas","p":Vector2(920,520)})
     if key=="fornecedor":
         result.append({"id":"violeta","name":"Balcão de urnas","p":Vector2(570,330)})
     if magazine_table(key).has_area():

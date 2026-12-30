@@ -162,6 +162,9 @@ jobs:
       - name: Validar jornada alternativa Lanternas de Celeste
         run: XDG_DATA_HOME="$RUNNER_TEMP/test-cremation-journey" bash tools/run_smoke.sh res://tests/cremation_journey_smoke.gd
 
+      - name: Testar hospital, garagem, crematório e missão O Último Bilhete
+        run: XDG_DATA_HOME="$RUNNER_TEMP/test-service-rooms" bash tools/run_smoke.sh res://tests/service_rooms_smoke.gd
+
       - name: Exportar versao Web sem threads
         run: |
           set -euo pipefail

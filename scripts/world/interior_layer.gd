@@ -5,6 +5,7 @@ const CHAPEL_DEPTH = preload("res://scripts/world/chapel_depth.gd")
 const OCCLUSION = preload("res://scripts/world/chapel_occlusion.gd")
 var chapel_depth: Node2D
 const CHAPEL_DECOR = preload("res://scripts/world/chapel_decor.gd")
+const SERVICE_ART = preload("res://scripts/world/service_room_art.gd")
 const CATALOG = preload("res://scripts/world/interior_catalog.gd")
 const OFFICE = preload("res://scenes/interiors/office.tscn")
 const MAP_ART = preload("res://scripts/map_art.gd")
@@ -25,6 +26,8 @@ var customer_profile: String = "calmo"
 func set_customer(name: String, profile: String) -> void:
     customer_name = name
     customer_profile = profile
+    if is_instance_valid(room_art) and room_art.has_method("set_customer"):
+        room_art.set_customer(name,profile)
     queue_redraw()
 
 func set_room(key: String) -> void:
@@ -55,6 +58,9 @@ func set_room(key: String) -> void:
             room_art = OFFICE.instantiate() as Node2D
         "maintenance":
             room_art = MAINTENANCE.instantiate() as Node2D
+    if SERVICE_ART.supports(key):
+        room_art = SERVICE_ART.new()
+        room_art.configure(key)
     if room_art != null:
         room_art.name = "RoomArtwork"
         add_child(room_art)
@@ -73,6 +79,9 @@ func _draw() -> void:
         return
     if room=="chapel":
         _paint_chapel()
+        return
+    if SERVICE_ART.supports(room) and is_instance_valid(room_art) and room_art.architecture()!=null:
+        _paint_service_room()
         return
     var info: Dictionary = CATALOG.ROOMS[room]
     var style: String = str(info["theme"])
@@ -143,6 +152,24 @@ func _draw() -> void:
     draw_rect(Rect2(188,187,56,31),Color("#baa27e"))
     _text(Vector2(176,174),"CASOS",15,PAPER)
     _text(Vector2(524,614),"SAIDA [E]",19,GOLD)
+
+## O piso e os elementos de parede vêm de uma arte exclusiva de cada prédio.
+## O RoomArtwork mantém sprites individuais e suas bases sólidas.
+func _paint_service_room() -> void:
+    var tex: Texture2D=room_art.architecture()
+    var dims:=tex.get_size()
+    var top: float=float(SERVICE_ART.CONFIG[room]["wall_top"])*dims.y
+    var bottom: float=0.94*dims.y
+    draw_texture_rect_region(tex,Rect2(0,0,1152,164),Rect2(0,0,dims.x,top))
+    draw_texture_rect_region(tex,Rect2(0,164,1152,411),Rect2(0,top,dims.x,bottom-top))
+    draw_texture_rect_region(tex,Rect2(0,575,1152,73),Rect2(0,bottom,dims.x,dims.y-bottom))
+    var title: String=str(CATALOG.ROOMS[room]["title"])
+    var width:=ThemeDB.fallback_font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,23).x
+    var plaque:=Rect2(28,24,width+26,40)
+    draw_rect(plaque,Color("#2b2032"))
+    draw_rect(plaque,Color("#a27a4d"),false,1.0)
+    _text(Vector2(41,52),title,23,PAPER)
+    _chapel_plaque("SAÍDA [E]",Vector2(575,613),19,GOLD)
 
 func _text(p: Vector2,value: String,font_px: int,tone: Color) -> void:
     draw_string(ThemeDB.fallback_font,p,value,HORIZONTAL_ALIGNMENT_LEFT,-1,font_px,tone)
