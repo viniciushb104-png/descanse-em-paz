@@ -1,6 +1,9 @@
 extends Node2D
 const WAKE = preload("res://scripts/systems/wake_ceremony.gd")
 const COFFIN_ART = preload("res://scripts/world/chapel_coffin_art.gd")
+const CHAPEL_DEPTH = preload("res://scripts/world/chapel_depth.gd")
+const OCCLUSION = preload("res://scripts/world/chapel_occlusion.gd")
+var chapel_depth: Node2D
 const CHAPEL_DECOR = preload("res://scripts/world/chapel_decor.gd")
 const CATALOG = preload("res://scripts/world/interior_catalog.gd")
 const OFFICE = preload("res://scenes/interiors/office.tscn")
@@ -27,6 +30,14 @@ func set_customer(name: String, profile: String) -> void:
 func set_room(key: String) -> void:
     room = key
     visible = not key.is_empty()
+    if is_instance_valid(chapel_depth):
+        remove_child(chapel_depth)
+        chapel_depth.queue_free()
+        chapel_depth = null
+    if key == "chapel":
+        chapel_depth = CHAPEL_DEPTH.new()
+        chapel_depth.name = "ChapelDepth"
+        add_child(chapel_depth)
     if is_instance_valid(reading_table):
         remove_child(reading_table)
         reading_table.queue_free()
@@ -246,7 +257,7 @@ func _paint_chapel() -> void:
     draw_rect(Rect2(892,32,218,40),Color("#2d1d36"))
     draw_rect(Rect2(892,32,218,40),Color("#a27a4d"),false,1.0)
     _chapel_plaque(status,Vector2(1001,58),17,PAPER)
-    COFFIN_ART.paint(self,order)
+    _paint_chapel_objects(self,order,to_local(get_parent().player.global_position),false)
     if not order.is_empty():
         var memory: Dictionary = COFFIN_ART.LORE.story(str(order.get("id","")))
         if not memory.is_empty():
@@ -258,77 +269,67 @@ func _paint_chapel() -> void:
             draw_rect(plaque,Color("#97724b"),false,1.0)
             _text(Vector2(575.0-label_width*0.5,438),label,15,PAPER)
     var flower: int = int(choices.get("flowers",-1))
-    CHAPEL_DECOR.paint_flowers(self,flower)
     _chapel_plaque("FLORES" if flower<0 else str(WAKE.OPTIONS["flowers"][flower]),Vector2(275,190),15,GOLD)
-    CHAPEL_DECOR.paint_lights(self,lighting)
     _chapel_plaque("LUZ" if lighting<0 else str(WAKE.OPTIONS["light"][lighting]),Vector2(875,190),15,GOLD)
-    CHAPEL_DECOR.paint_chairs(self,int(choices.get("chairs",0)))
     var music := int(choices.get("music",-1))
-    CHAPEL_DECOR.paint_music(self,music)
     _chapel_plaque("MÚSICA" if music<0 else str(WAKE.OPTIONS["music"][music]),Vector2(970,448),15,GOLD)
     var tribute := int(choices.get("tribute",-1))
-    CHAPEL_DECOR.paint_memorial(self,order,tribute)
     _chapel_plaque("HOMENAGEM" if tribute<0 else str(WAKE.OPTIONS["tribute"][tribute]),Vector2(575,226),14,PAPER)
-    _chapel_npc("anselmo",CHAPEL_DECOR.ATTENDANT_FEET-Vector2(0,46),"ANSELMO")
-    if order.is_empty() or WAKE.done(order):
-        _chapel_npc("eudoxia",CHAPEL_DECOR.VISITOR_FEET-Vector2(0,46),"EUDÓXIA")
-    else:
-        _npc(CHAPEL_DECOR.VISITOR_FEET-Vector2(0,57),Color("#d9b5a0"),Color("#50465d"),"FAMÍLIA")
-    if bool(state["received"]) and not bool(state["done"]):
-        for i in range(CHAPEL_DECOR.GUEST_FEET.size()):
-            _npc(CHAPEL_DECOR.GUEST_FEET[i]-Vector2(0,57),Color("#c6a38e") if i==0 else Color("#d1baa8"),Color("#655468") if i==0 else Color("#534f67"),"")
     _chapel_plaque("SAÍDA [E]",Vector2(575,613),19,GOLD)
+
+## O mesmo desenho é usado nas duas camadas. Cada móvel e NPC entra
+## exclusivamente em uma delas, sem duplicar suas áreas transparentes.
+func paint_chapel_foreground(ctx: Node2D) -> void:
+    var order: Dictionary = get_parent().burial_queue.pending()
+    _paint_chapel_objects(ctx,order,to_local(get_parent().player.global_position),true)
+
+func _paint_chapel_objects(ctx: Node2D, order: Dictionary, foot: Vector2, foreground: bool) -> void:
+    var state: Dictionary = WAKE.state(order)
+    var choices: Dictionary = state["choices"]
+    COFFIN_ART.paint(ctx,order,foot,foreground)
+    CHAPEL_DECOR.paint_flowers(ctx,int(choices.get("flowers",-1)),foot,foreground)
+    CHAPEL_DECOR.paint_lights(ctx,int(choices.get("light",-1)),foot,foreground)
+    CHAPEL_DECOR.paint_chairs(ctx,int(choices.get("chairs",0)),foot,foreground)
+    CHAPEL_DECOR.paint_music(ctx,int(choices.get("music",-1)),foot,foreground)
+    CHAPEL_DECOR.paint_memorial(ctx,order,int(choices.get("tribute",-1)),foot,foreground)
+    for person in CHAPEL_DECOR.people(order):
+        _chapel_npc(ctx,str(person["id"]),person["feet"],str(person["label"]),foot,foreground)
 
 func _chapel_plaque(label: String, center: Vector2, font_size: int, color: Color) -> void:
     var w := ThemeDB.fallback_font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
     _text(center-Vector2(w*0.5,0),label,font_size,color)
 
-const ANSELMO_ART = preload("res://scripts/world/anselmo_art.gd")
 var anselmo_cache: Dictionary = {}
-func _chapel_npc(id: String, p: Vector2, label: String) -> void:
+func _chapel_npc(ctx: Node2D, id: String, feet: Vector2, label: String, foot: Vector2, foreground: bool) -> void:
+    var p := feet-Vector2(0,46)
     var direction := "front"
     if id=="anselmo":
-        var delta: Vector2 = get_parent().player.global_position - (p+Vector2(0,36))
+        var delta: Vector2 = foot-feet
         if delta.length()<160.0:
-            if absf(delta.x)>absf(delta.y):
-                direction = "right" if delta.x>0.0 else "left"
-            else:
-                direction = "front" if delta.y>=0.0 else "back"
+            # Preserva os sprites aprovados; ainda não há laterais definitivas.
+            direction = "back" if absf(delta.y)>=absf(delta.x) and delta.y<0.0 else "front"
     var path := "res://assets/sprites/chapel_npcs/"+id+"_"+direction+".png"
-    if id=="anselmo" or ResourceLoader.exists(path):
-        var tex: Texture2D
-        if id=="anselmo":
-            # Front/back PNGs passed import; side poses use front until replacements arrive.
-            var safe_direction := "back" if direction=="back" else "front"
-            if not anselmo_cache.has(safe_direction):
-                var safe_path := "res://assets/sprites/chapel_npcs/anselmo_"+safe_direction+".png"
-                anselmo_cache[safe_direction] = load(safe_path) if ResourceLoader.exists(safe_path) else null
-            tex = anselmo_cache[safe_direction] as Texture2D
-        else:
-            if not anselmo_cache.has(path):
-                anselmo_cache[path] = load(path) as Texture2D
-            tex = anselmo_cache[path] as Texture2D
-        if tex != null:
-            var h := 78.0
-            var w := h*float(tex.get_width())/maxf(1.0,float(tex.get_height()))
-            draw_texture_rect(tex,Rect2(p.x-w/2,p.y-32,w,h),false)
-            _text(p+Vector2(-40,-38),label,15,PAPER)
-            return
-    # Distinct provisional costumes until the approved transparent PNGs arrive.
-    draw_circle(p,18,Color("#d9b5a0"))
-    if id=="anselmo":
-        draw_rect(Rect2(p.x-14,p.y-18,28,8),Color("#c1bacb"))
-        draw_rect(Rect2(p.x-16,p.y+16,32,43),Color("#593b70"))
-        draw_line(p+Vector2(0,18),p+Vector2(0,48),GOLD,2.0)
-        for dx in [-7.0,7.0]:
-            draw_arc(p+Vector2(dx,0),5,0,TAU,12,GOLD,2.0)
+    if not anselmo_cache.has(path):
+        anselmo_cache[path] = load(path) if ResourceLoader.exists(path,"Texture2D") else null
+    var tex := anselmo_cache[path] as Texture2D
+    var area := Rect2(feet-Vector2(27,78),Vector2(54,78))
+    if tex != null:
+        var h := 78.0
+        var w := h*float(tex.get_width())/maxf(1.0,float(tex.get_height()))
+        area = Rect2(feet.x-w*0.5,feet.y-h,w,h)
+    if not OCCLUSION.draws_in_pass(area,CHAPEL_DECOR.npc_base(feet).end.y,foot,foreground):
+        return
+    if tex != null:
+        ctx.draw_texture_rect(tex,area,false)
     else:
-        draw_rect(Rect2(p.x-21,p.y-22,42,10),Color("#422945"))
-        draw_circle(p+Vector2(12,-22),7,Color("#af78ba"))
-        draw_colored_polygon(PackedVector2Array([p+Vector2(-14,15),p+Vector2(14,15),p+Vector2(27,57),p+Vector2(-27,57)]),Color("#4b345c"))
-        for i in range(5):
-            draw_circle(p+Vector2(13,27)+Vector2.from_angle(float(i)*1.26)*7,5,Color("#c38fce"))
-    _text(p+Vector2(-40,-38),label,15,PAPER)
+        # Resguarda o jogo caso uma instalação antiga tenha arte incompleta.
+        ctx.draw_circle(p,18,Color("#d9b5a0"))
+        ctx.draw_rect(Rect2(p.x-21,p.y+16,42,30),Color("#50465d"))
+        ctx.draw_circle(p+Vector2(-6,-2),2,INK)
+        ctx.draw_circle(p+Vector2(6,-2),2,INK)
+    if not label.is_empty():
+        var w := ThemeDB.fallback_font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x
+        ctx.draw_string(ThemeDB.fallback_font,Vector2(feet.x-w*0.5,area.position.y-6),label,HORIZONTAL_ALIGNMENT_LEFT,-1,15,PAPER)
 
 func _create_office_baltazar() -> void:
     baltazar_elapsed = 0.0
@@ -355,3 +356,5 @@ func _process(delta: float) -> void:
         queue_redraw()
     elif room == "chapel":
         queue_redraw()
+        if is_instance_valid(chapel_depth):
+            chapel_depth.queue_redraw()

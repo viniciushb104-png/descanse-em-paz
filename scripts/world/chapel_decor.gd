@@ -2,6 +2,7 @@ extends RefCounted
 ## Uma única fonte de geometria para desenho e circulação. As opções da
 ## cerimônia são as mesmas do save; não há estado visual paralelo.
 const WAKE = preload("res://scripts/systems/wake_ceremony.gd")
+const OCCLUSION = preload("res://scripts/world/chapel_occlusion.gd")
 const COFFIN = preload("res://scripts/world/chapel_coffin_art.gd")
 const ARCHITECTURE = preload("res://assets/interiors/chapel/architecture.webp")
 const CHAIR = preload("res://assets/interiors/chapel/chair.png")
@@ -68,10 +69,26 @@ static func chair_base(p: Vector2) -> Rect2:
 static func npc_base(feet: Vector2) -> Rect2:
     return Rect2(feet-Vector2(15,8),Vector2(30,13))
 
+## A presença de cada pessoa é compartilhada pela arte e pelas colisões.
+## Visitantes anônimos não recebem a identidade do cliente ou homenageado.
+static func people(order: Dictionary) -> Array[Dictionary]:
+    var state := WAKE.state(order)
+    var entries: Array[Dictionary] = [{"id":"anselmo","feet":ATTENDANT_FEET,"label":"ANSELMO"}]
+    if order.is_empty() or bool(state["done"]):
+        entries.append({"id":"eudoxia","feet":VISITOR_FEET,"label":"EUDÓXIA"})
+    else:
+        entries.append({"id":"family","feet":VISITOR_FEET,"label":"FAMÍLIA"})
+    if bool(state["received"]) and not bool(state["done"]):
+        entries.append({"id":"guest_woman","feet":GUEST_FEET[0],"label":""})
+        entries.append({"id":"guest_man","feet":GUEST_FEET[1],"label":""})
+    return entries
+
 static func solid_rects(order: Dictionary) -> Array[Rect2]:
     var state := WAKE.state(order)
     var choices: Dictionary = state["choices"]
-    var solids: Array[Rect2] = [COFFIN.SOLID_RECT,TRIBUTE_BASE,MUSIC_BASE,npc_base(ATTENDANT_FEET),npc_base(VISITOR_FEET)]
+    var solids: Array[Rect2] = [COFFIN.SOLID_RECT,TRIBUTE_BASE,MUSIC_BASE]
+    for person in people(order):
+        solids.append(npc_base(person["feet"]))
     if not COFFIN.closed(order):
         solids.append(COFFIN.LID_BASE)
     for p in chairs(int(choices.get("chairs",0))):
@@ -80,9 +97,6 @@ static func solid_rects(order: Dictionary) -> Array[Rect2]:
         solids.append(Rect2(p+Vector2(-11,12),Vector2(22,15)))
     for p in LIGHTS:
         solids.append(Rect2(p+Vector2(-7,12),Vector2(14,16)))
-    if bool(state["received"]) and not bool(state["done"]):
-        for p in GUEST_FEET:
-            solids.append(npc_base(p))
     return solids
 
 static func paint_architecture(ctx: Node2D) -> void:
@@ -104,11 +118,14 @@ static func chair_orientation(p: Vector2, arrangement: int) -> int:
 static func chair_texture(arrangement: int) -> Texture2D:
     return CHAIR_BACK_ANGLE if arrangement==1 else CHAIR_BACK
 
-static func paint_chairs(ctx: Node2D, arrangement: int) -> void:
+static func paint_chairs(ctx: Node2D, arrangement: int, foot: Vector2 = Vector2(INF,INF), foreground: bool = false) -> void:
     var tex := chair_texture(arrangement)
     for p in chairs(arrangement):
         var area := Rect2(p-Vector2(23,52),Vector2(46,62))
-        ctx.draw_rect(chair_base(p),Color(0.12,0.06,0.13,0.28))
+        if not foreground:
+            ctx.draw_rect(chair_base(p),Color(0.12,0.06,0.13,0.28))
+        if not OCCLUSION.draws_in_pass(area,chair_base(p).end.y,foot,foreground):
+            continue
         if chair_orientation(p,arrangement)==-1:
             ctx.draw_set_transform(Vector2(p.x,0),0.0,Vector2(-1,1))
             ctx.draw_texture_rect(tex,COFFIN.fit(tex,Rect2(-23,area.position.y,46,62)),false)
@@ -139,15 +156,17 @@ static func paint_ambient(ctx: Node2D, choice: int) -> void:
             for ring in range(3):
                 ctx.draw_circle(p+Vector2(0,12),radius-float(ring)*12.0,tone)
 
-static func paint_lights(ctx: Node2D, choice: int) -> void:
+static func paint_lights(ctx: Node2D, choice: int, foot: Vector2 = Vector2(INF,INF), foreground: bool = false) -> void:
     var tex := light_texture(choice)
     for p in LIGHTS:
         var base := Rect2(p+Vector2(-7,12),Vector2(14,16))
-        ctx.draw_rect(base,Color(0.12,0.06,0.13,0.20))
+        if not foreground:
+            ctx.draw_rect(base,Color(0.12,0.06,0.13,0.20))
         var area := Rect2(p-Vector2(25,45),Vector2(50,73))
         var fitted := COFFIN.fit(tex,area)
         fitted.position.y=area.end.y-fitted.size.y
-        ctx.draw_texture_rect(tex,fitted,false)
+        if OCCLUSION.draws_in_pass(fitted,base.end.y,foot,foreground):
+            ctx.draw_texture_rect(tex,fitted,false)
 
 
 ## A estação aparece sempre, inclusive sem ordem ou escolha de música.
@@ -155,30 +174,34 @@ static func paint_lights(ctx: Node2D, choice: int) -> void:
 static func music_texture(choice: int) -> Texture2D:
     return MUSIC_ART[choice] if choice>=0 and choice<MUSIC_ART.size() else MUSIC_NEUTRAL
 
-static func paint_music(ctx: Node2D, choice: int) -> void:
+static func paint_music(ctx: Node2D, choice: int, foot: Vector2 = Vector2(INF,INF), foreground: bool = false) -> void:
     var tex := music_texture(choice)
     var area := Rect2(MUSIC_BASE.position.x,MUSIC_BASE.end.y-104,MUSIC_BASE.size.x,104)
     var fitted := COFFIN.fit(tex,area)
     fitted.position.y=area.end.y-fitted.size.y
-    ctx.draw_rect(MUSIC_BASE,Color(0.12,0.06,0.13,0.20))
-    ctx.draw_texture_rect(tex,fitted,false)
+    if not foreground:
+        ctx.draw_rect(MUSIC_BASE,Color(0.12,0.06,0.13,0.20))
+    if OCCLUSION.draws_in_pass(fitted,MUSIC_BASE.end.y,foot,foreground):
+        ctx.draw_texture_rect(tex,fitted,false)
 
 
 static func flower_texture(choice: int) -> Texture2D:
     return FLOWER_ART[choice] if choice>=0 and choice<FLOWER_ART.size() else FLOWER_NEUTRAL
 
-static func paint_flowers(ctx: Node2D, choice: int) -> void:
+static func paint_flowers(ctx: Node2D, choice: int, foot: Vector2 = Vector2(INF,INF), foreground: bool = false) -> void:
     var tex := flower_texture(choice)
     for p in FLOWERS:
         var base := Rect2(p+Vector2(-11,12),Vector2(22,15))
-        ctx.draw_rect(base,Color(0.12,0.06,0.13,0.20))
+        if not foreground:
+            ctx.draw_rect(base,Color(0.12,0.06,0.13,0.20))
         # O vaso neutro mantém a altura da parte inferior do arranjo,
         # sem aumentar de tamanho artificialmente quando não há flores.
         var height := 38.0 if tex==FLOWER_NEUTRAL else 70.0
         var area := Rect2(p.x-30,p.y+27-height,60,height)
         var fitted := COFFIN.fit(tex,area)
         fitted.position.y=area.end.y-fitted.size.y
-        ctx.draw_texture_rect(tex,fitted,false)
+        if OCCLUSION.draws_in_pass(fitted,base.end.y,foot,foreground):
+            ctx.draw_texture_rect(tex,fitted,false)
 
 
 ## O retrato utiliza a mesma identidade ficcional do sprite no caixão.
@@ -203,13 +226,14 @@ static func memorial_item_texture(order: Dictionary, choice: int) -> Texture2D:
         3: return null
     return memorial_portrait(order,choice)
 
-static func paint_memorial(ctx: Node2D, order: Dictionary, choice: int) -> void:
+static func paint_memorial(ctx: Node2D, order: Dictionary, choice: int, foot: Vector2 = Vector2(INF,INF), foreground: bool = false) -> void:
     var area := Rect2(TRIBUTE_BASE.position.x,TRIBUTE_BASE.end.y-32,TRIBUTE_BASE.size.x,32)
     var table := COFFIN.fit(TRIBUTE_TABLE,area)
     table.position.y=area.end.y-table.size.y
-    ctx.draw_texture_rect(TRIBUTE_TABLE,table,false)
     var tex := memorial_item_texture(order,choice)
     if tex==null:
+        if OCCLUSION.draws_in_pass(table,TRIBUTE_BASE.end.y,foot,foreground):
+            ctx.draw_texture_rect(TRIBUTE_TABLE,table,false)
         return
     # Todos os objetos descansam sobre o tampo, e não no chão.
     var item_height := 65.0 if choice<=0 else 34.0
@@ -217,4 +241,6 @@ static func paint_memorial(ctx: Node2D, order: Dictionary, choice: int) -> void:
     var item_area := Rect2(Vector2(table.get_center().x-item_width*0.5,table.position.y+6-item_height),Vector2(item_width,item_height))
     var fitted := COFFIN.fit(tex,item_area)
     fitted.position.y=item_area.end.y-fitted.size.y
-    ctx.draw_texture_rect(tex,fitted,false)
+    if OCCLUSION.draws_in_pass(table.merge(fitted),TRIBUTE_BASE.end.y,foot,foreground):
+        ctx.draw_texture_rect(TRIBUTE_TABLE,table,false)
+        ctx.draw_texture_rect(tex,fitted,false)

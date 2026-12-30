@@ -120,3 +120,11 @@ Fechar primeiro um ciclo completo de cremação fictícia da família de Celeste
 - ChapelMusic é uma única voz de áudio: lê a escolha musical da ordem existente, troca a faixa com fade, reduz o volume durante falas, não toca no estado neutro nem Silêncio, não continua após sair, entrar em minigame ou concluir a despedida. O áudio do lobby segue seu próprio controle anterior. Nenhum novo campo de save.
 - Teste de produção ativa pelo fluxo real cada escolha, confirma stream correspondente, duração e repetição, redução de volume, e ausência da trilha em Silêncio, outras salas, estado neutro e cerimônia concluída.
 - Ainda necessários testes de audição no navegador/aparelho, familiares e NPCs finais, profundidade de móveis e acabamento de outros interiores.
+
+
+## Entrega 13 — visitantes da capela e profundidade (30/12/2026)
+- Três sprites originais de corpo inteiro e com transparência: representante anônimo da família, convidada de vestido vinho e convidado idoso de terno azul-escuro. Novo retrato de Anselmo em diálogo, baseado no antigo sprite aprovado; não modifica sua identidade, falas ou atribuições. A arte frontal e traseira de Anselmo permanece a original.
+- ChapelDecor.people é a fonte comum para desenho e colisão: Anselmo permanece; Eudóxia visita quando não há cerimônia ativa; a família chega na ordem pendente e os dois convidados entram após o acolhimento; os convidados deixam a capela ao concluir a despedida. As identidades anônimas não substituem o nome do cliente.
+- Camada ChapelDepth exclusiva da sala: o sprite do jogador permanece acima do cenário, mas cadeiras, caixão, tampa, flores, luminárias, estação musical, mesa e NPCs passam à frente quando o corpo do jogador se sobrepõe ao objeto e seus pés estão atrás do ponto sólido. Cada objeto é desenhado numa única passagem, mantendo transparência e sombras de piso. A camada é removida ao sair da capela.
+- As escolhas, os nove pontos de interação, a circulação e o formato do save não foram alterados. Testes verificam as duas passagens de desenho, camada acima do jogador e descarte na saída, sprites transparentes, retrato, presença e colisões dos convidados em cada etapa.
+- A profundidade foi verificada por teste geométrico/integração headless; a revisão visual interativa e as poses laterais de Anselmo e visitantes permanecem pendentes.

@@ -6,6 +6,7 @@ const WAKE = preload("res://scripts/systems/wake_ceremony.gd")
 const FIELD = preload("res://scripts/world/burial_field.gd")
 const MAIN = preload("res://scenes/main.tscn")
 const CATALOG = preload("res://scripts/world/interior_catalog.gd")
+const OCCLUSION = preload("res://scripts/world/chapel_occlusion.gd")
 const DECOR = preload("res://scripts/world/chapel_decor.gd")
 const CHAPEL_MUSIC = preload("res://scripts/systems/chapel_music.gd")
 
@@ -106,6 +107,39 @@ func _run() -> void:
     if game.rooms.room!="chapel":
         _fail("Não entrou na capela.")
         return
+    # Profundidade real acima do sprite do jogador, exclusiva da capela.
+    var depth: Node2D = game.get_node_or_null("InteriorLayer/ChapelDepth")
+    if depth==null or depth.z_index<=game.player.z_index+game.player.character_sprite.z_index:
+        _fail("Camada de profundidade da capela ausente.")
+        return
+    var chair_point: Vector2 = DECOR.chairs(0)[0]
+    var chair_area := Rect2(chair_point-Vector2(23,52),Vector2(46,62))
+    var ground_y := DECOR.chair_base(chair_point).end.y
+    var behind := chair_point-Vector2(0,27)
+    var ahead := chair_point+Vector2(0,26)
+    var far_away := chair_point+Vector2(250,-28)
+    if not OCCLUSION.in_front(chair_area,ground_y,behind) or OCCLUSION.in_front(chair_area,ground_y,ahead) or OCCLUSION.in_front(chair_area,ground_y,far_away):
+        _fail("Profundidade de cadeira não respeita a posição dos pés.")
+        return
+    for foot in [behind,ahead,far_away,Vector2(INF,INF)]:
+        if OCCLUSION.draws_in_pass(chair_area,ground_y,foot,false)==OCCLUSION.draws_in_pass(chair_area,ground_y,foot,true):
+            _fail("Objeto duplicado ou invisível nas passagens.")
+            return
+    for id in ["family","guest_woman","guest_man"]:
+        var path: String = "res://assets/sprites/chapel_npcs/"+str(id)+"_front.png"
+        var tex: Texture2D = load(path) as Texture2D if ResourceLoader.exists(path,"Texture2D") else null
+        if tex==null or tex.get_image().get_pixel(0,0).a!=0.0:
+            _fail("Sprite de visitante ausente ou sem transparência: "+id)
+            return
+    var pending_people: Array[Dictionary] = DECOR.people(game.burial_queue.pending())
+    if pending_people.size()!=2 or pending_people[1]["id"]!="family" or DECOR.people({})[1]["id"]!="eudoxia":
+        _fail("Visitantes presentes fora de sua etapa.")
+        return
+    game.rooms.chapel_attendant()
+    if game.dialog_portrait.portrait_texture==null or not game.dialog_portrait.portrait_texture.resource_path.ends_with("/anselmo.png") or game.dialog_portrait.identity.get("id")!="anselmo":
+        _fail("Retrato de Anselmo não carregou no diálogo.")
+        return
+    game._close()
     # Todos os leiautes devem manter os nove pontos acessíveis.
     if DECOR.ARCHITECTURE==null or DECOR.CHAIR==null or DECOR.CHAIR.get_image().get_pixel(0,0).a!=0.0 or not ResourceLoader.exists("res://assets/sprites/chapel_npcs/eudoxia_front.png","Texture2D"):
         _fail("Arte navegável da capela ausente.")
@@ -285,6 +319,18 @@ func _run() -> void:
         game._on_choice("wake_set_"+key+"_"+str(values[i]))
     game.rooms.wake_interact("wake_family")
     game._on_choice("wake_receive")
+    var received_order: Dictionary = game.burial_queue.pending()
+    var received_people: Array[Dictionary] = DECOR.people(received_order)
+    if received_people.size()!=4 or received_people[2]["id"]!="guest_woman" or received_people[3]["id"]!="guest_man":
+        _fail("Convidados não chegaram após acolhimento.")
+        return
+    # Permite duas atualizações reais do CanvasItem com a família presente.
+    await process_frame
+    await process_frame
+    for person in received_people:
+        if not DECOR.solid_rects(received_order).has(DECOR.npc_base(person["feet"])):
+            _fail("Visitante desenhado sem colisão dos pés.")
+            return
     game.rooms.wake_interact("wake_coffin")
     game._on_choice("wake_farewell")
     game.rooms.wake_interact("wake_coffin")
@@ -295,7 +341,14 @@ func _run() -> void:
     if not _chapel_accessible(game) or not game.rooms.walkable(DECOR.COFFIN.LID_BASE.get_center()):
         _fail("Após a despedida, a tampa invisível ainda bloqueia a circulação.")
         return
+    var departed_people := DECOR.people(game.burial_queue.pending())
+    if departed_people.size()!=2 or departed_people[1]["id"]!="eudoxia":
+        _fail("Convidados permaneceram após despedida.")
+        return
     game.rooms.leave()
+    if game.get_node_or_null("InteriorLayer/ChapelDepth")!=null:
+        _fail("Camada de capela permaneceu no lobby.")
+        return
     game._interact("osvaldo")
     game._on_choice("field_begin")
     if not game.burial_field.active:

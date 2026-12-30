@@ -1,6 +1,7 @@
 extends RefCounted
 ## Arte modular: base aberta, homenageado, tampa fechada e borda frontal opcional.
 ## Mantem proporcoes dos sprites e um encaixe comum para os doze modelos.
+const OCCLUSION = preload("res://scripts/world/chapel_occlusion.gd")
 const COFFINS = preload("res://scripts/systems/coffin_catalog.gd")
 const LORE = preload("res://scripts/systems/funeral_lore.gd")
 const WAKE = preload("res://scripts/systems/wake_ceremony.gd")
@@ -74,7 +75,7 @@ static func person_area(id: String, base_tex: Texture2D) -> Rect2:
     var normalized: Rect2 = BODY_SLOTS.get(id,BODY_SLOTS[COFFINS.DEFAULT])
     return Rect2(base_area.position+normalized.position*base_area.size,normalized.size*base_area.size)
 
-static func paint(ctx: Node2D, order: Dictionary) -> void:
+static func paint(ctx: Node2D, order: Dictionary, foot: Vector2 = Vector2(INF,INF), foreground: bool = false) -> void:
     var id := model_id(order)
     var base_tex := model_texture(id,"aberto")
     var lid_tex := model_texture(id,"tampa")
@@ -83,18 +84,22 @@ static func paint(ctx: Node2D, order: Dictionary) -> void:
         base_tex = OPEN
     if lid_tex == null:
         lid_tex = LID
-    if closed(order):
+    var draw_coffin := OCCLUSION.draws_in_pass(OPEN_RECT,SOLID_RECT.end.y,foot,foreground)
+    if closed(order) and draw_coffin:
         # O modelo autorizado é preservado; a tampa não aparece duplicada
         # junto à parede e nenhum sprite da pessoa permanece visível.
         var closed_tex := model_texture(id,"fechado")
         if closed_tex == null:
             closed_tex = lid_tex
         ctx.draw_texture_rect(closed_tex,fit(closed_tex,OPEN_RECT),false)
-    else:
-        # Tampa apoiada junto à parede, entre os vitrais.
-        ctx.draw_set_transform(Vector2(737,148),-0.10)
-        ctx.draw_texture_rect(lid_tex,fit(lid_tex,Rect2(-32,-66,64,132)),false)
-        ctx.draw_set_transform(Vector2.ZERO)
+    elif not closed(order):
+        # Margem inclui a pequena rotação da tampa apoiada.
+        if OCCLUSION.draws_in_pass(Rect2(698,78,78,141),LID_BASE.end.y,foot,foreground):
+            ctx.draw_set_transform(Vector2(737,148),-0.10)
+            ctx.draw_texture_rect(lid_tex,fit(lid_tex,Rect2(-32,-66,64,132)),false)
+            ctx.draw_set_transform(Vector2.ZERO)
+        if not draw_coffin:
+            return
         ctx.draw_texture_rect(base_tex,fit(base_tex,OPEN_RECT),false)
         var body := person_texture(order)
         if body != null:
@@ -102,5 +107,5 @@ static func paint(ctx: Node2D, order: Dictionary) -> void:
         var rim := model_texture(id,"borda_frontal")
         if rim != null:
             ctx.draw_texture_rect(rim,fit(base_tex,OPEN_RECT),false)
-    if provisional and not order.is_empty():
+    if draw_coffin and provisional and not order.is_empty():
         ctx.draw_string(ThemeDB.fallback_font,Vector2(641,220),"Arte provisoria: "+str(COFFINS.MODELS[id]["name"]),HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#eadfd0"))

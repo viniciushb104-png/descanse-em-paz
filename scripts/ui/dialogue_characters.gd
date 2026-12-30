@@ -78,6 +78,17 @@ const CHARACTERS = {
     ],
     "portrait": "res://assets/portraits/clotilde.png"
   },
+  "anselmo": {
+    "name": "Sr. Anselmo Velário",
+    "role": "Capela do Último Adeus",
+    "profile": "profissional",
+    "accent": "#d8b882",
+    "shade": "#593b70",
+    "motif": "candle",
+    "accessory": "spectacles",
+    "aliases": ["Anselmo Velario","Anselmo Velário","Sr. Anselmo Velario","Sr. Anselmo Velário"],
+    "portrait": "res://assets/portraits/anselmo.png"
+  },
   "eudoxia": {
     "name": "Dona Eudóxia Crisantemo",
     "role": "Visitante da Capela do Último Adeus",
