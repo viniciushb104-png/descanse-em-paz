@@ -22,6 +22,13 @@ const MUSIC_ART := [
     preload("res://assets/interiors/chapel/music_violin.png"),
     preload("res://assets/interiors/chapel/music_silence.png")
 ]
+const FLOWER_NEUTRAL = preload("res://assets/interiors/chapel/flowers_vase.png")
+const FLOWER_ART := [
+    preload("res://assets/interiors/chapel/flowers_lily.png"),
+    preload("res://assets/interiors/chapel/flowers_rose.png"),
+    preload("res://assets/interiors/chapel/flowers_daisy.png"),
+    preload("res://assets/interiors/chapel/flowers_violet.png")
+]
 const FLOWERS := [Vector2(275,245),Vector2(460,310),Vector2(690,310)]
 const LIGHTS := [Vector2(875,245),Vector2(490,240),Vector2(660,240)]
 const TRIBUTE_BASE := Rect2(548,183,54,24)
@@ -145,3 +152,20 @@ static func paint_music(ctx: Node2D, choice: int) -> void:
     fitted.position.y=area.end.y-fitted.size.y
     ctx.draw_rect(MUSIC_BASE,Color(0.12,0.06,0.13,0.20))
     ctx.draw_texture_rect(tex,fitted,false)
+
+
+static func flower_texture(choice: int) -> Texture2D:
+    return FLOWER_ART[choice] if choice>=0 and choice<FLOWER_ART.size() else FLOWER_NEUTRAL
+
+static func paint_flowers(ctx: Node2D, choice: int) -> void:
+    var tex := flower_texture(choice)
+    for p in FLOWERS:
+        var base := Rect2(p+Vector2(-11,12),Vector2(22,15))
+        ctx.draw_rect(base,Color(0.12,0.06,0.13,0.20))
+        # O vaso neutro mantém a altura da parte inferior do arranjo,
+        # sem aumentar de tamanho artificialmente quando não há flores.
+        var height := 38.0 if tex==FLOWER_NEUTRAL else 70.0
+        var area := Rect2(p.x-30,p.y+27-height,60,height)
+        var fitted := COFFIN.fit(tex,area)
+        fitted.position.y=area.end.y-fitted.size.y
+        ctx.draw_texture_rect(tex,fitted,false)

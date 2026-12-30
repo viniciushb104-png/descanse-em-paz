@@ -90,3 +90,10 @@ Fechar primeiro um ciclo completo de cremação fictícia da família de Celeste
 - Móvel ampliado de 64×31 para 88×37 de base sólida, com sprite ancorado pelo pé, ao lado do corredor. Preserva o ponto de interação e as três disposições.
 - Teste de produção seleciona cada opção de música no fluxo real, lê a ordem salva e confirma o sprite correto e cinco caminhos de recursos distintos com transparência.
 - Pendentes do pedido: flores de lírios, rosas, margaridas e violetas, recipiente neutro e retratos individuais dos quatro homenageados existentes; arte de outros objetos e visitantes.
+
+
+## Entrega 09 — arranjos florais (30/12/2026)
+- Cinco PNGs transparentes: vaso neutro, lírios brancos, rosas vinho, margaridas brancas/amarelas e violetas roxas. Cada desenho preserva o motivo dourado da capela e diferencia a forma das flores, não somente a cor.
+- Os três pontos de decoração trocam a arte simultaneamente conforme a escolha já persistida. Vaso vazio menor, arranjos encaixados pelo pé, sem mudar os pontos ou bases de circulação.
+- Teste de produção faz as seleções reais de todas as flores e iluminações, confirma cinco recursos florais independentes e a leitura de escolhas de ambas as categorias após salvamento.
+- Próximo lote: retratos dos homenageados, carta e objetos de memória, visitantes.

@@ -176,6 +176,34 @@ func _run() -> void:
     if music_paths.size()!=5:
         _fail("Piano, órgão, violino, silêncio ou neutro compartilham a mesma arte.")
         return
+    var flower_paths := {}
+    for i in range(-1,WAKE.OPTIONS["flowers"].size()):
+        if i>=0:
+            game.rooms.wake_interact("wake_flowers")
+            game._on_choice("wake_set_flowers_"+str(i))
+            if int(WAKE.state(game.burial_queue.pending())["choices"].get("flowers",-1))!=i:
+                _fail("Arranjo floral não registrado na ordem.")
+                return
+        var tex := DECOR.flower_texture(i)
+        if tex==null or tex.get_image().get_pixel(0,0).a!=0.0:
+            _fail("Arranjo ou vaso sem textura transparente.")
+            return
+        flower_paths[tex.resource_path] = true
+    if flower_paths.size()!=5:
+        _fail("Arranjos florais não são individuais.")
+        return
+    for i in range(WAKE.OPTIONS["light"].size()):
+        game.rooms.wake_interact("wake_light")
+        game._on_choice("wake_set_light_"+str(i))
+        if int(WAKE.state(game.burial_queue.pending())["choices"].get("light",-1))!=i:
+            _fail("Iluminação não registrada na ordem.")
+            return
+    var restored_decor := QUEUE.new()
+    restored_decor.load_state(STORE.read()["config"])
+    var restored_choices: Dictionary = WAKE.state(restored_decor.pending())["choices"]
+    if DECOR.flower_texture(int(restored_choices.get("flowers",-1)))!=DECOR.flower_texture(3) or DECOR.light_texture(int(restored_choices.get("light",-1)))!=DECOR.light_texture(3):
+        _fail("Decoração não recuperada pelo save.")
+        return
     game.player.global_position = CATALOG.ENTRY
     var values: Array = WAKE.profile(QUEUE.INITIAL_ORDER)["values"]
     for i in WAKE.KEYS.size():

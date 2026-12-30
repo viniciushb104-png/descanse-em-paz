@@ -257,14 +257,9 @@ func _paint_chapel() -> void:
             draw_rect(plaque,Color("#302536"))
             draw_rect(plaque,Color("#97724b"),false,1.0)
             _text(Vector2(575.0-label_width*0.5,438),label,15,PAPER)
-    var flower_colors := [Color("#eee4cd"),Color("#bb5368"),Color("#e9ca73"),Color("#a781cc")]
     var flower: int = int(choices.get("flowers",-1))
-    for p in CHAPEL_DECOR.FLOWERS:
-        draw_rect(Rect2(p-Vector2(11,0),Vector2(22,27)),Color("#674d42"))
-        if flower>=0:
-            for i in range(7):
-                draw_circle(p+Vector2.from_angle(float(i)*2.4)*15,8,flower_colors[flower])
-    _chapel_plaque("FLORES" if flower<0 else str(WAKE.OPTIONS["flowers"][flower]),Vector2(275,210),15,GOLD)
+    CHAPEL_DECOR.paint_flowers(self,flower)
+    _chapel_plaque("FLORES" if flower<0 else str(WAKE.OPTIONS["flowers"][flower]),Vector2(275,190),15,GOLD)
     CHAPEL_DECOR.paint_lights(self,lighting)
     _chapel_plaque("LUZ" if lighting<0 else str(WAKE.OPTIONS["light"][lighting]),Vector2(875,190),15,GOLD)
     CHAPEL_DECOR.paint_chairs(self,int(choices.get("chairs",0)))
