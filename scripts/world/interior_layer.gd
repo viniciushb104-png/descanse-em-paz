@@ -268,25 +268,8 @@ func _paint_chapel() -> void:
     CHAPEL_DECOR.paint_lights(self,lighting)
     _chapel_plaque("LUZ" if lighting<0 else str(WAKE.OPTIONS["light"][lighting]),Vector2(875,190),15,GOLD)
     CHAPEL_DECOR.paint_chairs(self,int(choices.get("chairs",0)))
-    # O móvel permanece no mesmo lugar, e o objeto escolhido é legível.
-    draw_rect(CHAPEL_DECOR.MUSIC_BASE,Color("#3b2638"))
-    draw_rect(CHAPEL_DECOR.MUSIC_BASE,Color("#a57c5d"),false,2.0)
     var music := int(choices.get("music",-1))
-    if music in [0,1]:
-        for n in range(8):
-            draw_rect(Rect2(945+n*6,388,5,20),PAPER)
-            if n%3!=2:
-                draw_rect(Rect2(948+n*6,388,3,11),INK)
-        if music==1:
-            for n in range(5):
-                draw_rect(Rect2(949+n*9,366+abs(n-2)*4,6,22-abs(n-2)*4),GOLD)
-    elif music==2:
-        draw_circle(Vector2(969,397),8,Color("#b67b4e"))
-        draw_circle(Vector2(969,404),10,Color("#b67b4e"))
-        draw_line(Vector2(969,391),Vector2(969,384),GOLD,3.0)
-    elif music==3:
-        draw_line(Vector2(958,391),Vector2(984,407),PAPER,2.0)
-        draw_line(Vector2(984,391),Vector2(958,407),PAPER,2.0)
+    CHAPEL_DECOR.paint_music(self,music)
     _chapel_plaque("MÚSICA" if music<0 else str(WAKE.OPTIONS["music"][music]),Vector2(970,448),15,GOLD)
     draw_rect(CHAPEL_DECOR.TRIBUTE_BASE,Color("#5b3945"))
     draw_rect(CHAPEL_DECOR.TRIBUTE_BASE,Color("#bb925e"),false,2.0)

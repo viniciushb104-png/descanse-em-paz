@@ -15,10 +15,17 @@ const LIGHT_ART := [
     preload("res://assets/interiors/chapel/light_soft.png"),
     preload("res://assets/interiors/chapel/light_natural.png")
 ]
+const MUSIC_NEUTRAL = preload("res://assets/interiors/chapel/music_neutral.png")
+const MUSIC_ART := [
+    preload("res://assets/interiors/chapel/music_piano.png"),
+    preload("res://assets/interiors/chapel/music_organ.png"),
+    preload("res://assets/interiors/chapel/music_violin.png"),
+    preload("res://assets/interiors/chapel/music_silence.png")
+]
 const FLOWERS := [Vector2(275,245),Vector2(460,310),Vector2(690,310)]
 const LIGHTS := [Vector2(875,245),Vector2(490,240),Vector2(660,240)]
 const TRIBUTE_BASE := Rect2(548,183,54,24)
-const MUSIC_BASE := Rect2(939,383,64,31)
+const MUSIC_BASE := Rect2(927,377,88,37)
 const ATTENDANT_FEET := Vector2(155,370)
 const VISITOR_FEET := Vector2(800,465)
 const GUEST_FEET := [Vector2(470,406),Vector2(680,406)]
@@ -124,3 +131,17 @@ static func paint_lights(ctx: Node2D, choice: int) -> void:
         var fitted := COFFIN.fit(tex,area)
         fitted.position.y=area.end.y-fitted.size.y
         ctx.draw_texture_rect(tex,fitted,false)
+
+
+## A estação aparece sempre, inclusive sem ordem ou escolha de música.
+## "Silêncio" é uma escolha explícita, diferente do estado neutro (-1).
+static func music_texture(choice: int) -> Texture2D:
+    return MUSIC_ART[choice] if choice>=0 and choice<MUSIC_ART.size() else MUSIC_NEUTRAL
+
+static func paint_music(ctx: Node2D, choice: int) -> void:
+    var tex := music_texture(choice)
+    var area := Rect2(MUSIC_BASE.position.x,MUSIC_BASE.end.y-104,MUSIC_BASE.size.x,104)
+    var fitted := COFFIN.fit(tex,area)
+    fitted.position.y=area.end.y-fitted.size.y
+    ctx.draw_rect(MUSIC_BASE,Color(0.12,0.06,0.13,0.20))
+    ctx.draw_texture_rect(tex,fitted,false)

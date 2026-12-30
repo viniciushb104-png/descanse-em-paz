@@ -151,6 +151,31 @@ func _run() -> void:
     if DECOR.chairs(2).size()!=6 or not _chapel_accessible(game):
         _fail("Configuração intimista bloqueou a circulação.")
         return
+    # Cada opção musical tem sprite distinto, e a escolha é persistida na ordem.
+    var music_paths := {}
+    var neutral_music := DECOR.music_texture(-1)
+    if neutral_music==null or neutral_music.get_image().get_pixel(0,0).a!=0.0:
+        _fail("Estação musical neutra ausente.")
+        return
+    music_paths[neutral_music.resource_path] = true
+    for i in range(WAKE.OPTIONS["music"].size()):
+        game.rooms.wake_interact("wake_music")
+        game._on_choice("wake_set_music_"+str(i))
+        var selected := int(WAKE.state(game.burial_queue.pending())["choices"].get("music",-1))
+        var tex := DECOR.music_texture(selected)
+        if selected!=i or tex==null or tex.get_image().get_pixel(0,0).a!=0.0:
+            _fail("Escolha musical ou sua arte inválida.")
+            return
+        music_paths[tex.resource_path] = true
+        var restored_queue := QUEUE.new()
+        restored_queue.load_state(STORE.read()["config"])
+        var restored_choice := int(WAKE.state(restored_queue.pending())["choices"].get("music",-1))
+        if restored_choice!=i or DECOR.music_texture(restored_choice)!=tex:
+            _fail("A arte da estação musical não é recuperada pelo save.")
+            return
+    if music_paths.size()!=5:
+        _fail("Piano, órgão, violino, silêncio ou neutro compartilham a mesma arte.")
+        return
     game.player.global_position = CATALOG.ENTRY
     var values: Array = WAKE.profile(QUEUE.INITIAL_ORDER)["values"]
     for i in WAKE.KEYS.size():

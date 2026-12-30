@@ -82,3 +82,11 @@ Fechar primeiro um ciclo completo de cremação fictícia da família de Celeste
 - Cada escolha de luz altera as três luminárias imediatamente. O estado não escolhido conserva a lanterna apagada; luz natural selecionada desenha raios suaves dos vitrais, enquanto velas, âmbar e suave geram iluminação diferente no piso. As lanternas de parede incorporadas ao cenário continuam estáticas.
 - Teste de produção verifica caminhos distintos, transparência, orientação por arranjo e ausência de regressão no percurso e no ciclo de velório.
 - Próximos lotes pedidos: estação musical neutra, piano, órgão, violino e silêncio; quatro arranjos florais; retratos de todos os homenageados definidos na lore (Ernesto, Artur, Rosa, Augusto); demais familiares e homenagem. Não há áudio de música adicionado por esta entrega.
+
+
+## Entrega 08 — estação musical e instrumentos (30/12/2026)
+- Cinco PNGs independentes (máximo 260 px com margem) em assets/interiors/chapel: estação neutra com lira e livro aberto, piano vertical com banco, órgão de tubos, violino com arco no suporte, silêncio com livro fechado. Arte consistente com o mobiliário gótico.
+- A estação permanece mesmo sem ordem de velório; as quatro preferências da família trocam imediatamente o sprite. Silêncio escolhido é diferente de ainda não ter escolhido. Não há reprodução musical adicionada nesta etapa de arte.
+- Móvel ampliado de 64×31 para 88×37 de base sólida, com sprite ancorado pelo pé, ao lado do corredor. Preserva o ponto de interação e as três disposições.
+- Teste de produção seleciona cada opção de música no fluxo real, lê a ordem salva e confirma o sprite correto e cinco caminhos de recursos distintos com transparência.
+- Pendentes do pedido: flores de lírios, rosas, margaridas e violetas, recipiente neutro e retratos individuais dos quatro homenageados existentes; arte de outros objetos e visitantes.
