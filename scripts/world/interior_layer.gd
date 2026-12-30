@@ -1,6 +1,7 @@
 extends Node2D
 const WAKE = preload("res://scripts/systems/wake_ceremony.gd")
 const COFFIN_ART = preload("res://scripts/world/chapel_coffin_art.gd")
+const CHAPEL_DECOR = preload("res://scripts/world/chapel_decor.gd")
 const CATALOG = preload("res://scripts/world/interior_catalog.gd")
 const OFFICE = preload("res://scenes/interiors/office.tscn")
 const MAP_ART = preload("res://scripts/map_art.gd")
@@ -235,19 +236,14 @@ func _paint_chapel() -> void:
     var order: Dictionary = get_parent().burial_queue.pending()
     var state: Dictionary = WAKE.state(order)
     var choices: Dictionary = state["choices"]
-    draw_rect(Rect2(0,0,1152,648),INK)
-    draw_rect(Rect2(40,40,1072,545),Color("#514152"))
-    draw_rect(Rect2(64,164,1024,412),Color("#69545b"))
-    for x in range(64,1088,64):
-        for y in range(164,576,32):
-            draw_rect(Rect2(x,y,62,30),Color("#765e65"))
-    draw_rect(Rect2(520,170,110,405),Color("#704052"))
-    _text(Vector2(70,80),"CAPELA DO ULTIMO ADEUS",28,GOLD)
-    _text(Vector2(70,115),"Organize a despedida conforme os pedidos da familia.",17,PAPER)
-    for x in [200.0,520.0,840.0]:
-        draw_rect(Rect2(x,45,90,100),Color("#302739"))
-        draw_rect(Rect2(x+8,55,74,82),Color("#8b679b"))
     texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+    CHAPEL_DECOR.paint_architecture(self)
+    _chapel_plaque("CAPELA DO",Vector2(155,58),21,GOLD)
+    _chapel_plaque("ÚLTIMO ADEUS",Vector2(155,84),21,GOLD)
+    var status := "Aguardando família" if order.is_empty() else ("Despedida concluída" if WAKE.done(order) else "Preparativos: %d/5" % WAKE.matches(order))
+    draw_rect(Rect2(892,32,218,40),Color("#2d1d36"))
+    draw_rect(Rect2(892,32,218,40),Color("#a27a4d"),false,1.0)
+    _chapel_plaque(status,Vector2(1001,58),17,PAPER)
     COFFIN_ART.paint(self,order)
     if not order.is_empty():
         var memory: Dictionary = COFFIN_ART.LORE.story(str(order.get("id","")))
@@ -261,42 +257,81 @@ func _paint_chapel() -> void:
             _text(Vector2(575.0-label_width*0.5,438),label,15,PAPER)
     var flower_colors := [Color("#eee4cd"),Color("#bb5368"),Color("#e9ca73"),Color("#a781cc")]
     var flower: int = int(choices.get("flowers",-1))
-    for p in [Vector2(275,245),Vector2(460,310),Vector2(690,310)]:
+    for p in CHAPEL_DECOR.FLOWERS:
         draw_rect(Rect2(p-Vector2(11,0),Vector2(22,27)),Color("#674d42"))
         if flower>=0:
             for i in range(7):
                 draw_circle(p+Vector2.from_angle(float(i)*2.4)*15,8,flower_colors[flower])
+    _chapel_plaque("FLORES" if flower<0 else str(WAKE.OPTIONS["flowers"][flower]),Vector2(275,210),15,GOLD)
     var lighting := int(choices.get("light",-1))
-    for p in [Vector2(875,245),Vector2(490,240),Vector2(660,240)]:
+    var light_colors := [Color("#ffe3a0"),Color("#f0a45f"),Color("#c5b3ed"),Color("#f5ede0")]
+    var glow_sizes := [24.0,38.0,27.0,18.0]
+    for p in CHAPEL_DECOR.LIGHTS:
         draw_rect(Rect2(p-Vector2(4,0),Vector2(8,28)),GOLD)
         if lighting>=0:
-            draw_circle(p-Vector2(0,4),9,Color("#ffe3a0") if lighting<2 else Color("#e4d7ee"))
-            draw_circle(p,30,Color(1.0,0.76,0.35,0.11))
-    var arrangement := int(choices.get("chairs",0))
-    for i in range(6 if arrangement==2 else 12):
-        var p := Vector2(300+float(i%3)*62+0.0,392+float(floori(float(i)/6.0))*68)
-        if i%6>=3:
-            p.x+=405
-        if arrangement==1:
-            p=Vector2(575,335)+Vector2.from_angle(0.2+float(i)*0.245)*Vector2(275,160)
-        draw_rect(Rect2(p-Vector2(22,12),Vector2(44,27)),Color("#4c3433"))
-        draw_rect(Rect2(p-Vector2(22,17),Vector2(44,8)),Color("#a57c5d"))
-    draw_rect(Rect2(940,400,65,45),Color("#44303b"))
-    _text(Vector2(937,397),"MUSICA",15,GOLD)
-    if int(choices.get("music",-1))>=0:
-        _text(Vector2(920,470),str(WAKE.OPTIONS["music"][int(choices["music"])]),16,PAPER)
-    draw_rect(Rect2(548,191,54,29),Color("#5f403c"))
-    if int(choices.get("tribute",-1))>=0:
-        _text(Vector2(510,184),str(WAKE.OPTIONS["tribute"][int(choices["tribute"])]),14,PAPER)
-    _chapel_npc("anselmo",Vector2(155,365),"ANSELMO")
+            var tone: Color = light_colors[lighting]
+            var glow: Color = tone
+            glow.a=0.13
+            draw_circle(p,glow_sizes[lighting],glow)
+            if lighting==0:
+                draw_colored_polygon(PackedVector2Array([p+Vector2(-4,0),p+Vector2(0,-14),p+Vector2(4,0),p+Vector2(0,4)]),tone)
+            else:
+                draw_circle(p-Vector2(0,4),9,tone)
+    _chapel_plaque("LUZ" if lighting<0 else str(WAKE.OPTIONS["light"][lighting]),Vector2(875,210),15,GOLD)
+    CHAPEL_DECOR.paint_chairs(self,int(choices.get("chairs",0)))
+    # O móvel permanece no mesmo lugar, e o objeto escolhido é legível.
+    draw_rect(CHAPEL_DECOR.MUSIC_BASE,Color("#3b2638"))
+    draw_rect(CHAPEL_DECOR.MUSIC_BASE,Color("#a57c5d"),false,2.0)
+    var music := int(choices.get("music",-1))
+    if music in [0,1]:
+        for n in range(8):
+            draw_rect(Rect2(945+n*6,388,5,20),PAPER)
+            if n%3!=2:
+                draw_rect(Rect2(948+n*6,388,3,11),INK)
+        if music==1:
+            for n in range(5):
+                draw_rect(Rect2(949+n*9,366+abs(n-2)*4,6,22-abs(n-2)*4),GOLD)
+    elif music==2:
+        draw_circle(Vector2(969,397),8,Color("#b67b4e"))
+        draw_circle(Vector2(969,404),10,Color("#b67b4e"))
+        draw_line(Vector2(969,391),Vector2(969,384),GOLD,3.0)
+    elif music==3:
+        draw_line(Vector2(958,391),Vector2(984,407),PAPER,2.0)
+        draw_line(Vector2(984,391),Vector2(958,407),PAPER,2.0)
+    _chapel_plaque("MÚSICA" if music<0 else str(WAKE.OPTIONS["music"][music]),Vector2(970,448),15,GOLD)
+    draw_rect(CHAPEL_DECOR.TRIBUTE_BASE,Color("#5b3945"))
+    draw_rect(CHAPEL_DECOR.TRIBUTE_BASE,Color("#bb925e"),false,2.0)
+    var tribute := int(choices.get("tribute",-1))
+    match tribute:
+        0:
+            draw_rect(Rect2(564,174,22,26),GOLD)
+            draw_rect(Rect2(567,177,16,20),Color("#4f3e54"))
+            draw_circle(Vector2(575,184),4,PAPER)
+            draw_rect(Rect2(571,190,8,6),PAPER)
+        1:
+            draw_rect(Rect2(561,185,28,16),PAPER)
+            draw_line(Vector2(561,185),Vector2(575,194),Color("#a48568"),1.0)
+            draw_line(Vector2(589,185),Vector2(575,194),Color("#a48568"),1.0)
+            draw_circle(Vector2(575,194),3,Color("#a04d64"))
+        2:
+            draw_circle(Vector2(575,193),9,GOLD)
+            draw_circle(Vector2(575,193),6,PAPER)
+            draw_line(Vector2(575,193),Vector2(575,189),INK,1.0)
+            draw_line(Vector2(575,193),Vector2(579,195),INK,1.0)
+    _chapel_plaque("HOMENAGEM" if tribute<0 else str(WAKE.OPTIONS["tribute"][tribute]),Vector2(575,173),14,PAPER)
+    _chapel_npc("anselmo",CHAPEL_DECOR.ATTENDANT_FEET-Vector2(0,46),"ANSELMO")
     if order.is_empty() or WAKE.done(order):
-        _chapel_npc("eudoxia",Vector2(800,465),"EUDOXIA")
+        _chapel_npc("eudoxia",CHAPEL_DECOR.VISITOR_FEET-Vector2(0,46),"EUDÓXIA")
     else:
-        _npc(Vector2(800,465),Color("#d9b5a0"),Color("#50465d"),"FAMILIA")
-    if bool(state["received"]):
-        _npc(Vector2(452,355),Color("#c6a38e"),Color("#655468"),"")
-        _npc(Vector2(700,355),Color("#d1baa8"),Color("#534f67"),"")
-    _text(Vector2(525,610),"SAIDA [E]",19,GOLD)
+        _npc(CHAPEL_DECOR.VISITOR_FEET-Vector2(0,57),Color("#d9b5a0"),Color("#50465d"),"FAMÍLIA")
+    if bool(state["received"]) and not bool(state["done"]):
+        for i in range(CHAPEL_DECOR.GUEST_FEET.size()):
+            _npc(CHAPEL_DECOR.GUEST_FEET[i]-Vector2(0,57),Color("#c6a38e") if i==0 else Color("#d1baa8"),Color("#655468") if i==0 else Color("#534f67"),"")
+    _chapel_plaque("SAÍDA [E]",Vector2(575,613),19,GOLD)
+
+func _chapel_plaque(label: String, center: Vector2, font_size: int, color: Color) -> void:
+    var w := ThemeDB.fallback_font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
+    _text(center-Vector2(w*0.5,0),label,font_size,color)
 
 const ANSELMO_ART = preload("res://scripts/world/anselmo_art.gd")
 var anselmo_cache: Dictionary = {}
@@ -320,7 +355,9 @@ func _chapel_npc(id: String, p: Vector2, label: String) -> void:
                 anselmo_cache[safe_direction] = load(safe_path) if ResourceLoader.exists(safe_path) else null
             tex = anselmo_cache[safe_direction] as Texture2D
         else:
-            tex = load(path) as Texture2D
+            if not anselmo_cache.has(path):
+                anselmo_cache[path] = load(path) as Texture2D
+            tex = anselmo_cache[path] as Texture2D
         if tex != null:
             var h := 78.0
             var w := h*float(tex.get_width())/maxf(1.0,float(tex.get_height()))

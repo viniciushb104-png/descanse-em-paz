@@ -1,0 +1,69 @@
+extends RefCounted
+## Uma única fonte de geometria para desenho e circulação. As opções da
+## cerimônia são as mesmas do save; não há estado visual paralelo.
+const WAKE = preload("res://scripts/systems/wake_ceremony.gd")
+const COFFIN = preload("res://scripts/world/chapel_coffin_art.gd")
+const ARCHITECTURE = preload("res://assets/interiors/chapel/architecture.webp")
+const CHAIR = preload("res://assets/interiors/chapel/chair.png")
+const FLOWERS := [Vector2(275,245),Vector2(460,310),Vector2(690,310)]
+const LIGHTS := [Vector2(875,245),Vector2(490,240),Vector2(660,240)]
+const TRIBUTE_BASE := Rect2(548,183,54,24)
+const MUSIC_BASE := Rect2(939,383,64,31)
+const ATTENDANT_FEET := Vector2(155,370)
+const VISITOR_FEET := Vector2(800,465)
+const GUEST_FEET := [Vector2(470,406),Vector2(680,406)]
+
+static func chairs(arrangement: int) -> Array[Vector2]:
+    var result: Array[Vector2] = []
+    if arrangement==1:
+        # Dois arcos, com corredor central e pontos de atendimento livres.
+        var left := [Vector2(265,325),Vector2(325,355),Vector2(420,380),Vector2(435,456),Vector2(385,507),Vector2(275,463)]
+        for p in left:
+            result.append(p)
+            result.append(Vector2(1150.0-p.x,p.y))
+    else:
+        for row in range(1 if arrangement==2 else 2):
+            for x in [300.0,362.0,424.0,726.0,788.0,850.0]:
+                result.append(Vector2(x,392.0+68.0*row))
+    result.sort_custom(func(a:Vector2,b:Vector2) -> bool: return a.y<b.y)
+    return result
+
+static func chair_base(p: Vector2) -> Rect2:
+    return Rect2(p-Vector2(18,7),Vector2(36,17))
+
+static func npc_base(feet: Vector2) -> Rect2:
+    return Rect2(feet-Vector2(15,8),Vector2(30,13))
+
+static func solid_rects(order: Dictionary) -> Array[Rect2]:
+    var state := WAKE.state(order)
+    var choices: Dictionary = state["choices"]
+    var solids: Array[Rect2] = [COFFIN.SOLID_RECT,TRIBUTE_BASE,MUSIC_BASE,npc_base(ATTENDANT_FEET),npc_base(VISITOR_FEET)]
+    if not COFFIN.closed(order):
+        solids.append(COFFIN.LID_BASE)
+    for p in chairs(int(choices.get("chairs",0))):
+        solids.append(chair_base(p))
+    for p in FLOWERS:
+        solids.append(Rect2(p+Vector2(-11,12),Vector2(22,15)))
+    for p in LIGHTS:
+        solids.append(Rect2(p+Vector2(-7,12),Vector2(14,16)))
+    if bool(state["received"]) and not bool(state["done"]):
+        for p in GUEST_FEET:
+            solids.append(npc_base(p))
+    return solids
+
+static func paint_architecture(ctx: Node2D) -> void:
+    # A imagem gerada tem parede de 29% e piso até 94%. Remapeamos apenas
+    # as três faixas verticais, mantendo a antiga área lógica y=164..575.
+    var size := ARCHITECTURE.get_size()
+    var split_top := size.y*0.294
+    var split_bottom := size.y*0.940
+    ctx.draw_texture_rect_region(ARCHITECTURE,Rect2(0,0,1152,164),Rect2(0,0,size.x,split_top))
+    ctx.draw_texture_rect_region(ARCHITECTURE,Rect2(0,164,1152,411),Rect2(0,split_top,size.x,split_bottom-split_top))
+    ctx.draw_texture_rect_region(ARCHITECTURE,Rect2(0,575,1152,73),Rect2(0,split_bottom,size.x,size.y-split_bottom))
+
+static func paint_chairs(ctx: Node2D, arrangement: int) -> void:
+    for p in chairs(arrangement):
+        var area := Rect2(p-Vector2(23,52),Vector2(46,62))
+        var shade := chair_base(p)
+        ctx.draw_rect(shade,Color(0.12,0.06,0.13,0.28))
+        ctx.draw_texture_rect(CHAIR,COFFIN.fit(CHAIR,area),false)

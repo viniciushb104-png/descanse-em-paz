@@ -10,7 +10,8 @@ var case_index: int = 0
 var pending_burial_id := ""
 const BURIAL_CASES := [1,5,16]
 const WAKE = preload("res://scripts/systems/wake_ceremony.gd")
-const COFFIN_ART = preload("res://scripts/world/chapel_coffin_art.gd")
+const CHAPEL_DECOR = preload("res://scripts/world/chapel_decor.gd")
+var chapel_solids: Array[Rect2] = []
 const COFFINS = preload("res://scripts/systems/coffin_catalog.gd")
 const MAGAZINE = preload("res://scripts/systems/funeral_magazine_data.gd")
 const URNS = preload("res://scripts/systems/urn_catalog.gd")
@@ -112,6 +113,7 @@ func apply_room() -> void:
     for item in ["GroundLayer","LobbyBeauty","TreeLayer","PropsLayer","GravesLayer","DistrictLayer","ExpansionLayer","DepthLayer","CloudLayer"]:
         game().get_node(item).visible = not inside()
     game().get_node("InteriorLayer").set_room(room)
+    _refresh_chapel_layout()
     var camera := game().get_node("Player/Camera2D") as Camera2D
     if inside():
         camera.zoom = Vector2.ONE
@@ -149,10 +151,22 @@ func nearest(pos: Vector2) -> Dictionary:
 func walkable(pos: Vector2) -> bool:
     if CATALOG.magazine_table(room).has_point(pos):
         return false
-    # Bases solidas do caixao e da tampa; entrada e demais salas preservadas.
-    if room=="chapel" and (COFFIN_ART.SOLID_RECT.has_point(pos) or COFFIN_ART.LID_BASE.has_point(pos)):
-        return false
+    # A arquitetura e o mobiliário compartilham o mapa lógico.
+    if room=="chapel":
+        for rect in chapel_solids:
+            if rect.has_point(pos):
+                return false
     return pos.x >= 65.0 and pos.x <= 1088.0 and pos.y >= 164.0 and pos.y <= 575.0
+
+func _refresh_chapel_layout(relocate: bool = false) -> void:
+    if room=="chapel":
+        chapel_solids = CHAPEL_DECOR.solid_rects(game().burial_queue.pending())
+    else:
+        chapel_solids.clear()
+    if room=="chapel" and relocate and not game().can_player_stand(game().player.global_position):
+        game().player.global_position = game().nearest_safe_position(game().player.global_position)
+        game().player.virtual_direction = Vector2.ZERO
+        game().player.velocity = Vector2.ZERO
 
 func safe_spawn() -> Vector2:
     return CATALOG.ENTRY if inside() else Vector2(748,714)
@@ -1184,6 +1198,7 @@ func wake_choice(action: String) -> bool:
     var progress: Dictionary = order["progress"]
     progress["wake"] = state
     game().burial_queue.update_progress(str(order["id"]),progress)
+    _refresh_chapel_layout(true)
     game()._save_game()
     game().get_node("InteriorLayer").queue_redraw()
     game()._close()

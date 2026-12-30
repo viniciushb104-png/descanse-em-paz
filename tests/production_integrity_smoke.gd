@@ -5,6 +5,8 @@ const STORE = preload("res://scripts/systems/save_store.gd")
 const WAKE = preload("res://scripts/systems/wake_ceremony.gd")
 const FIELD = preload("res://scripts/world/burial_field.gd")
 const MAIN = preload("res://scenes/main.tscn")
+const CATALOG = preload("res://scripts/world/interior_catalog.gd")
+const DECOR = preload("res://scripts/world/chapel_decor.gd")
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -12,6 +14,45 @@ func _initialize() -> void:
 func _fail(message: String) -> void:
     push_error(message)
     quit(201)
+
+## Percurso por passos discretos, usando a mesma margem de pés do jogo.
+func _chapel_accessible(game: Node2D) -> bool:
+    var targets: Array = CATALOG.points("chapel")
+    for target in targets:
+        var p: Vector2 = target["p"]
+        if not game.can_player_stand(p) or str(game.rooms.nearest(p).get("id",""))!=str(target["id"]):
+            push_error("Ponto bloqueado ou ambíguo: "+str(target["id"]))
+            return false
+    var frontier: Array[Vector2] = [CATALOG.ENTRY]
+    var visited: Dictionary = {CATALOG.ENTRY:true}
+    var cursor := 0
+    while cursor<frontier.size():
+        var p: Vector2 = frontier[cursor]
+        cursor += 1
+        for d in [Vector2(16,0),Vector2(-16,0),Vector2(0,16),Vector2(0,-16)]:
+            var next: Vector2 = p+d
+            if visited.has(next) or not game.can_player_stand(next):
+                continue
+            # Também verifica os 8 pixels intermediários, evitando saltar
+            # uma base fina na simulação da caminhada.
+            if not game.can_player_stand(p+d*0.5):
+                continue
+            visited[next]=true
+            frontier.append(next)
+    for target in targets:
+        var reachable := false
+        for p in frontier:
+            if p.distance_to(target["p"])<=24.0:
+                reachable=true
+                break
+        if not reachable:
+            push_error("Sem percurso da entrada até "+str(target["id"]))
+            return false
+    for rect in game.rooms.chapel_solids:
+        if game.rooms.walkable(rect.get_center()):
+            push_error("Móvel atravessável: "+str(rect))
+            return false
+    return true
 
 func _run() -> void:
     if STORE.clear()!=OK:
@@ -64,6 +105,30 @@ func _run() -> void:
     if game.rooms.room!="chapel":
         _fail("Não entrou na capela.")
         return
+    # Todos os leiautes devem manter os nove pontos acessíveis.
+    if DECOR.ARCHITECTURE==null or DECOR.CHAIR==null or DECOR.CHAIR.get_image().get_pixel(0,0).a!=0.0 or not ResourceLoader.exists("res://assets/sprites/chapel_npcs/eudoxia_front.png","Texture2D"):
+        _fail("Arte navegável da capela ausente.")
+        return
+    if not _chapel_accessible(game):
+        _fail("Configuração inicial da capela inacessível.")
+        return
+    # A troca para semicírculo coloca uma cadeira no antigo ponto livre.
+    var old_position := Vector2(325,355)
+    game.player.global_position = old_position
+    if not game.can_player_stand(old_position):
+        _fail("Ponto anterior à troca deve estar livre.")
+        return
+    game.rooms.wake_interact("wake_chairs")
+    game._on_choice("wake_set_chairs_1")
+    if game.player.global_position==old_position or not game.can_player_stand(game.player.global_position) or DECOR.chairs(1).size()!=12 or not _chapel_accessible(game):
+        _fail("Semicírculo bloqueou a circulação ou prendeu o jogador.")
+        return
+    game.rooms.wake_interact("wake_chairs")
+    game._on_choice("wake_set_chairs_2")
+    if DECOR.chairs(2).size()!=6 or not _chapel_accessible(game):
+        _fail("Configuração intimista bloqueou a circulação.")
+        return
+    game.player.global_position = CATALOG.ENTRY
     var values: Array = WAKE.profile(QUEUE.INITIAL_ORDER)["values"]
     for i in WAKE.KEYS.size():
         var key: String = WAKE.KEYS[i]
@@ -77,6 +142,9 @@ func _run() -> void:
     game._on_choice("wake_finish")
     if not WAKE.done(game.burial_queue.pending()):
         _fail("Velório não concluiu pelo fluxo atual.")
+        return
+    if not _chapel_accessible(game) or not game.rooms.walkable(DECOR.COFFIN.LID_BASE.get_center()):
+        _fail("Após a despedida, a tampa invisível ainda bloqueia a circulação.")
         return
     game.rooms.leave()
     game._interact("osvaldo")
