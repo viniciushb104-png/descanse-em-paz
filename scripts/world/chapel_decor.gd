@@ -29,6 +29,9 @@ const FLOWER_ART := [
     preload("res://assets/interiors/chapel/flowers_daisy.png"),
     preload("res://assets/interiors/chapel/flowers_violet.png")
 ]
+const TRIBUTE_TABLE = preload("res://assets/interiors/chapel/tribute_table.png")
+const TRIBUTE_LETTER = preload("res://assets/interiors/chapel/tribute_letter.png")
+const TRIBUTE_WATCH = preload("res://assets/interiors/chapel/tribute_watch.png")
 const PORTRAIT_NEUTRAL = preload("res://assets/interiors/chapel/portraits/neutral.png")
 const PORTRAIT_ART := {
     "ernesto_vale":preload("res://assets/interiors/chapel/portraits/ernesto_vale.png"),
@@ -191,11 +194,27 @@ static func memorial_portrait(order: Dictionary, choice: int) -> Texture2D:
         return portrait_texture(order)
     return null
 
-static func paint_portrait(ctx: Node2D, order: Dictionary, choice: int) -> void:
-    var tex := memorial_portrait(order,choice)
+## O item pessoal é um relógio de bolso, conforme a história de Augusto.
+## O modelo neutro não atribui um rosto à família.
+static func memorial_item_texture(order: Dictionary, choice: int) -> Texture2D:
+    match choice:
+        1: return TRIBUTE_LETTER
+        2: return TRIBUTE_WATCH
+        3: return null
+    return memorial_portrait(order,choice)
+
+static func paint_memorial(ctx: Node2D, order: Dictionary, choice: int) -> void:
+    var area := Rect2(TRIBUTE_BASE.position.x,TRIBUTE_BASE.end.y-32,TRIBUTE_BASE.size.x,32)
+    var table := COFFIN.fit(TRIBUTE_TABLE,area)
+    table.position.y=area.end.y-table.size.y
+    ctx.draw_texture_rect(TRIBUTE_TABLE,table,false)
+    var tex := memorial_item_texture(order,choice)
     if tex==null:
         return
-    var area := Rect2(TRIBUTE_BASE.position.x,TRIBUTE_BASE.end.y-73,TRIBUTE_BASE.size.x,68)
-    var fitted := COFFIN.fit(tex,area)
-    fitted.position.y=area.end.y-fitted.size.y
+    # Todos os objetos descansam sobre o tampo, e não no chão.
+    var item_height := 65.0 if choice<=0 else 34.0
+    var item_width := 47.0 if choice<=0 else 42.0
+    var item_area := Rect2(Vector2(table.get_center().x-item_width*0.5,table.position.y+6-item_height),Vector2(item_width,item_height))
+    var fitted := COFFIN.fit(tex,item_area)
+    fitted.position.y=item_area.end.y-fitted.size.y
     ctx.draw_texture_rect(tex,fitted,false)

@@ -233,6 +233,26 @@ func _run() -> void:
     if DECOR.memorial_portrait(saved_order,int(WAKE.state(saved_order)["choices"].get("tribute",-1)))!=DECOR.portrait_texture(tribute_order):
         _fail("Retrato não recuperado pelo save.")
         return
+    # Carta, objeto e mesa são assets reais; sem homenagem deixa a mesa vazia.
+    for tex in [DECOR.TRIBUTE_TABLE,DECOR.TRIBUTE_LETTER,DECOR.TRIBUTE_WATCH]:
+        if tex==null or tex.get_image().get_pixel(0,0).a!=0.0:
+            _fail("Mesa de homenagem ou objeto sem sprite transparente.")
+            return
+    for i in range(WAKE.OPTIONS["tribute"].size()):
+        game.rooms.wake_interact("wake_tribute")
+        game._on_choice("wake_set_tribute_"+str(i))
+        var active_order: Dictionary = game.burial_queue.pending()
+        var active_choice := int(WAKE.state(active_order)["choices"].get("tribute",-1))
+        var item := DECOR.memorial_item_texture(active_order,active_choice)
+        var expected_item: Texture2D = [DECOR.portrait_texture(active_order),DECOR.TRIBUTE_LETTER,DECOR.TRIBUTE_WATCH,null][i]
+        if active_choice!=i or item!=expected_item:
+            _fail("Sprite de homenagem não corresponde à preferência.")
+            return
+    game.rooms.chapel_visitor()
+    if game.dialog_portrait.portrait_texture==null or not game.dialog_portrait.portrait_texture.resource_path.ends_with("/eudoxia.png") or game.dialog_portrait.identity.get("id")!="eudoxia":
+        _fail("Retrato próprio de Eudóxia não carregou no diálogo.")
+        return
+    game._close()
     game.player.global_position = CATALOG.ENTRY
     var values: Array = WAKE.profile(QUEUE.INITIAL_ORDER)["values"]
     for i in WAKE.KEYS.size():

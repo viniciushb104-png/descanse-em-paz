@@ -89,6 +89,11 @@ func _run() -> void:
         _fail("Unidade reservada/atividade ausente.")
         return
     var activity: Control=game.activity_layer.get_node("CremationRecords")
+    var celeste := activity.find_child("CelesteMemorial",true,false) as TextureRect
+    var cinerio := activity.find_child("CinerioPortrait",true,false) as TextureRect
+    if celeste==null or cinerio==null or celeste.texture==null or cinerio.texture==null or not celeste.texture.resource_path.ends_with("/celeste_luzia.png") or celeste.texture==cinerio.texture:
+        _fail("Retrato de Celeste ou Cinério ausente do livro de registros.")
+        return
     game._on_choice("cremation_reserve")
     if int(game.rooms.inventory["urna"])!=initial_stock-1:
         _fail("Reserva repetida da mesma unidade.")

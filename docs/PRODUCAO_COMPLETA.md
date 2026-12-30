@@ -105,3 +105,11 @@ Fechar primeiro um ciclo completo de cremação fictícia da família de Celeste
 - Teste de produção confirma que todos os velórios atualmente definidos em FuneralLore têm retratos exclusivos e transparentes; verifica as demais escolhas e gravação/recuperação da seleção real. Não inventa rostos para ordens genéricas.
 - Total desta rodada da capela: 21 sprites originais independentes (2 cadeiras, 4 luzes, 5 estados de música, 5 vasos/arranjos, 5 retratos/cartão). As preferências dos 20 casos, custos, estoque e formato de save são mantidos.
 - Ainda a produzir: retrato de Celeste Luzia para sua missão de cremação (fora do fluxo de velório da capela), familiares/visitantes, carta, objetos de memória, outros cenários e revisão visual em execução Web. A estação de música não toca novas faixas; esta rodada se limita ao visual.
+
+
+## Entrega 11 — memória, carta e relógio de bolso (30/12/2026)
+- Cinco sprites independentes originais: mesa de homenagem com tampo de veludo, carta lacrada, relógio de bolso em almofada (o objeto da história de Augusto), retrato de diálogo de Dona Eudóxia Crisantemo e fotografia emoldurada de Celeste Luzia. Os 21 sprites da entrega anterior permanecem.
+- Todos os modos de homenagem usam a mesma mesa: neutro com cartão vazio, Retrato com pessoa identificada, Carta e Objeto pessoal com sprites próprios, Sem homenagem com mesa vazia. Os objetos se apoiam no tampo, e a base sólida e o ponto de acesso foram mantidos.
+- Eudóxia tem identidade de diálogo e retrato próprio, com as mesmas falas. O Livro de Rastreabilidade da missão Celeste apresenta Cinério e a fotografia em vida de Celeste em duas colunas compactas. Nenhuma mudança nos registros, acesso, valores ou autorização.
+- Testes cobrem os quatro modos de homenagem pela seleção real, retrato de Eudóxia no diálogo, as duas identidades no livro de registros e o ciclo existente. O relógio é o objeto pessoal padrão de demonstração; objetos específicos adicionais ainda precisam ser produzidos.
+- Próximos lotes: familiares, atualização de Anselmo, profundidade e acabamento sonoro da capela, restantes interiores.

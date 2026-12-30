@@ -266,21 +266,8 @@ func _paint_chapel() -> void:
     var music := int(choices.get("music",-1))
     CHAPEL_DECOR.paint_music(self,music)
     _chapel_plaque("MÚSICA" if music<0 else str(WAKE.OPTIONS["music"][music]),Vector2(970,448),15,GOLD)
-    draw_rect(CHAPEL_DECOR.TRIBUTE_BASE,Color("#5b3945"))
-    draw_rect(CHAPEL_DECOR.TRIBUTE_BASE,Color("#bb925e"),false,2.0)
     var tribute := int(choices.get("tribute",-1))
-    CHAPEL_DECOR.paint_portrait(self,order,tribute)
-    match tribute:
-        1:
-            draw_rect(Rect2(561,185,28,16),PAPER)
-            draw_line(Vector2(561,185),Vector2(575,194),Color("#a48568"),1.0)
-            draw_line(Vector2(589,185),Vector2(575,194),Color("#a48568"),1.0)
-            draw_circle(Vector2(575,194),3,Color("#a04d64"))
-        2:
-            draw_circle(Vector2(575,193),9,GOLD)
-            draw_circle(Vector2(575,193),6,PAPER)
-            draw_line(Vector2(575,193),Vector2(575,189),INK,1.0)
-            draw_line(Vector2(575,193),Vector2(579,195),INK,1.0)
+    CHAPEL_DECOR.paint_memorial(self,order,tribute)
     _chapel_plaque("HOMENAGEM" if tribute<0 else str(WAKE.OPTIONS["tribute"][tribute]),Vector2(575,226),14,PAPER)
     _chapel_npc("anselmo",CHAPEL_DECOR.ATTENDANT_FEET-Vector2(0,46),"ANSELMO")
     if order.is_empty() or WAKE.done(order):

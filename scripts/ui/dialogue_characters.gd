@@ -78,6 +78,17 @@ const CHARACTERS = {
     ],
     "portrait": "res://assets/portraits/clotilde.png"
   },
+  "eudoxia": {
+    "name": "Dona Eudóxia Crisantemo",
+    "role": "Visitante da Capela do Último Adeus",
+    "profile": "estranho",
+    "accent": "#d4a7c9",
+    "shade": "#4b345c",
+    "motif": "flower",
+    "accessory": "none",
+    "aliases": ["Dona Eudoxia Crisantemo","Dona Eudóxia Crisantemo","Dona Eudoxia","Dona Eudóxia"],
+    "portrait": "res://assets/portraits/eudoxia.png"
+  },
   "cinerio": {
     "name": "Seu Cinério Brasa",
     "role": "Crematório Cinzas & Cia",

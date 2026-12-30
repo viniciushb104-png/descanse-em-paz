@@ -5,6 +5,7 @@ signal progressed(step: int, mistakes: int)
 signal finished(success: bool, score: int)
 const STORY = preload("res://scripts/systems/cremation_story.gd")
 const PORTRAIT_PATH := "res://assets/portraits/cinerio.png"
+const CELESTE_MEMORIAL = preload("res://assets/interiors/chapel/portraits/celeste_luzia.png")
 const GOLD := Color("d7ad73")
 const PAPER := Color("f5e6cf")
 var step: int = 0
@@ -50,16 +51,13 @@ func _ready() -> void:
     var sidebar := VBoxContainer.new()
     sidebar.custom_minimum_size=Vector2(262,0)
     content.add_child(sidebar)
-    var portrait := TextureRect.new()
-    portrait.custom_minimum_size=Vector2(250,250)
-    portrait.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-    portrait.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-    if ResourceLoader.exists(PORTRAIT_PATH):
-        portrait.texture=load(PORTRAIT_PATH) as Texture2D
-    sidebar.add_child(portrait)
-    var actor := _label("SEU CINÉRIO BRASA",19,GOLD)
-    actor.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-    sidebar.add_child(actor)
+    var portraits := HBoxContainer.new()
+    portraits.name="Identidades"
+    portraits.add_theme_constant_override("separation",8)
+    sidebar.add_child(portraits)
+    var cinerio: Texture2D = load(PORTRAIT_PATH) as Texture2D if ResourceLoader.exists(PORTRAIT_PATH) else null
+    _portrait_card(portraits,"CinerioPortrait",cinerio,"SEU CINÉRIO")
+    _portrait_card(portraits,"CelesteMemorial",CELESTE_MEMORIAL,"CELESTE LUZIA")
     var note := _label("“Minha paciência é infinita. A identificação, não: cada lembrança tem uma história.”",17,PAPER)
     sidebar.add_child(note)
     var details := VBoxContainer.new()
@@ -81,6 +79,23 @@ func _ready() -> void:
     exit.pressed.connect(func(): _finish(false))
     shell.add_child(_label("Simulação narrativa de identificação e registro • não representa procedimentos técnicos.",14,Color("bdadbd")))
     _refresh()
+
+func _portrait_card(parent: HBoxContainer, node_name: String, tex: Texture2D, title: String) -> void:
+    var card := VBoxContainer.new()
+    card.add_theme_constant_override("separation",4)
+    card.custom_minimum_size=Vector2(126,0)
+    parent.add_child(card)
+    var portrait := TextureRect.new()
+    portrait.name=node_name
+    portrait.custom_minimum_size=Vector2(126,185)
+    portrait.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+    portrait.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    portrait.texture=tex
+    portrait.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    card.add_child(portrait)
+    var label := _label(title,15,GOLD)
+    label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+    card.add_child(label)
 
 func _label(words: String, font_size: int, color: Color) -> Label:
     var label := Label.new()

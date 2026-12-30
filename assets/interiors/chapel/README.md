@@ -12,4 +12,7 @@
 
 - portraits/ — fotos emolduradas de Ernesto Vale, Artur, Rosa e Augusto, mais cartão neutro sem rosto. A associação é pelo ID da ordem e pelo campo sprite da lore, não pelo cliente. O retrato é exibido quando a opção Retrato é selecionada, inclusive depois da despedida; as demais homenagens não mostram uma foto.
 
-A geometria de desenho e bases sólidas vem de scripts/world/chapel_decor.gd. As preferências já guardadas na ordem (flores, luz, música, cadeiras, homenagem) não mudam de formato. A visitante Eudóxia possui sprite frontal independente em assets/sprites/chapel_npcs/eudoxia_front.png. Carta, objeto pessoal e familiares ainda usam componentes gráficos nativos; serão aprimorados em lotes de arte posteriores.
+- tribute_table.png, tribute_letter.png e tribute_watch.png — mesa com tampo de veludo, carta e relógio de bolso. A mesa permanece quando se escolhe sem homenagem, os demais objetos se apoiam sobre o tampo.
+- portraits/celeste_luzia.png — retrato emoldurado exclusivo da missão de cremação de Celeste, exibido no Livro de Rastreabilidade ao lado de Cinério, não vinculado a uma ordem de sepultamento.
+
+A geometria de desenho e bases sólidas vem de scripts/world/chapel_decor.gd. As preferências já guardadas na ordem (flores, luz, música, cadeiras, homenagem) não mudam de formato. A visitante Eudóxia possui sprite frontal independente em assets/sprites/chapel_npcs/eudoxia_front.png. Familiares ainda usam componentes gráficos nativos; serão aprimorados em lotes de arte posteriores.
