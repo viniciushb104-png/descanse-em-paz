@@ -99,7 +99,7 @@ static func pages(stock: Dictionary = {}, case_id: int = 0, mode: String = "brow
     return out
 
 static func urn_pages(stock: Dictionary = {}, mode: String = "browse", cash: int = 0) -> Array:
-    var out: Array = [{"title":"Memórias que Permanecem","section":"Capa","body":"Empório das Últimas Coisas • Santa Mortalha\nColeção de urnas cinerárias.","art":ART+"urn_cover.svg","book":"urns"}]
+    var out: Array = [{"title":"Memórias que Permanecem","section":"Capa","body":"Empório das Últimas Coisas • Santa Mortalha\nColeção de urnas cinerárias.","art":ART+"urn_cover.svg","book":"urns","spread":SPREAD_DIR+"capa_urnas_dupla.webp"}]
     out.append({"title":"Sra. Violeta","section":"Apresentação","body":"Conheci este Empório como cliente. Agora ajudo Gervásio a apresentar urnas com respeito, sem transformar lembranças em competição de luxo. Minha abóbora favorita não dispensa documento algum!","art":ART+"urn_abobora_eterna.svg","book":"urns","preview":true})
     for model in URN_CATALOG.URNS:
         var id: String = model["id"]
