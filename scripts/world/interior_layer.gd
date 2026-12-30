@@ -238,6 +238,8 @@ func _paint_chapel() -> void:
     var choices: Dictionary = state["choices"]
     texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
     CHAPEL_DECOR.paint_architecture(self)
+    var lighting := int(choices.get("light",-1))
+    CHAPEL_DECOR.paint_ambient(self,lighting)
     _chapel_plaque("CAPELA DO",Vector2(155,58),21,GOLD)
     _chapel_plaque("ÚLTIMO ADEUS",Vector2(155,84),21,GOLD)
     var status := "Aguardando família" if order.is_empty() else ("Despedida concluída" if WAKE.done(order) else "Preparativos: %d/5" % WAKE.matches(order))
@@ -263,21 +265,8 @@ func _paint_chapel() -> void:
             for i in range(7):
                 draw_circle(p+Vector2.from_angle(float(i)*2.4)*15,8,flower_colors[flower])
     _chapel_plaque("FLORES" if flower<0 else str(WAKE.OPTIONS["flowers"][flower]),Vector2(275,210),15,GOLD)
-    var lighting := int(choices.get("light",-1))
-    var light_colors := [Color("#ffe3a0"),Color("#f0a45f"),Color("#c5b3ed"),Color("#f5ede0")]
-    var glow_sizes := [24.0,38.0,27.0,18.0]
-    for p in CHAPEL_DECOR.LIGHTS:
-        draw_rect(Rect2(p-Vector2(4,0),Vector2(8,28)),GOLD)
-        if lighting>=0:
-            var tone: Color = light_colors[lighting]
-            var glow: Color = tone
-            glow.a=0.13
-            draw_circle(p,glow_sizes[lighting],glow)
-            if lighting==0:
-                draw_colored_polygon(PackedVector2Array([p+Vector2(-4,0),p+Vector2(0,-14),p+Vector2(4,0),p+Vector2(0,4)]),tone)
-            else:
-                draw_circle(p-Vector2(0,4),9,tone)
-    _chapel_plaque("LUZ" if lighting<0 else str(WAKE.OPTIONS["light"][lighting]),Vector2(875,210),15,GOLD)
+    CHAPEL_DECOR.paint_lights(self,lighting)
+    _chapel_plaque("LUZ" if lighting<0 else str(WAKE.OPTIONS["light"][lighting]),Vector2(875,190),15,GOLD)
     CHAPEL_DECOR.paint_chairs(self,int(choices.get("chairs",0)))
     # O móvel permanece no mesmo lugar, e o objeto escolhido é legível.
     draw_rect(CHAPEL_DECOR.MUSIC_BASE,Color("#3b2638"))

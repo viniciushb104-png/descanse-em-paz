@@ -1,6 +1,9 @@
 # Capela do Último Adeus
 
 - architecture.webp — arquitetura original de Santa Mortalha, com vitrais, piso e tapete central. A sala lógica permanece 1152×648; três faixas verticais alinham a arte aos antigos limites de colisão.
-- chair.png — cadeira de veludo vinho, sprite independente com fundo transparente, repetido pelo sistema de arranjos.
+- chair.png — cadeira de veludo vinho, sprite frontal original preservado.
+- chair_back.png — vista traseira nas fileiras e no modo intimista.
+- chair_back_angle.png — mesmo modelo em 3/4 de costas, espelhado nos arcos, voltado ao altar.
+- light_candles.png, light_amber.png, light_soft.png, light_natural.png — quatro luminárias próprias, PNGs individuais com transparência. A luz natural e o estado neutro usam a lanterna apagada; raios de vitral só aparecem quando a luz natural é selecionada. As luminárias de parede são parte da arquitetura.
 
-A geometria de desenho e bases sólidas vem de scripts/world/chapel_decor.gd. As preferências já guardadas na ordem (flores, luz, música, cadeiras, homenagem) não mudam de formato. A visitante Eudóxia possui sprite frontal independente em assets/sprites/chapel_npcs/eudoxia_front.png. Flores, luminárias, instrumentos, objetos de homenagem e familiares ainda usam componentes gráficos nativos; serão aprimorados em lotes de arte posteriores.
+A geometria de desenho e bases sólidas vem de scripts/world/chapel_decor.gd. As preferências já guardadas na ordem (flores, luz, música, cadeiras, homenagem) não mudam de formato. A visitante Eudóxia possui sprite frontal independente em assets/sprites/chapel_npcs/eudoxia_front.png. Flores, instrumentos, objetos de homenagem e familiares ainda usam componentes gráficos nativos; serão aprimorados em lotes de arte posteriores.

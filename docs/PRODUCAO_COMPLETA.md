@@ -74,3 +74,11 @@ Fechar primeiro um ciclo completo de cremação fictícia da família de Celeste
 - Mudar o arranjo não prende o jogador: atualiza a geometria, reposiciona apenas se necessário, salva a posição segura. Saves existentes são preservados.
 - Representações nativas distintas das escolhas de luz, música e homenagem, e cores das flores; não reproduzem áudio musical. Ainda faltam sprites finais das flores, luminárias, instrumentos, objetos e familiares, retrato de Eudóxia e revisão visual efetiva no navegador.
 - production_integrity_smoke verifica os recursos, colisões e percurso da entrada a cada ponto para as três configurações e depois do velório, deslocamento seguro e o ciclo anterior de sepultamento. Nenhuma mudança nos 20 casos, no caixa ou nos critérios da cerimônia.
+
+
+## Entrega 07 — cadeira traseira e quatro iluminações (30/12/2026)
+- Seis PNGs transparentes independentes em assets/interiors/chapel: cadeira traseira, cadeira 3/4 traseira (espelhada em um arco), candelabro com três velas, luminária âmbar, luminária suave lilás, lanterna natural apagada. Mantém a cadeira frontal original.
+- Fileiras e intimista orientados para o altar; arcos orientados para o centro. As bases de colisão, quantidade de cadeiras e nove interações continuam iguais.
+- Cada escolha de luz altera as três luminárias imediatamente. O estado não escolhido conserva a lanterna apagada; luz natural selecionada desenha raios suaves dos vitrais, enquanto velas, âmbar e suave geram iluminação diferente no piso. As lanternas de parede incorporadas ao cenário continuam estáticas.
+- Teste de produção verifica caminhos distintos, transparência, orientação por arranjo e ausência de regressão no percurso e no ciclo de velório.
+- Próximos lotes pedidos: estação musical neutra, piano, órgão, violino e silêncio; quatro arranjos florais; retratos de todos os homenageados definidos na lore (Ernesto, Artur, Rosa, Augusto); demais familiares e homenagem. Não há áudio de música adicionado por esta entrega.

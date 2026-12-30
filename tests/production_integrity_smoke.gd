@@ -109,6 +109,29 @@ func _run() -> void:
     if DECOR.ARCHITECTURE==null or DECOR.CHAIR==null or DECOR.CHAIR.get_image().get_pixel(0,0).a!=0.0 or not ResourceLoader.exists("res://assets/sprites/chapel_npcs/eudoxia_front.png","Texture2D"):
         _fail("Arte navegável da capela ausente.")
         return
+    # Todas as variantes são texturas independentes, com transparência.
+    var textures: Array[Texture2D] = [DECOR.CHAIR,DECOR.CHAIR_BACK,DECOR.CHAIR_BACK_ANGLE]
+    for i in range(WAKE.OPTIONS["light"].size()):
+        textures.append(DECOR.light_texture(i))
+    for tex in textures:
+        if tex==null or tex.get_image().get_pixel(0,0).a!=0.0:
+            _fail("Variante de cadeira/luminária sem textura transparente.")
+            return
+    var unique_paths := {}
+    for tex in textures:
+        unique_paths[tex.resource_path] = true
+    if unique_paths.size()!=textures.size() or DECOR.light_texture(-1)!=DECOR.light_texture(3):
+        _fail("Variantes de iluminação não são independentes.")
+        return
+    for arrangement in [0,1,2]:
+        for p in DECOR.chairs(arrangement):
+            var expected := 0 if arrangement!=1 else (1 if p.x<575.0 else -1)
+            if DECOR.chair_orientation(p,arrangement)!=expected:
+                _fail("Cadeira não está voltada para o altar.")
+                return
+    if DECOR.chair_texture(0)!=DECOR.CHAIR_BACK or DECOR.chair_texture(1)!=DECOR.CHAIR_BACK_ANGLE or DECOR.chair_texture(2)!=DECOR.CHAIR_BACK:
+        _fail("Arte traseira não aplicada aos arranjos.")
+        return
     if not _chapel_accessible(game):
         _fail("Configuração inicial da capela inacessível.")
         return

@@ -5,6 +5,16 @@ const WAKE = preload("res://scripts/systems/wake_ceremony.gd")
 const COFFIN = preload("res://scripts/world/chapel_coffin_art.gd")
 const ARCHITECTURE = preload("res://assets/interiors/chapel/architecture.webp")
 const CHAIR = preload("res://assets/interiors/chapel/chair.png")
+# A cadeira frontal aprovada permanece no acervo. As fileiras olham para
+# o altar, e os dois arcos usam a mesma perspectiva traseira espelhada.
+const CHAIR_BACK = preload("res://assets/interiors/chapel/chair_back.png")
+const CHAIR_BACK_ANGLE = preload("res://assets/interiors/chapel/chair_back_angle.png")
+const LIGHT_ART := [
+    preload("res://assets/interiors/chapel/light_candles.png"),
+    preload("res://assets/interiors/chapel/light_amber.png"),
+    preload("res://assets/interiors/chapel/light_soft.png"),
+    preload("res://assets/interiors/chapel/light_natural.png")
+]
 const FLOWERS := [Vector2(275,245),Vector2(460,310),Vector2(690,310)]
 const LIGHTS := [Vector2(875,245),Vector2(490,240),Vector2(660,240)]
 const TRIBUTE_BASE := Rect2(548,183,54,24)
@@ -61,9 +71,56 @@ static func paint_architecture(ctx: Node2D) -> void:
     ctx.draw_texture_rect_region(ARCHITECTURE,Rect2(0,164,1152,411),Rect2(0,split_top,size.x,split_bottom-split_top))
     ctx.draw_texture_rect_region(ARCHITECTURE,Rect2(0,575,1152,73),Rect2(0,split_bottom,size.x,size.y-split_bottom))
 
+## +1: assento voltado para cima/direita, -1: cima/esquerda, 0: altar.
+static func chair_orientation(p: Vector2, arrangement: int) -> int:
+    if arrangement!=1:
+        return 0
+    return 1 if p.x<575.0 else -1
+
+static func chair_texture(arrangement: int) -> Texture2D:
+    return CHAIR_BACK_ANGLE if arrangement==1 else CHAIR_BACK
+
 static func paint_chairs(ctx: Node2D, arrangement: int) -> void:
+    var tex := chair_texture(arrangement)
     for p in chairs(arrangement):
         var area := Rect2(p-Vector2(23,52),Vector2(46,62))
-        var shade := chair_base(p)
-        ctx.draw_rect(shade,Color(0.12,0.06,0.13,0.28))
-        ctx.draw_texture_rect(CHAIR,COFFIN.fit(CHAIR,area),false)
+        ctx.draw_rect(chair_base(p),Color(0.12,0.06,0.13,0.28))
+        if chair_orientation(p,arrangement)==-1:
+            ctx.draw_set_transform(Vector2(p.x,0),0.0,Vector2(-1,1))
+            ctx.draw_texture_rect(tex,COFFIN.fit(tex,Rect2(-23,area.position.y,46,62)),false)
+            ctx.draw_set_transform(Vector2.ZERO)
+        else:
+            ctx.draw_texture_rect(tex,COFFIN.fit(tex,area),false)
+
+## Sem escolha, a lanterna apagada mantém a estação identificável.
+static func light_texture(choice: int) -> Texture2D:
+    return LIGHT_ART[choice] if choice>=0 and choice<LIGHT_ART.size() else LIGHT_ART[3]
+
+static func paint_ambient(ctx: Node2D, choice: int) -> void:
+    # Iluminação de piso antes do caixão e móveis: não encobre os sprites.
+    if choice==3:
+        for x in [432.0,575.0,713.0]:
+            ctx.draw_colored_polygon(PackedVector2Array([
+                Vector2(x-18,164),Vector2(x+18,164),
+                Vector2(x+87,340),Vector2(x-43,340)
+            ]),Color(0.92,0.84,1.0,0.10))
+            ctx.draw_colored_polygon(PackedVector2Array([
+                Vector2(x-10,164),Vector2(x+10,164),
+                Vector2(x+47,314),Vector2(x-25,314)
+            ]),Color(1.0,0.91,0.82,0.06))
+    elif choice>=0 and choice<3:
+        var tone: Color = [Color(1.0,0.81,0.46,0.09),Color(1.0,0.55,0.23,0.10),Color(0.77,0.65,1.0,0.10)][choice]
+        var radius: float = [44.0,56.0,48.0][choice]
+        for p in LIGHTS:
+            for ring in range(3):
+                ctx.draw_circle(p+Vector2(0,12),radius-float(ring)*12.0,tone)
+
+static func paint_lights(ctx: Node2D, choice: int) -> void:
+    var tex := light_texture(choice)
+    for p in LIGHTS:
+        var base := Rect2(p+Vector2(-7,12),Vector2(14,16))
+        ctx.draw_rect(base,Color(0.12,0.06,0.13,0.20))
+        var area := Rect2(p-Vector2(25,45),Vector2(50,73))
+        var fitted := COFFIN.fit(tex,area)
+        fitted.position.y=area.end.y-fitted.size.y
+        ctx.draw_texture_rect(tex,fitted,false)
