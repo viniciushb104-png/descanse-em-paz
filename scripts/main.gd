@@ -11,7 +11,8 @@ const GARDEN_KEEPERS = preload("res://scripts/minigames/garden_keepers.gd")
 const FLORIST_WORKSHOP = preload("res://scripts/minigames/florist_workshop.gd")
 const BALTAZAR_LEDGER = preload("res://scripts/minigames/baltazar_ledger.gd")
 const FLEET_WORKSHOP = preload("res://scripts/minigames/fleet_workshop.gd")
-const SPECIAL_PRACTICES := ["stock","archive","patrol","garden","flowers","finance","workshop"]
+const CEREMONY_PLANNER = preload("res://scripts/minigames/ceremony_planner.gd")
+const SPECIAL_PRACTICES := ["stock","archive","patrol","garden","flowers","finance","workshop","ceremony"]
 var practice_checkpoints: Dictionary = {}
 var practice_mastery: Dictionary = {}
 var practice_commendation := false
@@ -258,7 +259,7 @@ func _open_journal() -> void:
     var alternative: String = "\n\nMISSÃO ALTERNATIVA — Lanternas de Celeste\n"+rooms.referral_hint() if rooms.case_index>=3 else ""
     alternative += "\n\nMISSÃO ALTERNATIVA — "+rooms.LAST_TICKET.TITLE+"\n"+rooms.LAST_TICKET.hint(rooms.ticket_step)
     alternative += "\n\nMISSÃO ALTERNATIVA — "+rooms.OPEN_DAY.TITLE+"\n"+rooms.OPEN_DAY.hint(rooms.open_day_step)
-    _show("DIARIO DE SANTA MORTALHA", "Objetivo atual:\n" + mission + "\n\nAtendimentos concluidos: %d/20." % rooms.case_index + work_note + alternative + "\n\nCADERNO DE OFÍCIOS\n"+practice_note("stock")+"\n"+practice_note("archive")+"\n"+practice_note("patrol")+"\n"+practice_note("garden")+"\n"+practice_note("flowers")+"\n"+practice_note("finance")+"\n"+practice_note("workshop")+"\n"+practice_commendation_note()+"\n\nConsulte os atendentes e o Arquivo Legal no escritorio. Os valores sao ficticios.", [{"text":"Atividades de Santa Mortalha","action":"activities"},{"text":"Galeria de retratos (teste)","action":"portrait_gallery"},{"text":"Fechar diario","action":"close"}])
+    _show("DIARIO DE SANTA MORTALHA", "Objetivo atual:\n" + mission + "\n\nAtendimentos concluidos: %d/20." % rooms.case_index + work_note + alternative + "\n\nCADERNO DE OFÍCIOS\n"+practice_note("stock")+"\n"+practice_note("archive")+"\n"+practice_note("patrol")+"\n"+practice_note("garden")+"\n"+practice_note("flowers")+"\n"+practice_note("finance")+"\n"+practice_note("workshop")+"\n"+practice_note("ceremony")+"\n"+practice_commendation_note()+"\n\nConsulte os atendentes e o Arquivo Legal no escritorio. Os valores sao ficticios.", [{"text":"Atividades de Santa Mortalha","action":"activities"},{"text":"Galeria de retratos (teste)","action":"portrait_gallery"},{"text":"Fechar diario","action":"close"}])
 func _portrait_gallery() -> void:
     _show("GALERIA DE RETRATOS","Teste visual das expressoes. O progresso e o dinheiro nao serao alterados.",[
         {"text":"Baltazar — contador fantasma","action":"portrait_select_baltazar"},
@@ -372,6 +373,9 @@ func _interact(id: String) -> void:
 func _on_choice(action: String) -> void:
     if action == "practice_commendation":
         _register_practice_commendation()
+        return
+    if action == "wake_plan":
+        _start_ceremony_plan()
         return
     if action == "activities":
         _activity_menu()
@@ -1276,6 +1280,7 @@ func practice_note(id: String) -> String:
     var record: Variant=practice_mastery.get(id)
     if record is Dictionary:
         var badge_text: String="Guardião das Lanternas." if id=="patrol" else ("Guardião dos Jardins." if id=="garden" else ("Florista das Memórias." if id=="flowers" else ("Mestre do Caixa Sombrio." if id=="finance" else ("Guardião da Frota." if id=="workshop" else "Ofício treinado."))))
+        if id=="ceremony": badge_text="Guardião das Memórias."
         return title+" — melhor qualidade %d%%. " % clampi(int(record.get("best",0)),0,100)+badge_text
     if practice_checkpoints.has(id):
         return title+" — em andamento; retome pelo atendente."
@@ -1339,6 +1344,41 @@ func _cremation_records_finished(success: bool, quality: int) -> void:
     rooms.cremation_operation_finished(success,quality)
     _refresh_ui()
 
+func _start_ceremony_plan() -> void:
+    if rooms.room!="chapel" or rooms.changing or is_instance_valid(activity_layer) or is_instance_valid(driving_layer) or is_instance_valid(burial_layer):
+        return
+    var order: Dictionary=burial_queue.pending()
+    if not CEREMONY_PLANNER.DATA.editable(order): return
+    _close()
+    dialogue_open=true
+    player.virtual_direction=Vector2.ZERO
+    player.velocity=Vector2.ZERO
+    player.set_physics_process(false)
+    activity_layer=CanvasLayer.new()
+    activity_layer.layer=101
+    add_child(activity_layer)
+    var planner: Control=CEREMONY_PLANNER.new()
+    planner.name="CeremonyPlanner"
+    planner.setup_order(order)
+    planner.order_closed.connect(_ceremony_plan_closed)
+    activity_layer.add_child(planner)
+    _refresh_ui()
+
+func _ceremony_plan_closed(save: bool,id: String,choices: Dictionary,baseline: Dictionary) -> void:
+    if not is_instance_valid(activity_layer): return
+    activity_layer.queue_free()
+    activity_layer=null
+    player.set_physics_process(true)
+    if not save:
+        _close()
+        _notify("Rascunho descartado.",2.0)
+    elif rooms.apply_ceremony_plan(id,choices,baseline):
+        var ready: bool=WAKE.ready(burial_queue.pending())
+        _show("Anselmo Velário","Preparativos registrados. "+("Agora receba a família pessoalmente." if ready else "Ainda faltam pedidos para conferir."),[{"text":"Voltar à capela","action":"close"}])
+    else:
+        _show("Anselmo Velário","A ordem mudou. Nenhum preparativo foi sobrescrito.",[{"text":"Voltar à capela","action":"close"}])
+    _refresh_ui()
+
 func _start_activity(id: String) -> void:
     if not ACTIVITY_CATALOG.ACTIVITIES.has(id) or is_instance_valid(activity_layer) or is_instance_valid(driving_layer) or is_instance_valid(burial_layer):
         return
@@ -1376,6 +1416,11 @@ func _start_activity(id: String) -> void:
     elif id=="finance":
         activity=BALTAZAR_LEDGER.new()
         activity.name="BaltazarLedger"
+        activity.setup(_saved_practice(id))
+        activity.checkpointed.connect(_practice_checkpointed.bind(id))
+    elif id=="ceremony":
+        activity=CEREMONY_PLANNER.new()
+        activity.name="CeremonyPlanner"
         activity.setup(_saved_practice(id))
         activity.checkpointed.connect(_practice_checkpointed.bind(id))
     elif id=="workshop":
@@ -1435,6 +1480,8 @@ func _activity_finished(success: bool, quality: int, id: String) -> void:
         summary+="\nBaltazar: Você é o Mestre do Caixa Sombrio. Nem a morte justifica pagar um boleto duas vezes! O exercício foi encerrado sem alterar contratos."
     if success and id=="workshop":
         summary+="\nArquimedes: Você é o Guardião da Frota! A próxima aventura pode ser a pista de treino. Nenhum veículo ou serviço real foi liberado."
+    if success and id=="ceremony":
+        summary+="\nAnselmo: Guardião das Memórias! O carinho está em ouvir cada família. Nenhum atendimento foi alterado."
     if success and id in SPECIAL_PRACTICES:
         summary+="\nCaderno de ofícios atualizado. Nenhuma ordem de serviço foi liberada automaticamente."
     var choices: Array=[{"text":"Voltar ao expediente","action":"close"}]

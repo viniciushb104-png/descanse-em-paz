@@ -1311,6 +1311,22 @@ func objective() -> String:
         return "Campanha completa: 20 casos atendidos!"
     return "Caso %02d/%02d | Nivel %d/4: %s.\nLocal: %s" % [case_index+1,CASES.total(),DIALOGUES.tier(case_index),str(item["client"]),str(CATALOG.ROOMS[item["room"]]["title"])]
 
+func apply_ceremony_plan(id: String, choices: Dictionary, baseline: Dictionary) -> bool:
+    const PLANS=preload("res://scripts/systems/ceremony_plans.gd")
+    if room!="chapel" or changing: return false
+    var order: Dictionary=game().burial_queue.pending()
+    if not PLANS.editable(order) or str(order.get("id",""))!=id or PLANS.sanitize(choices)!=choices: return false
+    var state: Dictionary=WAKE.state(order)
+    if state.get("choices",{})!=baseline: return false
+    state["choices"]=choices.duplicate(true)
+    var progress: Dictionary=order["progress"]
+    progress["wake"]=state
+    game().burial_queue.update_progress(id,progress)
+    _refresh_chapel_layout(true)
+    game()._save_game()
+    game().get_node("InteriorLayer").queue_redraw()
+    return true
+
 func wake_interact(id: String) -> void:
     var order: Dictionary = game().burial_queue.pending()
     if id=="wake_family" and (order.is_empty() or WAKE.done(order)):
@@ -1325,6 +1341,8 @@ func wake_interact(id: String) -> void:
     var state: Dictionary = WAKE.state(order)
     if id=="wake_family":
         var choices: Array = [{"text":"Receber a familia","action":"wake_receive"},{"text":"Voltar","action":"close"}] if WAKE.ready(order) and not bool(state["received"]) else [{"text":"Entendi","action":"close"}]
+        if not bool(state["received"]):
+            choices.push_front({"text":"Planejar visualmente","action":"wake_plan"})
         game()._show(str(order["customer"]),WAKE.requests(order)+"\n\nPreparativos: %d/5." % WAKE.matches(order),choices)
         return
     if id=="wake_coffin":
@@ -1344,6 +1362,7 @@ func wake_interact(id: String) -> void:
     var opts: Array = []
     for i in range(WAKE.OPTIONS[key].size()):
         opts.append({"text":str(WAKE.OPTIONS[key][i]),"action":"wake_set_"+key+"_"+str(i)})
+    opts.append({"text":"Planejar visualmente","action":"wake_plan"})
     game()._show(str(WAKE.LABELS[key]),"Escolha conforme os pedidos da familia. Pode rever a escolha depois.",opts)
 
 func wake_choice(action: String) -> bool:
@@ -1390,7 +1409,10 @@ func chapel_attendant() -> void:
             message = "A despedida terminou. Osvaldo aguarda para o jazigo "+str(order["plot"])+"."
         else:
             message = "Temos uma cerimônia organizada com "+str(order["customer"])+". O modelo autorizado já está registrado. Vamos preservar a vontade da família.\n"+WAKE.requests(order)+"\nPreparativos: %d/5." % WAKE.matches(order)
-    game()._show("Sr. Anselmo Velario",message,[{"text":"Como organizar uma cerimonia?","action":"chapel_guide"},{"text":"Treinar montagem floral","action":"activity_start_flowers"},{"text":"Ate logo","action":"close"}])
+    var choices: Array=[{"text":"Como organizar uma cerimônia?","action":"chapel_guide"},{"text":"O Último Adeus — ensaio","action":"activity_start_ceremony"},{"text":"Treinar montagem floral","action":"activity_start_flowers"},{"text":"Até logo","action":"close"}]
+    if not order.is_empty() and not bool(WAKE.state(order)["received"]) and not WAKE.done(order):
+        choices.push_front({"text":"Planejar visualmente a cerimônia","action":"wake_plan"})
+    game()._show("Sr. Anselmo Velario",message,choices)
 
 func chapel_visitor() -> void:
     var lines := ["Meu Astolfo sempre dizia que descansaria quando morresse. Conhecendo aquele homem, deve estar dormindo ate agora.","Se encontrar um fantasma de gravata xadrez, diga que ainda estou esperando meus vinte reais.","Trouxe crisantemos para Astolfo. O jovem Anselmo tem muito bom gosto, so precisa aprender a sorrir."]

@@ -11,7 +11,7 @@ registros fictícios; não é formação profissional nem liberação de serviç
 | --- | --- | --- |
 | Translado | Tela própria de corrida arcade, integrada à frota; continuar aprimorando percursos, variedade e feedback. | Garagem, entregas e responsabilidade pelo transporte; planejamento e atenção. |
 | Ofício de Osvaldo | Minigame próprio de escavação, ordem de sepultamento e gate do velório. | Osvaldo ensina o trabalho do coveiro; respeito à identificação e ao local. |
-| Último Adeus | Sistema de cerimônia e escolhas de catálogo na capela; ampliar montagem visual e diferentes encomendas. | Famílias, despedida, preferências culturais e orçamento. |
+| Último Adeus | Entrega 25: maquete visual com cinco categorias, quatro ensaios e edição da ordem ativa. | Famílias, despedida, preferências culturais e orçamento. |
 | Estoque dos Mortais | Entrega 18: três tabuleiros originais para empurrar e posicionar caixas; checkpoint e desfazer. | Gervásio, Empório; organizar estoques e manter circulação livre. |
 | Baltazar e os Boletos Malditos | Entrega 23: quatro turnos com extrato, conciliação de comprovantes, duplicatas e fechamento com compromissos e reserva. | Distinguir entradas, saídas, previsão, saldo, autorização e pendências. |
 | Guardiões do Jardim | Entrega 21: três quadras, movimento contínuo, ferramentas, fonte e criaturas com caminhos próprios. | Manutenção e Osvaldo; conservação e acesso seguro. |
@@ -220,3 +220,19 @@ guarda veículo, ferramenta, pontos observados, registro, assistência
 e fechamento. A recompensa diária permanece R$ 45 fictícios e +1
 reputação, com título Guardião da Frota. Após a conclusão há um botão
 explícito para iniciar o treino gratuito de Translado já existente.
+
+## Entrega 25 — O Último Adeus
+
+Anselmo oferece quatro ensaios em que a escuta se transforma em decoração:
+Ernesto (tranquilidade), Artur (simplicidade e lírios), Rosa (carta e
+luz natural), Augusto (violino e objeto de família). Não existe certo ou
+errado estético universal: a conferência compara o pedido explícito de
+cada família, não o preço ou a ostentação.
+
+Selecione categoria (1–5), opção (Q/W/E/R), confira (Enter), revise ou
+limpe a escolha. Os mesmos controles estão disponíveis por toque.
+Ouvir música é voluntário; silêncio é escolha válida. Na ordem ativa,
+Esc descarta a edição, e Guardar rascunho aplica apenas a decoração.
+Nos ensaios, Esc guarda o progresso e retorna ao mundo. O jogador pode
+retomar o Caderno sem repetir toda a sequência. A maquete é demonstrativa,
+sem pessoas, e utiliza os objetos originais, não uma fachada estática.

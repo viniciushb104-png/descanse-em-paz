@@ -192,6 +192,9 @@ jobs:
       - name: Testar oficina, inspeção, modo assistido e ligação ao translado
         run: XDG_DATA_HOME="$RUNNER_TEMP/test-fleet-workshop" bash tools/run_smoke.sh res://tests/fleet_workshop_smoke.gd
 
+      - name: Testar planejador visual, ensaios e preservação das ordens
+        run: XDG_DATA_HOME="$RUNNER_TEMP/test-ceremony-planner" bash tools/run_smoke.sh res://tests/ceremony_planner_smoke.gd
+
       - name: Exportar versao Web sem threads
         run: |
           set -euo pipefail

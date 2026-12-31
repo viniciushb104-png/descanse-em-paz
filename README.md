@@ -256,3 +256,18 @@ O mapa foi redesenhado para preservar a leitura visual e o enquadramento dos pre
   Título Guardião da Frota e opção de seguir para o treino de Translado,
   sem pagar, comprar, liberar serviços ou alterar o sprite de corrida.
 - [Pacote de nove sprites da oficina](https://viniciushb104-png.github.io/descanse-em-paz/downloads/Asas_do_Medo_Oficina_Ultima_Viagem.zip) (após publicação).
+## Produção completa 25 — O Último Adeus
+
+- Maquete interativa da capela com os mesmos sprites, arquitetura e
+  disposição do salão: quatro flores, quatro luzes, quatro escolhas de
+  música, três arranjos de cadeiras e quatro homenagens.
+- Quatro ensaios narrativos com Ernesto, Artur, Rosa e Augusto, vinculados
+  às memórias já escritas. Acesso por Anselmo e Diário; checkpoint e
+  reconhecimento Guardião das Memórias.
+- Na cerimônia agendada, os preparativos são editáveis na maquete:
+  registrar, guardar rascunho ou descartar. A maquete não altera o salão
+  até o registro, não mostra o homenageado no caixão e não recebe a família.
+- A recepção, despedida e encerramento continuam ações separadas.
+  Preserva modelo de caixão autorizado, estoque, finanças e documentos.
+- Toque, teclado e audição opcional das três faixas instrumentais
+  existentes. Sem cronômetro ou penalidade por revisão.

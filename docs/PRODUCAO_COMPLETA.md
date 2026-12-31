@@ -422,3 +422,24 @@ de script, verificador de referências aprovado e `git diff --check` limpo.
   prêmio único e link ao translado. O ZIP dos nove sprites é publicado
   com a Web. Avaliação manual e auditiva em PC e Android permanece
   requisito de release.
+
+## Entrega 25 — O Último Adeus
+
+- Planejador visual em duas modalidades: ordem ativa (edição reversível)
+  e quatro ensaios narrativos de preparação. A maquete usa a própria
+  geometria e arte aprovada da capela, sem pessoas; apresenta o caixão
+  autorizado e as cinco categorias de objetos em tempo real.
+- Entrada por Anselmo, família e estações de decoração antes da recepção.
+  Conferir, salvar rascunho ou descartar; nenhuma alteração até registrar.
+  Proteção da ordem ativa e do rascunho anterior contra sobrescrita
+  quando a fila ou escolhas mudaram. Nenhuma alteração posterior à
+  recepção; despedida e encerramento continuam obrigatórios.
+- Ensaios sobre Ernesto, Artur, Rosa e Augusto; preferências explícitas,
+  comparação sem cronômetro ou punição, audição voluntária das músicas
+  existentes (interrompida ao perder foco ou sair), teclado e toque.
+- Caderno de Ofícios: persistência por escolha, retomada de ensaio
+  conferido, Guardião das Memórias e até R$ 45 fictícios uma vez ao dia.
+  A aprendizagem não modifica as ordens, contratos ou inventário.
+- Teste de quatro ensaios, botões e viewport, proteção de ordem e
+  rascunho, maquete, seleção, audição lógica, checkpoint e recompensa.
+  Teste manual visual/sonoro em dispositivos permanece necessário.

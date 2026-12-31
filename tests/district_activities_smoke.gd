@@ -3,6 +3,7 @@ const CATALOG = preload("res://scripts/systems/activity_catalog.gd")
 const ACTIVITY = preload("res://scripts/minigames/district_activity.gd")
 const STOCK = preload("res://scripts/minigames/stock_workshop.gd")
 const ARCHIVE = preload("res://scripts/minigames/archive_desk.gd")
+const CEREMONY=preload("res://scripts/minigames/ceremony_planner.gd")
 const FLEET=preload("res://scripts/minigames/fleet_workshop.gd")
 const FINANCE=preload("res://scripts/minigames/baltazar_ledger.gd")
 const FLORIST=preload("res://scripts/minigames/florist_workshop.gd")
@@ -11,7 +12,7 @@ const PATROL=preload("res://scripts/minigames/night_patrol.gd")
 func _initialize() -> void:
     call_deferred("_run")
 func _run() -> void:
-    if CATALOG.ACTIVITIES.size()!=13:
+    if CATALOG.ACTIVITIES.size()!=14:
         quit(1)
         return
     for id in CATALOG.ACTIVITIES:
@@ -27,6 +28,9 @@ func _run() -> void:
             activity.setup()
         elif id=="finance":
             activity=FINANCE.new()
+            activity.setup()
+        elif id=="ceremony":
+            activity=CEREMONY.new()
             activity.setup()
         elif id=="workshop":
             activity=FLEET.new()
@@ -48,5 +52,5 @@ func _run() -> void:
             return
         activity.queue_free()
         await process_frame
-    print("Treze atividades carregadas.")
+    print("Quatorze atividades carregadas.")
     quit(0)
