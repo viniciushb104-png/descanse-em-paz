@@ -231,3 +231,16 @@ O mapa foi redesenhado para preservar a leitura visual e o enquadramento dos pre
 - Acesso por Madame Amália, catálogo da Funerária, Anselmo na Capela
   e Diário. Checkpoint, melhor qualidade e título Florista das Memórias.
 - [Pacote de 9 sprites modulares da floricultura](https://viniciushb104-png.github.io/descanse-em-paz/downloads/Asas_do_Medo_Flores_para_a_Eternidade.zip) (após publicação).
+
+## Produção completa 23 — Baltazar e os Boletos Malditos
+
+- Quatro turnos originais de conciliação de papéis com extratos
+  simulados (23 comprovantes, 16 movimentos, duplicidades, divergências,
+  previsões e movimentos bancários sem comprovação).
+- Fechamento interativo: compromissos, autorizações, reserva acordada
+  e limite do exercício. O jogador pode revisar sem multa.
+- Livro e mesa próprios, nove sprites modulares, boleto encantado,
+  carimbos, efeitos e expressões de Baltazar.
+- Checkpoints, Caderno de Ofícios e título Mestre do Caixa Sombrio.
+  O exercício não efetua pagamentos nem altera contratos da campanha.
+- [Pacote de sprites do escritório](https://viniciushb104-png.github.io/descanse-em-paz/downloads/Asas_do_Medo_Baltazar_Boletos_Malditos.zip) (após publicação).

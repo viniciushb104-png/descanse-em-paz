@@ -186,6 +186,9 @@ jobs:
       - name: Testar floricultura, montagem, pedidos e integridade do velório
         run: XDG_DATA_HOME="$RUNNER_TEMP/test-florist-workshop" bash tools/run_smoke.sh res://tests/florist_workshop_smoke.gd
 
+      - name: Testar conciliação, planejamento, retomada e caixa de Baltazar
+        run: XDG_DATA_HOME="$RUNNER_TEMP/test-baltazar-ledger" bash tools/run_smoke.sh res://tests/baltazar_ledger_smoke.gd
+
       - name: Exportar versao Web sem threads
         run: |
           set -euo pipefail
@@ -208,6 +211,9 @@ jobs:
 
       - name: Empacotar sprites modulares da floricultura
         run: python3 tools/build_florist_pack.py build/web/downloads/Asas_do_Medo_Flores_para_a_Eternidade.zip
+
+      - name: Empacotar sprites do escritório de Baltazar
+        run: python3 tools/build_finance_pack.py build/web/downloads/Asas_do_Medo_Baltazar_Boletos_Malditos.zip
 
       - name: Preparar GitHub Pages
         uses: actions/upload-pages-artifact@v3

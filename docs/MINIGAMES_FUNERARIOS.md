@@ -13,7 +13,7 @@ registros fictícios; não é formação profissional nem liberação de serviç
 | Ofício de Osvaldo | Minigame próprio de escavação, ordem de sepultamento e gate do velório. | Osvaldo ensina o trabalho do coveiro; respeito à identificação e ao local. |
 | Último Adeus | Sistema de cerimônia e escolhas de catálogo na capela; ampliar montagem visual e diferentes encomendas. | Famílias, despedida, preferências culturais e orçamento. |
 | Estoque dos Mortais | Entrega 18: três tabuleiros originais para empurrar e posicionar caixas; checkpoint e desfazer. | Gervásio, Empório; organizar estoques e manter circulação livre. |
-| Baltazar e os Boletos Malditos | Triagem inicial de documentos via atividade genérica; reformular em mesa de caixa. | Distinguir entradas, saídas, reservas e pendências. |
+| Baltazar e os Boletos Malditos | Entrega 23: quatro turnos com extrato, conciliação de comprovantes, duplicatas e fechamento com compromissos e reserva. | Distinguir entradas, saídas, previsão, saldo, autorização e pendências. |
 | Guardiões do Jardim | Entrega 21: três quadras, movimento contínuo, ferramentas, fonte e criaturas com caminhos próprios. | Manutenção e Osvaldo; conservação e acesso seguro. |
 | Fantasma Fora do Lugar | Aventura própria de plataforma, seis fases. | Osvaldo e o fantasma; sinalização dos setores através da fantasia. |
 | Flores para a Eternidade | Entrega 22: bancada visual de composição com cinco encomendas, hastes arrastáveis, recipientes e revisão de orçamento. | Umbra, Anselmo e famílias; preferências, preços e respeito à recusa. |
@@ -170,3 +170,28 @@ A aprovação só é possível quando o pedido e o orçamento conferem.
 O progresso (encomenda, hastes, base, laço, seleção, aprovação) é salvo
 pelo Caderno de Ofícios; conclusão rende R$ 40 fictícios e +1 reputação
 uma vez ao dia, com título Florista das Memórias.
+
+## Entrega 23 — Baltazar e os Boletos Malditos
+
+| Turno | Papéis | Linhas de extrato | Desafio |
+| --- | ---: | ---: | --- |
+| O primeiro expediente | 5 | 3 | Identificar via repetida, previsão e lançamento confirmado |
+| A fatura que mudou de valor | 6 | 4 | Referência igual, valor diferente; comprovante corrigido |
+| O crédito da névoa | 5 | 4 | Crédito desconhecido permanece no banco, não no limite do treino |
+| O festival dos boletos malditos | 7 | 5 | Débito desconhecido reduz saldo; duplicatas e referências distintas |
+
+Primeiro o jogador compara referência, valor com sinal e prova
+apresentada. Só pode vincular uma linha ainda aberta; papéis sem par
+ficam em revisão. Depois de tratar todos os papéis, marca movimentos do
+extrato sem comprovação. O saldo do extrato permanece o mesmo: o valor
+conferido é a soma do saldo inicial com as linhas vinculadas.
+
+O planejamento tem compromissos obrigatórios, opções autorizadas,
+itens não autorizados e uma reserva fictícia acordada. O limite
+conservador **deste exercício** é saldo do extrato menos créditos
+positivos ainda não conciliados, com mínimo zero. Débitos já reduzem
+esse saldo. Não se calcula lucro nem se executam pagamentos.
+Sem cronômetro, punição por revisar ou gasto de estoque do jogo.
+Teclado, botões, dicas, carimbos, retratos expressivos e retomada.
+Concluir quatro turnos registra Mestre do Caixa Sombrio e rende até
+R$ 50 fictícios, +1 reputação uma vez por dia, pelo caderno de ofícios.

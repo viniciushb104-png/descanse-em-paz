@@ -373,3 +373,26 @@ de script, verificador de referências aprovado e `git diff --check` limpo.
 - O ZIP modular será disponibilizado na publicação Web. Ainda requer
   inspeção visual e manual em navegador e Android; sem alegar release
   comercial concluído.
+
+## Entrega 23 — Baltazar e os Boletos Malditos
+
+- Substituição do modo genérico do ID `finance` por mesa própria,
+  com quatro turnos, 23 comprovantes e 16 movimentos bancários fictícios.
+  Acesso continua por Baltazar no escritório/lobby e pelo Diário.
+- Conferência por referência, valor e prova; proteção contra dupla
+  contagem, tratamento de divergências, previsão de receita e movimento
+  sem par. Extrato, saldo conferido e limite simulado ficam separados.
+- Planejamento de compromissos obrigatórios, opções autorizadas e
+  reserva acordada; validação de orçamento antes do fechamento. Não
+  altera dinheiro da campanha além da recompensa diária existente,
+  ordens de serviço, estoque ou contratos; revisão sem penalidade.
+- Nove PNGs modulares de arte original (envelope, livro, recibo, fatura,
+  boleto encantado, pena/tinteiro, moedas, dois carimbos); animação de
+  boleto, carimbos e retratos expressivos de Baltazar.
+- Checkpoint por ação e planejamento, retomada validada por reprodução
+  de lançamentos, melhor resultado e reconhecimento Mestre do Caixa
+  Sombrio. Teste `baltazar_ledger_smoke.gd` joga os quatro turnos e
+  verifica teclado, layout, divergências, saldo, orçamento, saves e
+  preservação da campanha e prêmio único.
+- Exportação Web empacota os nove PNGs para reuso. A avaliação visual
+  e manual em dispositivos reais continua requisito da versão comercial.
