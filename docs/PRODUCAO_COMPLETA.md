@@ -282,3 +282,25 @@ de script, verificador de referências aprovado e `git diff --check` limpo.
   a versão publicada e a interação em Android.
 - Próximo lote sugerido: bancada da oficina, composição de flores e
   manutenção física dos jardins.
+
+## Entrega 19 — Plantão da Meia-Noite, ação sobrenatural
+
+- Versão anterior (Entrega 18) publicada com sucesso no GitHub Pages.
+- O Plantão substitui o protótipo genérico de plataforma por três arenas
+  top-down originais. 12 lanternas, 11 sombras de três comportamentos,
+  movimentação contínua, colisões, esquiva, clarão, telegráficos de
+  investida, refúgios, coragem, pausa e tentativas sem prejuízo.
+- Sprites do protagonista, chão, árvores, lápides e postes reaproveitados
+  da arte existente; sombras e efeitos de luz originais desenhados na
+  Godot. Cinco efeitos sonoros sintéticos novos em WAV, com botão mudo.
+- Baltazar apresenta o sonho no cemitério; o acesso anterior com Osvaldo
+  e pelo diário continua. Reconhecimento Guardião das Lanternas após
+  concluir; +1 reputação e até R$ 50 fictícios conforme a regra diária.
+  Checkpoints por ronda e melhor qualidade persistidos no save existente.
+- Novo teste `night_patrol_smoke.gd`: resolve as três fases através da
+  simulação de movimento, com inimigos ativos e clarão; valida colisão,
+  esquiva, pausa, investida, toque, som mudo, retomada, diário, prêmio
+  e preservação da campanha. A inspeção visual e auditiva Web/Android
+  ainda precisa ocorrer; os testes são headless.
+- Ver [MINIGAMES_FUNERARIOS.md](MINIGAMES_FUNERARIOS.md) para a direção
+  de variedade lúdica. A aventura é fantasia, não treinamento técnico.

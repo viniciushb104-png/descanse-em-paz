@@ -193,3 +193,13 @@ O mapa foi redesenhado para preservar a leitura visual e o enquadramento dos pre
   no diário e reconhecimento narrativo de Baltazar após os dois treinos.
 - O planejamento dos demais minigames, o estado atual e os próximos
   lotes estão em [docs/MINIGAMES_FUNERARIOS.md](docs/MINIGAMES_FUNERARIOS.md).
+
+## Produção completa 19 — Plantão da Meia-Noite
+- Nova aventura sobrenatural de ação: três arenas, 12 lanternas,
+  sombras rondantes, perseguidoras e investidoras, esquiva e clarão.
+- Encontre Baltazar no cemitério ou entre pela lista de atividades.
+  Use WASD/setas, Shift para esquiva, Espaço para clarão; no celular
+  use toque no mapa e os botões. P pausa, Esc guarda e sai.
+- Cinco efeitos sonoros próprios, pausa, refúgios e checkpoints por
+  ronda. Conquiste Guardião das Lanternas no diário.
+- [Plano de minigames e próximos lotes](docs/MINIGAMES_FUNERARIOS.md).

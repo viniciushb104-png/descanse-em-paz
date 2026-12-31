@@ -17,7 +17,7 @@ registros fictícios; não é formação profissional nem liberação de serviç
 | Jardim do Último Suspiro | Percurso inicial em grade; reformular como manutenção de jardins com ferramentas. | Manutenção e Osvaldo; conservação e acesso seguro. |
 | Fantasma Fora do Lugar | Aventura própria de plataforma, seis fases. | Osvaldo e o fantasma; sinalização dos setores através da fantasia. |
 | Flores para a Eternidade | Escolhas iniciais de arranjos no modo genérico; desenvolver composição visual interativa. | Umbra e famílias; preferências, cores, orçamento e escuta. |
-| Plantão da Meia-Noite | Plataforma inicial genérica; criar níveis, iluminação e elementos de ronda próprios. | Sonho de Baltazar; observar luzes, riscos e caminhos. |
+| Plantão da Meia-Noite | Entrega 19: três arenas de ação no sonho de Baltazar; inimigos, esquiva, clarão, refúgios e checkpoints. | Sonho de Baltazar; observar luzes, riscos e caminhos. |
 | Oficina do Osvaldo | Triagem simples da frota; criar bancada de diagnóstico com pistas e peças próprias. | Garagem; reconhecer sintomas fictícios e encaminhar manutenção sem improvisos. |
 | O Arquivo dos Esquecidos | Entrega 18: seis dossiês de treinamento, comparação de campos, dois carimbos e retomada. | Baltazar/Marcela; detectar inconsistências sem inventar dados nem autorizações. |
 | Memórias de Osvaldo | Jogo de pares inicial; ampliar memória visual e história de cada jazigo. | Osvaldo; rastreabilidade e memória respeitosa. |
@@ -78,3 +78,55 @@ atentas em vez de pressionar com tempo nas atividades sensíveis; e testar
 controles móveis, persistência e conclusão. Objetivo: transformar o
 caderno em um eixo de progressão opcional pelos diferentes ofícios, sem
 substituir a campanha principal.
+
+## Entrega 19 — ação, fantasia e ritmo
+
+O pedido de mais movimento levou a uma mudança deliberada no plano do
+Plantão da Meia-Noite: em vez de uma segunda plataforma semelhante ao
+Fantasminha, ele se torna uma aventura top-down de ação. A ronda acontece
+no sonho de Baltazar, e as criaturas são sombras mágicas, não pessoas
+falecidas nem clientes do cemitério. O tema funerário aparece na iluminação,
+conservação de acessos, identificação dos setores e no humor dos NPCs.
+
+| Ronda | Lanternas | Sombras | Mecânica nova |
+| --- | ---: | ---: | --- |
+| A Quadra dos Sussurros | 3 | 2 | Deslocamento, clarão e esquiva |
+| O Jardim que Cochila | 4 | 4 | Perseguição e navegação por corredores |
+| A Última Luz de Santa Mortalha | 5 | 5 | Investida anunciada e escolha de refúgios |
+
+- Movimentação contínua, colisão em subpassos (também durante esquiva),
+  direção de caminhada com atlas do protagonista e profundidade de objetos.
+- Clarão de luz (Espaço ou botão) reacende lanternas próximas, interrompe
+  investidas e atordoa sombras temporariamente. Não atravessa obstáculos.
+  Esquiva (Shift ou botão) dá velocidade e proteção breve. Ambos recarregam.
+- Três pontos de coragem, proteção breve contra sustos repetidos,
+  pausa e tentativa ilimitada sem perda de dinheiro. Áreas de luz acesa
+  são refúgios. Sem cronômetro compulsório.
+- Três comportamentos: rondante, perseguidor que contorna obstáculos,
+  e investidor com aviso visual antes da arrancada. Sem violência gráfica.
+- Controles WASD/setas, direção por toque no mapa ou botões; ações
+  simultâneas por multitouch. P pausa/retoma, Enter avança, Esc guarda
+  e sai, M silencia os novos efeitos. Botão de som na interface.
+- Cinco efeitos sonoros sintéticos originais e breves (não música):
+  clarão, lanterna, esquiva, susto e portão. Arte reaproveita os
+  sprites aprovados do cemitério, com sombras desenhadas e partículas/luz.
+- Entrada pela conversa de Baltazar no cemitério, por Seu Osvaldo quando
+  disponível e pelo diário. Ao concluir, conquista narrativa **Guardião
+  das Lanternas**, melhor qualidade no Caderno de Ofícios, e até R$ 50
+  fictícios/ +1 reputação conforme a regra diária já existente.
+- Salvar guarda a próxima ronda concluída, não a posição dentro de uma
+  ronda em andamento: regressa ao início da ronda sem perder as fases
+  anteriores. Sem alteração na missão, estoque, horário, famílias ou
+  autorização de serviço. Desafios repetíveis, prêmio apenas uma vez/dia.
+
+### Direção para próximos lotes
+
+Alternar a cadência da campanha entre conversas necessárias e atividades
+que exigem habilidade: translado (arcade), ronda (ação), fantasminha
+(plataforma), depósito (puzzle), jardim (ferramentas e deslocamento),
+flores (criatividade e montagem), oficina (diagnóstico e montagem),
+arquivo (investigação). Oferecer treinos independentes do serviço real e
+conectar conquistas à história. A próxima atividade de jardim pode usar
+coleta, limpeza, obstáculos e metas opcionais de desempenho, preservando
+o respeito ao cemitério. Não transformar procedimentos profissionais em
+instruções de ação arriscada.

@@ -6,7 +6,8 @@ const ACTIVITY_CATALOG = preload("res://scripts/systems/activity_catalog.gd")
 const ACTIVITY_GAME = preload("res://scripts/minigames/district_activity.gd")
 const STOCK_WORKSHOP = preload("res://scripts/minigames/stock_workshop.gd")
 const ARCHIVE_DESK = preload("res://scripts/minigames/archive_desk.gd")
-const SPECIAL_PRACTICES := ["stock","archive"]
+const NIGHT_PATROL = preload("res://scripts/minigames/night_patrol.gd")
+const SPECIAL_PRACTICES := ["stock","archive","patrol"]
 var practice_checkpoints: Dictionary = {}
 var practice_mastery: Dictionary = {}
 var practice_commendation := false
@@ -253,7 +254,7 @@ func _open_journal() -> void:
     var alternative: String = "\n\nMISSÃO ALTERNATIVA — Lanternas de Celeste\n"+rooms.referral_hint() if rooms.case_index>=3 else ""
     alternative += "\n\nMISSÃO ALTERNATIVA — "+rooms.LAST_TICKET.TITLE+"\n"+rooms.LAST_TICKET.hint(rooms.ticket_step)
     alternative += "\n\nMISSÃO ALTERNATIVA — "+rooms.OPEN_DAY.TITLE+"\n"+rooms.OPEN_DAY.hint(rooms.open_day_step)
-    _show("DIARIO DE SANTA MORTALHA", "Objetivo atual:\n" + mission + "\n\nAtendimentos concluidos: %d/20." % rooms.case_index + work_note + alternative + "\n\nCADERNO DE OFÍCIOS\n"+practice_note("stock")+"\n"+practice_note("archive")+"\n"+practice_commendation_note()+"\n\nConsulte os atendentes e o Arquivo Legal no escritorio. Os valores sao ficticios.", [{"text":"Atividades de Santa Mortalha","action":"activities"},{"text":"Galeria de retratos (teste)","action":"portrait_gallery"},{"text":"Fechar diario","action":"close"}])
+    _show("DIARIO DE SANTA MORTALHA", "Objetivo atual:\n" + mission + "\n\nAtendimentos concluidos: %d/20." % rooms.case_index + work_note + alternative + "\n\nCADERNO DE OFÍCIOS\n"+practice_note("stock")+"\n"+practice_note("archive")+"\n"+practice_note("patrol")+"\n"+practice_commendation_note()+"\n\nConsulte os atendentes e o Arquivo Legal no escritorio. Os valores sao ficticios.", [{"text":"Atividades de Santa Mortalha","action":"activities"},{"text":"Galeria de retratos (teste)","action":"portrait_gallery"},{"text":"Fechar diario","action":"close"}])
 func _portrait_gallery() -> void:
     _show("GALERIA DE RETRATOS","Teste visual das expressoes. O progresso e o dinheiro nao serao alterados.",[
         {"text":"Baltazar — contador fantasma","action":"portrait_select_baltazar"},
@@ -301,7 +302,7 @@ func _interact(id: String) -> void:
             if burial_queue.has_pending():
                 _start_osvaldo_work()
             elif is_b13_buried():
-                _show("Seu Osvaldo","Sem ordens autorizadas agora. O escritorio manda os proximos clientes. Ate o alem tem expediente!",[{"text":"Consultar novas ordens de sepultamento","action":"field_offer"},{"text":"Memórias de Osvaldo","action":"activity_start_memory"},{"text":"Fantasma fora do lugar","action":"activity_start_ghost"},{"text":"Plantão da meia-noite","action":"activity_start_patrol"},{"text":"Voltar","action":"close"}])
+                _show("Seu Osvaldo","Sem ordens autorizadas agora. O escritorio manda os proximos clientes. Ate o alem tem expediente!",[{"text":"Consultar novas ordens de sepultamento","action":"field_offer"},{"text":"Memórias de Osvaldo","action":"activity_start_memory"},{"text":"Fantasma fora do lugar","action":"activity_start_ghost"},{"text":"Plantão da Meia-Noite — aventura","action":"activity_start_patrol"},{"text":"Voltar","action":"close"}])
             elif stage == 0:
                 _show("Seu Osvaldo, o coveiro", "Opa, chefe! Antes de um sepultamento, precisamos conferir documentos, disponibilidade de jazigo e registros. O balcao fica no escritorio. E nada de atalhos!", [{"text": "Entendido!", "action": "talk"}])
             else:
@@ -362,7 +363,7 @@ func _interact(id: String) -> void:
             archive_choices.append({"text":"Fechar","action":"close"})
             _show("Arquivo Legal de Santa Mortalha", "Baltazar: Organizei o Arquivo Legal por assunto. A única coisa que pode ficar sem corpo aqui sou eu; documento precisa de identificação! Escolha a estante.\n\n"+practice_commendation_note(),archive_choices)
         "ghost":
-            _show("Baltazar, o contador fantasma", "Achou que eu só trabalhava lá dentro? Sou fantasma, economizo com portas! Caixa positivo não significa lucro: ainda temos salários, materiais, impostos, manutenção e reservas. Morri esperando uma nota fiscal e continuo conferindo todas.", [{"text":"Organizar as contas","action":"activity_start_finance"},{"text": "Cuidarei das contas", "action": "close"}])
+            _show("Baltazar, o contador fantasma", "Achou que eu só trabalhava lá dentro? Sou fantasma, economizo com portas! Caixa positivo não significa lucro: ainda temos salários, materiais, impostos, manutenção e reservas. Morri esperando uma nota fiscal e continuo conferindo todas.\n\nE por falar em assombração: no meu sonho, as sombras apagaram as lanternas do cemitério. Topa uma ronda mágica?", [{"text":"Organizar as contas","action":"activity_start_finance"},{"text":"Entrar no sonho: Plantão da Meia-Noite","action":"activity_start_patrol"},{"text": "Cuidarei das contas", "action": "close"}])
 
 func _on_choice(action: String) -> void:
     if action == "practice_commendation":
@@ -1270,7 +1271,8 @@ func practice_note(id: String) -> String:
     var title: String=str(ACTIVITY_CATALOG.ACTIVITIES.get(id,{}).get("title",id))
     var record: Variant=practice_mastery.get(id)
     if record is Dictionary:
-        return title+" — melhor qualidade %d%%. Ofício treinado." % clampi(int(record.get("best",0)),0,100)
+        var badge_text: String="Guardião das Lanternas." if id=="patrol" else "Ofício treinado."
+        return title+" — melhor qualidade %d%%. " % clampi(int(record.get("best",0)),0,100)+badge_text
     if practice_checkpoints.has(id):
         return title+" — em andamento; retome pelo atendente."
     return title+" — disponível para treinar."
@@ -1352,6 +1354,11 @@ func _start_activity(id: String) -> void:
         activity=GHOST_ADVENTURE.new()
         activity.setup(ghost_phase)
         activity.phase_saved.connect(_ghost_phase_saved)
+    elif id=="patrol":
+        activity=NIGHT_PATROL.new()
+        activity.name="NightPatrol"
+        activity.setup(_saved_practice(id))
+        activity.checkpointed.connect(_practice_checkpointed.bind(id))
     elif id=="stock":
         activity=STOCK_WORKSHOP.new()
         activity.name="StockWorkshop"
@@ -1394,6 +1401,8 @@ func _activity_finished(success: bool, quality: int, id: String) -> void:
         reputation=mini(100,reputation+1)
     _save_game()
     var summary := "Concluído! Qualidade %d%% | R$ %d" % [quality,reward] if success else ("Treino guardado. Retome pelo atendente ou diário." if id in SPECIAL_PRACTICES else "Treino encerrado.")
+    if success and id=="patrol":
+        summary+="\nBaltazar: As luzes voltaram! Agora você é nosso Guardião das Lanternas. A escuridão que pague hora extra!"
     if success and id in SPECIAL_PRACTICES:
         summary+="\nCaderno de ofícios atualizado. Nenhuma ordem de serviço foi liberada automaticamente."
     _show(str(item["title"]),summary+"\n\n"+str(item["lesson"]),[{"text":"Voltar ao expediente","action":"close"}])
