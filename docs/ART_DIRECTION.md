@@ -19,3 +19,14 @@ Protagonista com 4 direcoes x 2 frames de caminhada; Seu Osvaldo e Baltazar com 
 
 ## Regras narrativas
 Comedia com burocracia e personagens, nunca com a dor das familias. Valores do jogo sao ficticios e regras profissionais requerem validacao especifica.
+
+## Acabamento municipal — Entrega 27
+A prioridade passa a ser melhorar a leitura e a unidade do que já existe.
+Objetos repetidos compartilham a biblioteca de PNGs em `assets/props/municipal`.
+O atlas antigo continua a fornecer fachadas e NPCs e as lápides mantêm
+seus sprites individuais. Os novos objetos são dimensionados sem deformação
+e ancorados nos pés; utilizam o mesmo mapa lógico e oclusão do personagem.
+Na interface, seis ícones próprios em `assets/hud/expediente` acompanham
+texto nativo legível e contraste âmbar/lilás. Mantém-se a marca de abóbora,
+sem tornar cada objeto uma abóbora. A aceitação final requer revisão
+visual em PC e Android de todos os interiores, atividades e transições.

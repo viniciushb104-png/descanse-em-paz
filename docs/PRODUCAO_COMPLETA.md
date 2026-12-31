@@ -466,3 +466,12 @@ de script, verificador de referências aprovado e `git diff --check` limpo.
   susto com retorno, bloqueio de portais, teclado, foco, layout,
   retomada e recompensas. O ZIP de 13 PNGs acompanha a Web. Teste
   visual e auditivo em dispositivos reais continua necessário.
+
+## Entrega 27 — polimento e aprendizado do expediente
+A decisão de produção é consolidar antes de expandir. Reuso de nove
+sprites de objetos municipais nos ambientes existentes e em duas
+atividades; seis ícones e HUD contextual. O diário explicita a razão
+de cada passo do expediente, sem modificar o estado do serviço, e a
+orientação respeita a sequência velório → sepultamento. A direção é
+somente aproximada. A visualização humana em todas as telas e o playtest
+em Android permanecem critérios de release, não presumidos concluídos.

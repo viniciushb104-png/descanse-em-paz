@@ -2,6 +2,8 @@ extends RefCounted
 ## Mapa V0.4: as artes reais (PNG atlases) em blocos coerentes.
 ## Renderizacao separada em terreno, caminhos, predios e decoracao.
 ## Camera inicial exibe todo o terreno, para evitar cortes de edificios.
+const PROPS = preload("res://scripts/world/municipal_props.gd")
+const LAMP_AREAS := [Rect2(622,532,29,73),Rect2(851,536,29,73),Rect2(1080,534,29,73),Rect2(1240,537,29,73)]
 const BOUNDARIES = preload("res://scripts/world/boundary_art.gd")
 const PUMPKINS = preload("res://scripts/systems/halloween_pumpkins.gd")
 const ATLAS: Texture2D = preload("res://assets/art/world.png")
@@ -42,6 +44,9 @@ const STONE := Color("#79697b")
 const LIGHT := Color("#f6e3be")
 
 static func stamp(ctx: Node2D, key: String, x: float, y: float, w: float, h: float, opacity: float = 1.0) -> void:
+    if PROPS.TEXTURES.has(key):
+        PROPS.draw_in(ctx,key,Rect2(x,y,w,h),Color(1,1,1,opacity))
+        return
     if ctx.has_method("accept_stamp") and not bool(ctx.call("accept_stamp",Rect2(x,y,w,h))):
         return
     var is_npc: bool = NPC_RECTS.has(key)
@@ -70,15 +75,15 @@ static func paint_buildings(ctx: Node2D) -> void:
 static func paint_plots(ctx: Node2D, _reserved: bool) -> void:
     # As 10 covas/tumulos vao agora em GravesLayer, com PNG individual.
     # Restam aqui apenas os cercados familiares da composicao anterior.
-    stamp(ctx, "family_plot", 132, 700, 180, 90)
-    stamp(ctx, "family_plot", 333, 703, 159, 83)
+    stamp(ctx, "family_plot", 132, 672, 180, 118)
+    stamp(ctx, "family_plot_alt", 333, 687, 159, 99)
 
 static func paint_decoration(ctx: Node2D) -> void:
     stamp(ctx, "statue", 89, 305, 137, 143)
     stamp(ctx, "fountain", 466, 730, 160, 112)
     stamp(ctx, "bench", 260, 465, 104, 62)
-    for p in [Vector2(622, 532), Vector2(851, 536), Vector2(1080, 534), Vector2(1240, 537)]:
-        stamp(ctx, "lantern", p.x, p.y, 29, 73)
+    for area in LAMP_AREAS:
+        PROPS.draw_in(ctx,"lantern",area)
     for item in PUMPKINS.LOBBY:
         # O mascote alado é desenhado na camada animada LobbyBeauty.
         if item["id"]!="asas_do_medo":

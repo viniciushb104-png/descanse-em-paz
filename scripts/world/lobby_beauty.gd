@@ -3,6 +3,8 @@ extends Node2D
 ## Sem colisoes, sem botoes e sem alterar fachadas / sprites aprovados.
 ## Desenha acima do piso e abaixo dos personagens e dos edificios.
 
+const MAP=preload("res://scripts/map_art.gd")
+const PROPS=preload("res://scripts/world/municipal_props.gd")
 const MOTION=preload("res://scripts/systems/pumpkin_motion.gd")
 const INK := Color("#241d2e")
 const WOOD := Color("#4b3445")
@@ -15,13 +17,9 @@ const LILAC := Color("#b9a1cc")
 const PLAZA := Vector2(769.0, 747.0)
 
 # As chamas acompanham lanternas que JA existem em map_art.gd.
-const LANTERN_FLAMES := [
-    Vector2(636, 551), Vector2(866, 554),
-    Vector2(1095, 553), Vector2(1255, 556)
-]
 # Posições no gramado; placas nao interceptam entradas nem capturam toque.
 const SIGNS := [
-    {"at": Vector2(490, 535), "name":"ESCRITORIO", "side":-1},
+    {"at": Vector2(490, 535), "name":"ESCRITÓRIO", "side":-1},
     {"at": Vector2(860, 385), "name":"CAPELA", "side":0},
     {"at": Vector2(1355, 535), "name":"OFICINA", "side":1},
     {"at": Vector2(1410, 690), "name":"DISTRITO", "side":1}
@@ -172,8 +170,9 @@ func _signposts() -> void:
 
 func _lantern_glow() -> void:
     var darkness := current_darkness()
-    for i in range(LANTERN_FLAMES.size()):
-        var p: Vector2 = LANTERN_FLAMES[i]
+    for i in range(MAP.LAMP_AREAS.size()):
+        var rect:=PROPS.fit(PROPS.TEXTURES["lantern"],MAP.LAMP_AREAS[i])
+        var p:=rect.position+rect.size*Vector2(0.5,0.25)
         var shimmer := 0.86 + sin(seconds*4.0+float(i)*2.1)*0.14
         draw_circle(p,49.0,Color(0.95,0.66,0.35,(0.045+darkness*0.06)*shimmer))
         draw_circle(p,28.0,Color(0.98,0.74,0.42,(0.07+darkness*0.09)*shimmer))

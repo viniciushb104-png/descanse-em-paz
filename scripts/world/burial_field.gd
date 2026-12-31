@@ -14,11 +14,12 @@ var chapel_art: Texture2D
 const GRAVES = [preload("res://assets/props/covas/Cova_01.png"),preload("res://assets/props/covas/Cova_02.png"),preload("res://assets/props/covas/Cova_03.png"),preload("res://assets/props/covas/Cova_04.png")]
 const TOMB = preload("res://assets/props/tumulos/Tumulo_01.png")
 const OLD_TOMBS = [preload("res://assets/props/tumulos/Tumulo_01.png"),preload("res://assets/props/tumulos/Tumulo_02.png"),preload("res://assets/props/tumulos/Tumulo_03.png"),preload("res://assets/props/tumulos/Tumulo_04.png"),preload("res://assets/props/tumulos/Tumulo_05.png"),preload("res://assets/props/tumulos/Tumulo_06.png")]
+const PROPS=preload("res://scripts/world/municipal_props.gd")
 const NORTH_ART := "res://assets/cemetery/north/"
 const NORTH_GATE = preload("res://assets/sprites/gate.svg")
 const NORTH_FENCE = preload("res://assets/sprites/fence.svg")
-const NORTH_BENCH = preload("res://assets/sprites/bench.svg")
-const NORTH_STATUE = preload("res://assets/sprites/statue.svg")
+const NORTH_BENCH = preload("res://assets/props/municipal/bench.png")
+const NORTH_STATUE = preload("res://assets/props/municipal/statue.png")
 const NORTH_MAUSOLEUM = preload("res://assets/roadside/mausoleum.webp")
 var north_art: Dictionary = {}
 static func north_plots() -> Array[Dictionary]:
@@ -38,8 +39,8 @@ static func old_positions() -> Array[Vector2]:
             result.append(Vector2(362+col*185,1560+row*228))
     return result
 const TREE = preload("res://assets/trees/Arvore_01.png")
-const LAMP = preload("res://assets/sprites/lantern.svg")
-const FLOWERS = preload("res://assets/sprites/flowers.svg")
+const LAMP = preload("res://assets/props/municipal/lantern.png")
+const FLOWERS = preload("res://assets/props/municipal/flowerbed.png")
 const PUMPKINS = preload("res://scripts/systems/halloween_pumpkins.gd")
 const NPC = preload("res://assets/sprites/osvaldo_right_0.svg")
 const NPC_MOVE = preload("res://assets/sprites/osvaldo_right_1.svg")
@@ -134,7 +135,22 @@ func _depth_stamp(ctx: Node2D, tex: Texture2D, p: Vector2, h: float) -> void:
     if bool(ctx.call("accept_stamp",rect)):
         ctx.draw_texture_rect(tex,rect,false)
 
+func _municipal_north(ctx: Node2D) -> void:
+    for y in [-220.0,-820.0,-1510.0]:
+        for x in [90.0,780.0,1460.0]:
+            if chapel_art != null and x==780.0 and y==-220.0: continue
+            PROPS.draw_at(ctx,_north_tex("lamp",LAMP),Vector2(x,y),92.0,42)
+    for y in [-650.0,-1340.0]:
+        PROPS.draw_at(ctx,_north_tex("bench",NORTH_BENCH),Vector2(705,y),45.0,90)
+        PROPS.draw_at(ctx,_north_tex("statue",NORTH_STATUE),Vector2(855,y),85.0,90)
+    for x in [690.0,870.0]:
+        PROPS.draw_at(ctx,_north_tex("lamp",LAMP),Vector2(x,-80),100.0,42)
+
 func paint_depth(ctx: Node2D) -> void:
+    _municipal_north(ctx)
+    for row in range(3):
+        for x in [150.0,1370.0]:
+            PROPS.draw_at(ctx,LAMP,Vector2(x,1630.0+row*228.0),95,42)
     if chapel_art != null:
         _depth_stamp(ctx,chapel_art,CHAPEL_BASE,_chapel_height())
     var north := north_old_positions()
@@ -274,21 +290,12 @@ func _paint_north() -> void:
         _sprite(_north_tex("cross" if i%3==0 else "tomb",OLD_TOMBS[i%OLD_TOMBS.size()]),p+Vector2(0,22),72.0)
         if i%3==0:
             _sprite(_north_tex("flowers",FLOWERS),p+Vector2(20,25),22.0)
+    _municipal_north(self)
     for y in [-220.0,-820.0,-1510.0]:
-        for x in [90.0,780.0,1460.0]:
-            if chapel_art != null and x==780.0 and y==-220.0:
-                continue
-            _sprite(_north_tex("lamp",LAMP),Vector2(x,y),92.0)
         for x in [105.0,1450.0]:
             _sprite(_north_tex("flower_tree" if y==-820.0 else "tree",TREE),Vector2(x,y-90),145.0)
-    for y in [-650.0,-1340.0]:
-        _sprite(_north_tex("bench",NORTH_BENCH),Vector2(705,y),45.0)
-        _sprite(_north_tex("statue",NORTH_STATUE),Vector2(855,y),85.0)
     for x in [370.0,1170.0]:
         _sprite(_north_tex("mausoleum",NORTH_MAUSOLEUM),Vector2(x,-1535),120.0)
-    # Gate sides leave the central walkway open even with fallback art.
-    for x in [690.0,870.0]:
-        _sprite(_north_tex("lamp",LAMP),Vector2(x,-80),100.0)
     BOUNDARIES.paint_north(self)
     for i in range(4):
         var x := 155.0+float(i%2)*795.0
@@ -321,7 +328,7 @@ func _draw() -> void:
         var y := 1560.0+row*228.0
         draw_string(ThemeDB.fallback_font,Vector2(125,y-80),"QUADRA "+["C - LANTERNAS","D - SAUDADES","E - ETERNIDADE"][row],HORIZONTAL_ALIGNMENT_LEFT,-1,24,Color("#e4b875"))
         for x in [150.0,1370.0]:
-            _sprite(LAMP,Vector2(x,y+70),95)
+            PROPS.draw_at(self,LAMP,Vector2(x,y+70),95,42)
         _sprite(TREE,Vector2(1480,y+60),150)
     for plot in plots():
         var id := str(plot["id"])

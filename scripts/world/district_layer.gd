@@ -1,4 +1,5 @@
 extends Node2D
+const PROPS=preload("res://scripts/world/municipal_props.gd")
 ## Arquitetura gotica provisoria, sem arquivos de arte recortados.
 ## Futuras construcoes ganharao PNGs individuais como as arvores.
 const BOUNDARIES = preload("res://scripts/world/boundary_art.gd")
@@ -169,10 +170,15 @@ func _building(pos: Vector2,sz: Vector2,name: String,walls: Color,roof: Color,ha
         draw_line(pos+Vector2(sz.x*0.5-19,33),pos+Vector2(sz.x*0.5+19,33),Color("#f4c1d1"),8.0)
 
 func _hearse(pos: Vector2,scale_factor: float) -> void:
-    draw_texture_rect(preload("res://assets/sprites/hearse.svg"),Rect2(pos-Vector2(0,25)*scale_factor,Vector2(236,118)*scale_factor),false)
+    PROPS.draw_in(self,"hearse",Rect2(pos-Vector2(0,47)*scale_factor,Vector2(236,140)*scale_factor))
+
     var sign_pos := pos+Vector2(12,92)*scale_factor
     draw_rect(Rect2(sign_pos-Vector2(5,18),Vector2(205,25)),Color("#24192f"))
-    _text(sign_pos,"E · TRANSLADO DO ALEM",15,GOLD)
+    _text(sign_pos,"CARRO FUNERÁRIO",15,GOLD)
+
+func paint_depth(ctx: Node2D) -> void:
+    PROPS.draw_in(ctx,"hearse",Rect2(2083,412,236,140))
+    PROPS.draw_in(ctx,"hearse",Rect2(2110,1194-47*0.9,236*0.9,140*0.9))
 
 func _sign(r: Rect2,a: String,b: String) -> void:
     _rect(r,Color("#493448"))

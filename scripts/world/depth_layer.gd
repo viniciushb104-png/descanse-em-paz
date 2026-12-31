@@ -56,3 +56,7 @@ func _draw() -> void:
     var field: Node = game.get_node_or_null("BurialField")
     if is_instance_valid(field):
         field.call("paint_depth",self)
+
+    for layer_name in ["DistrictLayer","ExpansionLayer"]:
+        var layer:=game.get_node_or_null(layer_name)
+        if is_instance_valid(layer) and layer.has_method("paint_depth"): layer.call("paint_depth",self)

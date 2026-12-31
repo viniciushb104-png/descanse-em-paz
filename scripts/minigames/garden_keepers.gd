@@ -3,8 +3,8 @@ extends "res://scripts/minigames/night_patrol.gd"
 ## controles, foco e áudio); objetivos, regras, salvamento e arte são próprios.
 const GARDEN=preload("res://scripts/systems/garden_maps.gd")
 const MOTION=preload("res://scripts/systems/pumpkin_motion.gd")
-const FLOWERS=preload("res://assets/sprites/flowers.svg")
-const FOUNTAIN=preload("res://assets/sprites/fountain.svg")
+const FLOWERS=preload("res://assets/props/municipal/flowerbed.png")
+const FOUNTAIN=preload("res://assets/props/municipal/fountain.png")
 const TOOL_NAMES := ["Vassoura","Regador","Chamado mágico"]
 const RANGE := 67.0
 var leaves: Array[Vector2]=[]
@@ -378,9 +378,9 @@ func _paint() -> void:
         match item["kind"]:
             "#": board.draw_texture_rect(GRAVE,Rect2(p-Vector2(21,38),Vector2(42,49)),false,Color("#c1b7c1"))
             "T": board.draw_texture_rect(TREE,Rect2(p-Vector2(32,58),Vector2(64,70)),false,Color("#a8b49c"))
-            "water": board.draw_texture_rect(FOUNTAIN,Rect2(p-Vector2(22,29),Vector2(44,42)),false)
+            "water": board.draw_texture_rect(FOUNTAIN,PROPS.fit(FOUNTAIN,Rect2(p-Vector2(22,29),Vector2(44,42))),false)
             "flower":
-                board.draw_texture_rect(FLOWERS,Rect2(p-Vector2(19,23),Vector2(38,33)),false,Color.WHITE if item["wet"] else Color("#91765b"))
+                board.draw_texture_rect(FLOWERS,PROPS.fit(FLOWERS,Rect2(p-Vector2(19,23),Vector2(38,33))),false,Color.WHITE if item["wet"] else Color("#91765b"))
             "creature":
                 var c: Dictionary=item["data"]
                 var id: String={"j":"travessa","v":"asas_do_medo","m":"arcana_roxa"}[c["kind"]]

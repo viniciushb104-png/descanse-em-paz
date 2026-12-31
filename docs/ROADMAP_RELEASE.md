@@ -5,21 +5,29 @@ mais atividades. Cada entrega mantém o jogo existente e os saves,
 tem propósito narrativo e termina com testes. Atingir estes critérios
 não é o mesmo que possuir uma demo funcional.
 
-| Frente | Estado na entrega 26 | Critério de conclusão |
+| Frente | Estado na entrega 27 | Critério de conclusão |
 | --- | --- | --- |
 | Campanha principal | 20 atendimentos, serviços e sistemas já integrados | Playthrough integral, clareza de progressão, finais e revisão de todos os diálogos |
 | Santa Mortalha | Lobby, quatro quadrantes, interiores, moradores e alternativas | Roteiros de exploração, colisões, legibilidade e ligação das histórias |
 | Ação | Translado, escavação, Fantasma Fora do Lugar, Plantão, Jardim e Cripta | Variedade real, dificuldade graduada, controles e feedback em sessões humanas |
-| Ofícios | Depósito, arquivo, floricultura, caixa, oficina e velório visual próprios | Memória de Osvaldo, viveiro e Casa da Memória com desafios distintos |
-| Arte | Cenários, fachadas, retratos, revistas, sprites originais; mascote animado | Inventário de assets, consistência de escala/paleta e acabamento de todos os ambientes |
+| Ofícios | Depósito, arquivo, floricultura, caixa, oficina e velório visual próprios | Refinar os desafios existentes, feedback, curva de aprendizagem e conexão com atendimentos |
+| Arte | Cenários, fachadas, retratos, revistas, sprites originais; mascote animado; 15 PNGs de acabamento/HUD | Inventário de assets, consistência de escala/paleta e acabamento de todos os ambientes |
 | Som | Música e efeitos em diferentes sistemas | Mixagem, volume, continuidade e revisão de direitos dos assets |
 | Acessibilidade | Teclado, controles móveis, pausas em atividades recentes | Ajustes de volume, contraste, leitura, facilidade de uso e navegação no telefone |
 | Qualidade | CI, testes headless e exportação Web | Testes automatizados + playtest humano em PC e Android, correção de bugs e desempenho |
 | Play Store | Projeto Godot existente; não é uma versão comercial certificada | Exportação AAB, assinatura, política de privacidade se aplicável, ficha e testes de publicação |
 
-## Próximos lotes
-1. Expansão: especializar viveiro, Casa da Memória e Memórias de Osvaldo; integrar as pistas recuperadas nos dois novos minigames.
-2. Jornada do início ao final: validação da campanha, ritmo, arte/áudio e
-   revisão de controles em dispositivos reais.
-3. Preparação da distribuição: testes de release, exportação Android e
-   documentação de lançamento. Nenhuma publicação comercial automática.
+## Próximos lotes — consolidar antes de ampliar
+
+1. Jornada completa: revisão de cada atendimento e cerimônia; clareza das
+   ações, protagonismo dos NPCs, diálogos, consequências e pausas.
+2. Atividades existentes: avaliar diversão, controle, duração, feedback,
+   fidelidade didática e dificuldades. Dar preferência a refinar as que
+   já existem (translado, escavação, plantão, jardim, fantasma, ofícios,
+   memorial, cripta). Nenhum novo distrito até a consolidação.
+3. Arte e som: substituir elementos provisórios por sprites coesos,
+   revisar poses/encaixes, paleta, sombras/iluminação e mixagem, preservar
+   criações aprovadas e validar no jogo em resolução de celular.
+4. Preparação de distribuição: playtest humano em PC/Android, correção
+   de regressões, desempenho, exportação AAB e documentação. Publicação
+   comercial somente após validação; a demonstração Web não é versão final.

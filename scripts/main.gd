@@ -38,6 +38,9 @@ const GRAVE_LAYOUT = preload("res://scripts/world/graves_layout.gd")
 const TREE_LAYOUT = preload("res://scripts/world/trees_layout.gd")
 const DISTRICT_LAYOUT = preload("res://scripts/world/district_layout.gd")
 const LEGAL = preload("res://scripts/systems/legal_lessons.gd")
+const GUIDANCE=preload("res://scripts/systems/shift_guidance.gd")
+const SHIFT_HUD=preload("res://scripts/ui/shift_hud.gd")
+const GUIDE_MARKER=preload("res://scripts/ui/shift_marker.gd")
 const MOBILE_HUD = preload("res://scripts/ui/mobile_hud.gd")
 const CLIENT_PORTRAIT = preload("res://scripts/ui/client_portrait.gd")
 const DIALOGUE_CHARACTERS = preload("res://scripts/ui/dialogue_characters.gd")
@@ -94,6 +97,7 @@ var rescue_notice: String = ""
 var location_hint: String = ""
 var location_hint_seconds: float = 0.0
 var visual_animation_elapsed: float = 0.0
+var shift_hud: Control
 var status_label: Label
 var objective_label: Label
 var prompt_label: Label
@@ -113,7 +117,7 @@ var driving_completed: bool = false
 var driving_job: bool = false
 var burial_queue = BURIAL_QUEUE.new()
 var burial_layer: CanvasLayer
-var burial_marker: Label
+var burial_marker: Node2D
 var cemetery_cat: Node2D
 var lobby_music: AudioStreamPlayer
 var chapel_music: AudioStreamPlayer
@@ -161,9 +165,6 @@ func _process(delta: float) -> void:
     if visual_animation_elapsed >= 0.35:
         visual_animation_elapsed = 0.0
         $PropsLayer.queue_redraw()
-    if is_instance_valid(burial_marker):
-        burial_marker.visible = burial_queue.has_pending() and not rooms.inside() and not is_instance_valid(burial_layer)
-        burial_marker.position = Vector2(725.0, 515.0 + sin(float(Time.get_ticks_msec()) * 0.002) * 3.0)
     if not dialogue_open:
         clock_minutes += delta * 1.8
         if clock_minutes >= 1080.0:
@@ -245,23 +246,20 @@ func _notify(message: String, duration: float = 1.5) -> void:
 func _open_journal() -> void:
     if dialogue_open or rooms.changing:
         return
-    var mission: String = rooms.objective() if stage >= 12 else OBJECTIVES[stage]
+    var guide: Dictionary=GUIDANCE.describe(self)
+    var mission: String = str(guide["action"])+"\nDestino: "+str(guide["cue"])+"\n\nPor que esta etapa importa?\n"+str(guide["learning"])
+    if guide.has("case_context"): mission+="\n\nSituação: "+str(guide["case_context"])
     var work_note: String = ""
     var order: Dictionary = burial_queue.pending()
     if not order.is_empty():
         var plot := str(order.get("plot", "B-13"))
-        var step := "Prepare os cinco pedidos da família, receba-a e conclua a despedida na capela ao norte."
-        if WAKE.done(order):
-            step = "Procure Seu Osvaldo para pegar a pá; siga ao jazigo marcado."
-            if bool(order.get("progress", {}).get("field_started", false)):
-                step = "Pá equipada. %d/6 pazadas. Vá ao jazigo marcado e interaja." % burial_field.count_for(plot)
-        work_note = "\n\nORDEM DE SEPULTAMENTO: %s | %s\n%s" % [plot, str(order.get("customer", "Família")), step]
+        work_note = "\n\nORDEM DE SEPULTAMENTO: %s | %s" % [plot,str(order.get("customer","Família"))]
     elif burial_queue.is_done(BURIAL_QUEUE.INITIAL_ORDER):
         work_note = "\n\nJazigo B-13: servico concluido e registrado."
     var alternative: String = "\n\nMISSÃO ALTERNATIVA — Lanternas de Celeste\n"+rooms.referral_hint() if rooms.case_index>=3 else ""
     alternative += "\n\nMISSÃO ALTERNATIVA — "+rooms.LAST_TICKET.TITLE+"\n"+rooms.LAST_TICKET.hint(rooms.ticket_step)
     alternative += "\n\nMISSÃO ALTERNATIVA — "+rooms.OPEN_DAY.TITLE+"\n"+rooms.OPEN_DAY.hint(rooms.open_day_step)
-    _show("DIARIO DE SANTA MORTALHA", "Objetivo atual:\n" + mission + "\n\nAtendimentos concluidos: %d/20." % rooms.case_index + work_note + alternative + "\n\nCADERNO DE OFÍCIOS\n"+practice_note("stock")+"\n"+practice_note("archive")+"\n"+practice_note("patrol")+"\n"+practice_note("garden")+"\n"+practice_note("flowers")+"\n"+practice_note("finance")+"\n"+practice_note("workshop")+"\n"+practice_note("ceremony")+"\n"+practice_note("restore")+"\n"+practice_note("crypt")+"\n"+practice_commendation_note()+"\n\nOS MISTÉRIOS DA NECRÓPOLE\n"+_expansion_note()+"\n\nConsulte os atendentes e o Arquivo Legal no escritorio. Os valores sao ficticios.", [{"text":"Atividades de Santa Mortalha","action":"activities"},{"text":"Galeria de retratos (teste)","action":"portrait_gallery"},{"text":"Fechar diario","action":"close"}])
+    _show("DIÁRIO DE SANTA MORTALHA", "Objetivo atual:\n" + mission + "\n\nAtendimentos concluídos: %d/20." % rooms.case_index + work_note + alternative + "\n\nCADERNO DE OFÍCIOS\n"+practice_note("stock")+"\n"+practice_note("archive")+"\n"+practice_note("patrol")+"\n"+practice_note("garden")+"\n"+practice_note("flowers")+"\n"+practice_note("finance")+"\n"+practice_note("workshop")+"\n"+practice_note("ceremony")+"\n"+practice_note("restore")+"\n"+practice_note("crypt")+"\n"+practice_commendation_note()+"\n\nOS MISTÉRIOS DA NECRÓPOLE\n"+_expansion_note()+"\n\nConsulte os atendentes e o Arquivo Legal no escritorio. Os valores sao ficticios.", [{"text":"Atividades de Santa Mortalha","action":"activities"},{"text":"Galeria de retratos (teste)","action":"portrait_gallery"},{"text":"Fechar diário","action":"close"}])
 func _portrait_gallery() -> void:
     _show("GALERIA DE RETRATOS","Teste visual das expressoes. O progresso e o dinheiro nao serao alterados.",[
         {"text":"Baltazar — contador fantasma","action":"portrait_select_baltazar"},
@@ -373,6 +371,9 @@ func _interact(id: String) -> void:
             _show("Baltazar, o contador fantasma", "Achou que eu só trabalhava lá dentro? Sou fantasma, economizo com portas! Caixa positivo não significa lucro: ainda temos salários, materiais, impostos, manutenção e reservas. Morri esperando uma nota fiscal e continuo conferindo todas.\n\nE por falar em assombração: no meu sonho, as sombras apagaram as lanternas do cemitério. Topa uma ronda mágica?", [{"text":"Organizar as contas","action":"activity_start_finance"},{"text":"Entrar no sonho: Plantão da Meia-Noite","action":"activity_start_patrol"},{"text": "Cuidarei das contas", "action": "close"}])
 
 func _on_choice(action: String) -> void:
+    if action=="rescue":
+        _rescue_player()
+        return
     if action == "practice_commendation":
         _register_practice_commendation()
         return
@@ -469,7 +470,7 @@ func _on_choice(action: String) -> void:
             reputation = mini(100, reputation + 10)
             stage = 4
             burial_queue.ensure_initial_order(stage, reserved_plot, day)
-            _show("Registro concluido", "Baltazar: Receita +R$ 720; custo direto -R$ 250. Margem didática: R$ 470 antes das despesas fixas. Ainda não é lucro líquido, chefe! Até minha calculadora sabe disso.\n\nA ordem de sepultamento B-13 foi agendada: procure Seu Osvaldo no cemiterio para preparar o jazigo.", [{"text": "Continuar expediente", "action": "close"}])
+            _show("Registro concluido", "Baltazar: Receita +R$ 720; custo direto -R$ 250. Margem didática: R$ 470 antes das despesas fixas. Ainda não é lucro líquido, chefe! Até minha calculadora sabe disso.\n\nA ordem B-13 foi agendada: primeiro prepare o velório na Capela do Último Adeus. Após a despedida, procure Seu Osvaldo para o sepultamento.", [{"text": "Continuar expediente", "action": "close"}])
         "maintain":
             if money < 160:
                 _show("Saldo insuficiente", "Planeje o caixa antes de gastar.", [{"text": "Fechar", "action": "close"}])
@@ -633,6 +634,7 @@ func _open_pause_menu() -> void:
     var menu_options: Array = [{"text":"Retomar expediente","action":"close"}]
     if rooms.inside():
         menu_options.append({"text":"Sair do predio","action":"leave_room"})
+    menu_options.append({"text":"Resgatar personagem","action":"rescue"})
     menu_options.append({"text":"Salvar e ir ao menu inicial","action":"menu_return"})
     _show("PAUSAR EXPEDIENTE","Os mortos podem esperar, mas Baltazar continua de olho nas contas.",menu_options)
 
@@ -645,7 +647,7 @@ func _rescue_player() -> void:
     player.virtual_direction = Vector2.ZERO
     player.velocity = Vector2.ZERO
     player.global_position = rooms.safe_spawn()
-    rescue_notice = "Posicao restaurada. Continue explorando!"
+    _notify("Posição restaurada. Continue explorando!",2.5)
     _save_game()
     _refresh_ui()
 
@@ -833,59 +835,16 @@ func _build_ui() -> void:
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-    # HUD compacto: duas linhas; sem faixa horizontal gigante.
-    var bar := Panel.new()
-    bar.position = Vector2(12, 10)
-    bar.size = Vector2(650, 74)
-    bar.add_theme_stylebox_override("panel", _style(NIGHT, GOLD))
-    bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    root.add_child(bar)
-    status_label = Label.new()
-    status_label.position = Vector2(13, 7)
-    status_label.size = Vector2(625, 60)
-    status_label.add_theme_font_size_override("font_size", 18)
-    status_label.add_theme_color_override("font_color", PAPER)
-    status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    bar.add_child(status_label)
-
-    var mission := Panel.new()
-    mission.anchor_left = 1.0
-    mission.anchor_right = 1.0
-    mission.offset_left = -453.0
-    mission.offset_right = -13.0
-    mission.offset_top = 10.0
-    mission.offset_bottom = 104.0
-    mission.add_theme_stylebox_override("panel", _style(Color("#302238"), Color("#917259")))
-    mission.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    root.add_child(mission)
-    objective_label = Label.new()
-    objective_label.position = Vector2(14, 7)
-    objective_label.size = Vector2(412, 75)
-    objective_label.add_theme_font_size_override("font_size", 16)
-    objective_label.add_theme_color_override("font_color", PAPER)
-    objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    objective_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    mission.add_child(objective_label)
-
-    var tip := Panel.new()
-    tip.anchor_left = 0.5
-    tip.anchor_right = 0.5
-    tip.anchor_top = 1.0
-    tip.anchor_bottom = 1.0
-    tip.offset_left = -331.0
-    tip.offset_right = 331.0
-    tip.offset_top = -48.0
-    tip.offset_bottom = -10.0
-    tip.add_theme_stylebox_override("panel", _style(Color("#302238bb"), Color("#b79a6e")))
-    tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    root.add_child(tip)
-    prompt_label = Label.new()
-    prompt_label.position = Vector2(12, 8)
-    prompt_label.size = Vector2(640, 27)
-    prompt_label.add_theme_font_size_override("font_size", 16)
-    prompt_label.add_theme_color_override("font_color", PAPER)
-    prompt_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    tip.add_child(prompt_label)
+    shift_hud=SHIFT_HUD.new()
+    shift_hud.name="ShiftHud"
+    root.add_child(shift_hud)
+    shift_hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    shift_hud.diary_requested.connect(_open_journal)
+    shift_hud.menu_requested.connect(_open_pause_menu)
+    shift_hud.rescue_requested.connect(_rescue_player)
+    status_label=shift_hud.status_label
+    objective_label=shift_hud.objective_label
+    prompt_label=shift_hud.prompt_label
 
     # Caixa ornamental como a de Jack: retrato, placa do nome, fala e escolhas.
     # O painel fica na base da tela; a parte superior do mundo continua visivel.
@@ -1016,31 +975,6 @@ func _build_ui() -> void:
     options_box.add_theme_constant_override("separation",5)
     choices_scroll.add_child(options_box)
 
-    # Botao de resgate acessivel mesmo se o teclado perder foco.
-    var rescue := Button.new()
-    rescue.text = "R  Resgatar personagem"
-    rescue.anchor_left = 1.0
-    rescue.anchor_right = 1.0
-    rescue.anchor_top = 1.0
-    rescue.anchor_bottom = 1.0
-    rescue.offset_left = -211.0
-    rescue.offset_right = -14.0
-    rescue.offset_top = -49.0
-    rescue.offset_bottom = -9.0
-    rescue.visible = not (OS.has_feature("mobile") or DisplayServer.is_touchscreen_available())
-    rescue.pressed.connect(_rescue_player)
-    root.add_child(rescue)
-    var menu_button := Button.new()
-    menu_button.text = "MENU"
-    menu_button.anchor_left = 1.0
-    menu_button.anchor_right = 1.0
-    menu_button.offset_left = -143.0
-    menu_button.offset_right = -13.0
-    menu_button.offset_top = 108.0
-    menu_button.offset_bottom = 148.0
-    menu_button.visible = not (OS.has_feature("mobile") or DisplayServer.is_touchscreen_available())
-    menu_button.pressed.connect(_open_pause_menu)
-    root.add_child(menu_button)
     var touch_layer := CanvasLayer.new()
     touch_layer.name = "MobileControlsLayer"
     touch_layer.layer = 8
@@ -1056,35 +990,28 @@ func _build_ui() -> void:
     mobile_hud.call("set_playable",not dialogue_open and not rooms.changing)
 
 func _refresh_ui() -> void:
-    if status_label == null:
-        return
-    var minutes: int = int(clock_minutes)
-    status_label.text = "SANTA MORTALHA  |  Dia %d  |  %02d:%02d\nCaixa R$ %d  ·  Reputacao %d/100  ·  Conformidade %d/100" % [day, int(minutes / 60.0), minutes % 60, money, reputation, compliance]
-    objective_label.text = "MISSÃO DO EXPEDIENTE\n" + (rooms.objective() if stage >= 12 else OBJECTIVES[stage])
-    var wake_order: Dictionary = burial_queue.pending()
-    if not wake_order.is_empty() and not WAKE.done(wake_order):
-        objective_label.text = "O ULTIMO ADEUS | "+str(wake_order["customer"])+"\nCapela ao norte: %d/5 pedidos. Despedida antes do enterro." % WAKE.matches(wake_order)
-    if is_instance_valid(burial_field) and burial_field.active and not rooms.inside():
-        var job: Dictionary = burial_queue.pending()
-        if not job.is_empty():
-            objective_label.text = "OFICIO DE OSVALDO | PA EQUIPADA\nJazigo %s - %d/6 pazadas | %s" % [str(job["plot"]),burial_field.count_for(str(job["plot"])),"Necropole a leste" if str(job["plot"]).begins_with("L-") else ("Jardim ao norte" if str(job["plot"]).begins_with("N-") else ("Jardim ao sul" if str(job["plot"])!="B-13" else "Quadra B"))]
-    if mobile_hud != null:
-        mobile_hud.call("set_playable",not dialogue_open and not rooms.changing and (not is_instance_valid(burial_field) or burial_field.elapsed<0.0))
-    if dialogue_open:
-        prompt_label.text = ""
-    elif not rescue_notice.is_empty():
-        prompt_label.text = rescue_notice
-        rescue_notice = ""
-    elif location_hint_seconds > 0.0:
-        prompt_label.text = location_hint
-    else:
-        var near := _near_station()
-        var target: String = str(near.get("name",""))
-        if str(near.get("id","")) == "osvaldo" and burial_queue.has_pending():
-            target = "Seu Osvaldo - SEPULTAMENTO AGENDADO"
-        if not near.is_empty() and not rooms.inside() and rooms.CATALOG.ROOMS.has(str(near["id"])):
-            target = "Entrar: " + target
-        prompt_label.text = ("E  ·  " + target) if not near.is_empty() else "WASD / Setas: andar   ·   E: interagir   ·   R: resgatar"
+    if not is_instance_valid(shift_hud): return
+    var guide: Dictionary=GUIDANCE.describe(self)
+    var mobile: bool=is_instance_valid(mobile_hud) and mobile_hud.touch_enabled
+    var busy: bool=rooms.changing or is_instance_valid(activity_layer) or is_instance_valid(driving_layer) or is_instance_valid(burial_layer) or is_instance_valid(magazine_layer)
+    var playable: bool=not dialogue_open and not busy and (not is_instance_valid(burial_field) or burial_field.elapsed<0.0)
+    if is_instance_valid(mobile_hud): mobile_hud.set_playable(playable)
+    var prompt: String=""
+    if not dialogue_open and not busy:
+        if location_hint_seconds>0.0:
+            prompt=location_hint
+        else:
+            var near:=_near_station()
+            var target: String=str(near.get("name",""))
+            if str(near.get("id",""))=="osvaldo" and burial_queue.has_pending():
+                target="Seu Osvaldo · serviço agendado" if WAKE.done(burial_queue.pending()) else "Seu Osvaldo · velório primeiro"
+            if not near.is_empty() and not rooms.inside() and rooms.CATALOG.ROOMS.has(str(near["id"])):
+                target="Entrar: "+target
+            prompt=(("Interagir · " if mobile else "E · ")+target) if not near.is_empty() else ("Joystick · caminhar    Diário · próximo passo" if mobile else "WASD / setas · caminhar    E · interagir    J · diário")
+    shift_hud.present(self,guide,prompt,mobile,busy,dialogue_open)
+    if is_instance_valid(burial_marker):
+        burial_marker.visible=playable and bool(guide["has_target"]) and player.global_position.distance_to(guide.get("point",Vector2.INF))<=300.0
+        if burial_marker.visible: burial_marker.position=guide["point"]
 
 
 func is_walkable(world_position: Vector2) -> bool:
@@ -1145,19 +1072,9 @@ func nearest_safe_position(p: Vector2) -> Vector2:
     return rooms.safe_spawn()
 
 func _build_burial_marker() -> void:
-    burial_marker = Label.new()
-    burial_marker.name = "OsvaldoServicoDisponivel"
-    burial_marker.text = "SERVICO!"
-    burial_marker.position = Vector2(725, 515)
-    burial_marker.size = Vector2(145, 32)
-    burial_marker.z_index = 24
-    burial_marker.add_theme_font_size_override("font_size", 20)
-    burial_marker.add_theme_color_override("font_color", GOLD)
-    burial_marker.add_theme_color_override("font_outline_color", NIGHT)
-    burial_marker.add_theme_constant_override("outline_size", 4)
-    burial_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    burial_marker=GUIDE_MARKER.new()
+    burial_marker.name="IndicadorDeExpediente"
     add_child(burial_marker)
-    burial_marker.visible = burial_queue.has_pending() and not rooms.inside()
 
 func is_b13_buried() -> bool:
     return burial_queue.is_done(BURIAL_QUEUE.INITIAL_ORDER)

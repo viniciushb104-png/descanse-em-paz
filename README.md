@@ -287,3 +287,19 @@ O mapa foi redesenhado para preservar a leitura visual e o enquadramento dos pre
   checkpoints, reconhecimento e prêmios diários originais. Mantém a
   cadeia Memorial → Cripta → Viveiro → Casa da Memória.
 - [Pacote de 13 sprites](https://viniciushb104-png.github.io/descanse-em-paz/downloads/Asas_do_Medo_Necropole_Santa_Mortalha.zip) (após publicação).
+
+## Produção completa 27 — Acabamento do expediente
+- Nove sprites de mobiliário municipal: estátua, fonte, banco, lampião,
+  sebe, canteiro, dois jazigos familiares e carro funerário estacionado.
+  Usados nos jardins, Necrópole, distrito, Plantão da Meia-Noite e Jardim
+  das Memórias; preservam proporções e âncoras. Fachadas e lápides
+  individuais aprovadas continuam intactas.
+- Seis ícones originais do expediente: relógio, caixa, reputação,
+  conformidade, mapa e diário. HUD mais legível, atalhos e mensagens
+  adaptados ao teclado e toque, sem sobreposição às caixas de diálogo.
+- A orientação é derivada de cada caso e ordem: doze etapas iniciais,
+  vinte atendimentos, velório (preparação, recepção, despedida e
+  encerramento), Osvaldo e jazigo. Indicador de proximidade e direção
+  aproximada; não é GPS ou rota livre de obstáculos. O diário explica
+  a finalidade pedagógica sem alterar a avaliação nem antecipar respostas.
+- [Pacote de 15 sprites](https://viniciushb104-png.github.io/descanse-em-paz/downloads/Asas_do_Medo_Santa_Mortalha_Acabamento_27.zip) (após publicação).

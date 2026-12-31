@@ -11,7 +11,8 @@ const STONE = preload("res://assets/ground/stone.png")
 const PATH = preload("res://assets/ground/paving.png")
 const TREE = preload("res://assets/trees/Arvore_01.png")
 const GRAVE = preload("res://assets/props/tumulos/Tumulo_01.png")
-const LAMP = preload("res://assets/sprites/lantern.svg")
+const PROPS=preload("res://scripts/world/municipal_props.gd")
+const LAMP = preload("res://assets/props/municipal/lantern.png")
 const SOUNDS := {
     "dash":preload("res://assets/audio/sfx/patrol/dash.wav"),
     "pulse":preload("res://assets/audio/sfx/patrol/pulse.wav"),
@@ -639,7 +640,7 @@ func _paint() -> void:
             "T":
                 board.draw_texture_rect(TREE,Rect2(p-Vector2(32,58),Vector2(64,70)),false,Color("#929ab3"))
             "L":
-                board.draw_texture_rect(LAMP,Rect2(p-Vector2(12,43),Vector2(24,60)),false,Color.WHITE if item["lit"] else Color("#695e9d"))
+                board.draw_texture_rect(LAMP,PROPS.fit(LAMP,Rect2(p-Vector2(12,43),Vector2(24,60))),false,Color.WHITE if item["lit"] else Color("#695e9d"))
                 board.draw_circle(p-Vector2(0,26),5.5,Color("#fff0a0") if item["lit"] else Color("#ac8cf5"))
             "enemy": _paint_enemy(item["enemy"])
             "player": _paint_player(p)
