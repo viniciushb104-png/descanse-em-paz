@@ -1256,7 +1256,7 @@ func _start_cremation_records() -> void:
     add_child(activity_layer)
     var records := CREMATION_RECORDS.new()
     records.name="CremationRecords"
-    records.setup(int(rooms.cremation_referral.get("record_step",0)),int(rooms.cremation_referral.get("record_mistakes",0)),str(rooms.cremation_referral.get("name","")))
+    records.setup(int(rooms.cremation_referral.get("record_step",0)),int(rooms.cremation_referral.get("record_mistakes",0)),str(rooms.cremation_referral.get("name","")),str(rooms.cremation_referral.get("urn","")))
     activity_layer.add_child(records)
     records.progressed.connect(rooms.cremation_record_progress)
     records.finished.connect(_cremation_records_finished)

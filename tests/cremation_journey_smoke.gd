@@ -94,6 +94,10 @@ func _run() -> void:
     if celeste==null or cinerio==null or celeste.texture==null or cinerio.texture==null or not celeste.texture.resource_path.ends_with("/celeste_luzia.png") or celeste.texture==cinerio.texture:
         _fail("Retrato de Celeste ou Cinério ausente do livro de registros.")
         return
+    var selected_urn := activity.find_child("ReservedUrn",true,false) as TextureRect
+    if selected_urn==null or selected_urn.texture==null or not selected_urn.texture.resource_path.ends_with("/essencia/produto.png"):
+        _fail("Sprite da urna reservada não corresponde à ordem.")
+        return
     game._on_choice("cremation_reserve")
     if int(game.rooms.inventory["urna"])!=initial_stock-1:
         _fail("Reserva repetida da mesma unidade.")
@@ -117,6 +121,10 @@ func _run() -> void:
     game.rooms.cremation_triage()
     game._on_choice("cremation_records")
     activity=game.activity_layer.get_node("CremationRecords")
+    selected_urn=activity.find_child("ReservedUrn",true,false) as TextureRect
+    if selected_urn==null or selected_urn.texture==null or not selected_urn.texture.resource_path.ends_with("/essencia/produto.png"):
+        _fail("O sprite da urna escolhida não persistiu após retomada.")
+        return
     if activity.step!=1 or activity.mistakes!=1:
         _fail("Minigame perdeu progresso ou erros.")
         return

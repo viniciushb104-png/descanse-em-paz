@@ -110,8 +110,13 @@ func _run() -> void:
             var previous_page: int = game.magazine_view.index
             game.magazine_view._toggle_back()
             var back_texture: Texture2D = game.magazine_view.spread.texture
-            var expected_back: String = "res://assets/ui/funeral_magazine/duplas/contracapa.webp" if action=="magazine_read_coffins" else ("res://assets/ui/funeral_magazine/duplas/contracapa_urnas.webp" if ResourceLoader.exists("res://assets/ui/funeral_magazine/duplas/contracapa_urnas.webp","Texture2D") else "res://assets/ui/funeral_magazine/contracapa_fallback.svg")
-            if not game.magazine_view.back_visible or not game.magazine_view.spread.visible or back_texture==null or back_texture.resource_path!=expected_back or game.magazine_view.select_button.visible or game.magazine_view.transaction.visible:
+            var expected_back: String = "res://assets/ui/funeral_magazine/duplas/contracapa.webp" if action=="magazine_read_coffins" else "res://assets/ui/funeral_magazine/duplas/contracapa_urnas.webp"
+            var back_ok: bool = game.magazine_view.spread.visible and back_texture!=null and back_texture.resource_path==expected_back
+            if action=="magazine_read_urns" and not ResourceLoader.exists(expected_back,"Texture2D"):
+                # Sem a arte dupla final, o Empório tem contracapa nativa
+                # própria, e nunca reutiliza a contracapa da Umbra.
+                back_ok = not game.magazine_view.spread.visible and game.magazine_view.paper.visible and game.magazine_view.body.visible and game.magazine_view.heading.text=="Empório das Últimas Coisas" and game.magazine_view.art.texture!=null and game.magazine_view.art.texture.resource_path.ends_with("/urn_cover.svg")
+            if not game.magazine_view.back_visible or not back_ok or game.magazine_view.select_button.visible or game.magazine_view.transaction.visible:
                 push_error("Contracapa incorreta ou transacional: "+action)
                 quit(121)
                 return

@@ -137,3 +137,48 @@ Fechar primeiro um ciclo completo de cremação fictícia da família de Celeste
 - Uma nova missão alternativa, O Último Bilhete de Teodoro, tem quatro etapas (hospital → garagem → crematório → hospital), duas pistas com alternativas e reabertura sem custo após erro. O mural de memórias resgata uma história original do antigo bonde de Santa Mortalha. O diário mostra a etapa atual. Recompensa única: R$ 120 fictícios e +2 de reputação, sem interferir nos 20 casos, estoque, sepultamentos ou no serviço de Celeste.
 - Novo campo de save last_ticket_step, com valor inicial 0 nos saves antigos. A confirmação do mural grava a conclusão e o pagamento juntos; ações em locais errados, repetidas ou fora da sequência não avançam nem pagam. O teste service_rooms_smoke verifica os recursos e a transparência, acessibilidade real, profundidade, interações, erros e retomada através do save, recompensa única e independência da campanha. Incluído na CI.
 - Ainda pendente: revisão visual em execução interativa (Web/Android), animações dos atendentes novos, interiores restantes e novos episódios da cidade.
+
+## Entrega 15 — Memórias que Permanecem: coleção de urnas (30/12/2026)
+
+Retomada em `694928b`, com build Web anterior bem-sucedido (Actions 267).
+Auditoria do estado de partida: 543 arquivos versionados, 407 arquivos em
+assets, 371 imagens, 68 scripts, 27 scripts de teste, 5 cenas e 29 documentos.
+O histórico do projeto e os recursos atuais confirmam as entregas 01–14,
+inclusive o material da capela, a missão de Celeste, os novos interiores e
+o último bilhete de Teodoro. Não reiniciar a produção já integrada.
+
+- 12 sprites originais PNG RGBA 512×512, cada um independente, com margens
+  e transparência verificadas, nas respectivas pastas de `assets/sprites/urns`.
+  Os 12 modelos e preços preexistentes permanecem idênticos; os IDs não mudaram.
+- As 16 páginas usam a arte real dos produtos, com descrição e comentários
+  novos de Violeta em texto nativo. Preços e estoque vêm do catálogo em tempo
+  real, sem impressão de valores na arte. As compras voltam à página do modelo
+  adquirido. A capa, apresentação e serviços não executam transações.
+- Paleta própria da segunda revista: violeta, verde-petróleo, ouro envelhecido
+  e pergaminho, com aba Violeta e contracapa nativa quando a dupla não está
+  instalada. A revista de Amália conserva suas placas e artes aprovadas.
+- O livro de rastreabilidade exibe o sprite do SKU efetivamente reservado,
+  inclusive ao retomar o save; não acrescenta campos de save, nem muda
+  autorização, estoque, cobrança, orçamento ou a narrativa de Celeste.
+- Preparados caminhos opcionais para instalar as artes editoriais de capa,
+  Violeta, serviços, orçamento, contracapa e livro fechado sobre a mesa.
+  A capa elaborada em conversa anterior não estava no repositório nem foi
+  localizada entre os arquivos pesquisados; não se substituiu a arte aprovada.
+  As quatro páginas não comerciais ainda precisam de arte editorial definitiva.
+- Novo teste `urn_magazine_smoke.gd` integrado à CI, verificando as 12 texturas,
+  os três modos, etiquetas de preço, bloqueios, paginação, compra e proposta.
+  Os testes de interiores e Celeste verificam contracapa independente e sprite
+  reservado antes/depois da retomada.
+- Verificação estética dos 12 recortes em uma prancha sobre pergaminho: sem
+  cortes, sem sobreposição e sem duplicação de modelos. Importação Godot 4.8
+  local e referências literais aprovadas; Web/Android interativos e exportação
+  com templates oficiais da CI ainda dependem de validação.
+- Próximo lote: instalar a capa já aprovada, produzir a arte editorial da
+  Senhora Violeta respeitando sua identidade, as duas páginas de serviço e a
+  contracapa. Depois polir o Empório/fornecedor, integrar os recursos ao
+  mostruário, animar NPCs e completar os interiores restantes, sem abandonar
+  os testes de regressão e a preparação Android.
+
+Validação final local: **28/28** scripts de teste aprovados (incluindo
+`urn_magazine_smoke.gd`), sem falhas, com XDG_DATA_HOME isolado por teste.
+A importação e `tools/check_resources.py` também passaram.

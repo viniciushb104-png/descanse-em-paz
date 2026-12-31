@@ -40,11 +40,13 @@ func _ready() -> void:
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     mouse_filter = Control.MOUSE_FILTER_STOP
     var backdrop := ColorRect.new()
-    backdrop.color = Color("#211829")
+    backdrop.color = Color("#1d2f31") if urn_book else Color("#211829")
     add_child(backdrop)
     backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var desk := TextureRect.new()
     desk.texture = _asset(ASSET_DIR+"duplas/mesa_de_leitura.webp",ASSET_DIR+"mesa_fallback.svg")
+    if urn_book:
+        desk.modulate=Color("#a8a2b7")
     desk.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     desk.stretch_mode = TextureRect.STRETCH_SCALE
     desk.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -74,7 +76,7 @@ func _ready() -> void:
     top.add_child(close_button)
     var tabs := HBoxContainer.new()
     root.add_child(tabs)
-    var sections := [["Capa",0,"cover"],["Urnas",2,"urns_tab"],["Serviços",14,"services_tab"],["Orçamento",15,"quote_tab"]] if urn_book else [["Capa",0,"cover"],["Amália",1,"cover"],["Caixões",2,"coffins_tab"],["Serviços",14,"services_tab"],["Orçamento",19,"quote_tab"]]
+    var sections := [["Capa",0,"cover"],["Violeta",1,"cover"],["Urnas",2,"urns_tab"],["Serviços",14,"services_tab"],["Orçamento",15,"quote_tab"]] if urn_book else [["Capa",0,"cover"],["Amália",1,"cover"],["Caixões",2,"coffins_tab"],["Serviços",14,"services_tab"],["Orçamento",19,"quote_tab"]]
     for data in sections:
         var tab := _button(str(data[0]),go.bind(int(data[1])),"tab")
         tab_buttons.append(tab)
@@ -186,7 +188,7 @@ func _label(value: String, font_size: int, ink: bool = false) -> Label:
     var node := Label.new()
     node.text = value
     node.add_theme_font_size_override("font_size",font_size)
-    node.add_theme_color_override("font_color",Color("#422b39") if ink else Color("#ead8b7"))
+    node.add_theme_color_override("font_color",Color("#303b40") if ink and urn_book else (Color("#422b39") if ink else Color("#ead8b7")))
     return node
 
 func _button(value: String, handler: Callable, sprite: String = "") -> Button:
@@ -221,7 +223,33 @@ func _plate(name: String) -> StyleBoxTexture:
     style.content_margin_bottom = 7
     return style
 
+# Identidade da segunda publicação: violeta, verde-petróleo e ouro
+# envelhecido. A revista de Amália continua usando suas placas originais.
+func _urn_plate(color: Color, border: Color) -> StyleBoxFlat:
+    var style := StyleBoxFlat.new()
+    style.bg_color=color
+    style.border_color=border
+    style.set_border_width_all(2)
+    style.set_corner_radius_all(7)
+    style.content_margin_left=16
+    style.content_margin_right=16
+    style.content_margin_top=7
+    style.content_margin_bottom=7
+    return style
+
 func _style_button(node: Button, tab: bool, active: bool) -> void:
+    if urn_book:
+        var gold := Color("#bc9b63")
+        var normal := Color("#665079") if active else (Color("#28484c") if tab else Color("#3b304f"))
+        node.add_theme_stylebox_override("normal",_urn_plate(normal,gold))
+        node.add_theme_stylebox_override("hover",_urn_plate(Color("#775c8b"),gold))
+        node.add_theme_stylebox_override("pressed",_urn_plate(Color("#254f53"),gold))
+        node.add_theme_stylebox_override("disabled",_urn_plate(Color("#332d39"),Color("#6f6254")))
+        node.add_theme_color_override("font_color",Color("#fff2d4"))
+        node.add_theme_color_override("font_hover_color",Color("#fff6d9"))
+        node.add_theme_color_override("font_pressed_color",Color("#fff6d9"))
+        node.add_theme_color_override("font_disabled_color",Color("#b5a696"))
+        return
     node.add_theme_stylebox_override("normal",_plate("tab_active" if active else ("tab" if tab else "normal")))
     node.add_theme_stylebox_override("hover",_plate("hover"))
     node.add_theme_stylebox_override("pressed",_plate("pressed"))
@@ -263,8 +291,8 @@ func go(next: int) -> void:
     var path := str(item["art"])
     art.texture = _asset(path)
     var full_spread := _asset(str(item.get("spread","")))
-    if full_spread==null and index==0:
-        full_spread = _asset(ASSET_DIR+"duplas/capa_fechada.webp",path) if not urn_book else _asset(path)
+    if full_spread==null and index==0 and not urn_book:
+        full_spread = _asset(ASSET_DIR+"duplas/capa_fechada.webp",path)
     elif full_spread==null and bool(item.get("editorial",false)) and not bool(item.get("preview",true)):
         full_spread = _asset(path)
     spread.texture = full_spread
@@ -301,10 +329,13 @@ func _toggle_back() -> void:
     # Cada publicação possui identidade própria. O Empório continua com
     # a arte neutra enquanto a sua contracapa definitiva não estiver instalada.
     var back_path := ASSET_DIR+"duplas/contracapa_urnas.webp" if urn_book else ASSET_DIR+"duplas/contracapa.webp"
-    spread.texture = _asset(back_path,ASSET_DIR+"contracapa_fallback.svg")
-    spread.visible = true
-    paper.visible = false
-    body.visible = false
+    spread.texture = _asset(back_path) if urn_book else _asset(back_path,ASSET_DIR+"contracapa_fallback.svg")
+    spread.visible = spread.texture!=null
+    paper.visible = not spread.visible
+    body.visible = not spread.visible
+    if urn_book and not spread.visible:
+        art.texture = _asset(ASSET_DIR+"urn_cover.svg")
+        details.text = "Empório das Últimas Coisas • Santa Mortalha\n\nCada lembrança tem a sua história.\n\nConheça as opções com calma, respeite a vontade de cada família e consulte os serviços em separado. Valores fictícios."
     transaction.visible = false
     notice.text = ""
     notice.visible = false

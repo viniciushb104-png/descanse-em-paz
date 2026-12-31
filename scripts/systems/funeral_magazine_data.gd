@@ -98,19 +98,45 @@ static func pages(stock: Dictionary = {}, case_id: int = 0, mode: String = "brow
     out.append(service_page("orcamento","Orçamento personalizado","Clareza até no além.\n\nBaltazar: Sou transparente, mas a receita não pode ser invisível! Confirme itens, valores e autorização antes de registrar.\nO orçamento familiar e o estoque indicados pelo jogo definem as escolhas disponíveis. A mera consulta da revista não modifica o caixa. Combine os itens antes de registrar.","quote.svg"))
     return out
 
+# Texto nativo acompanha os sprites sem valores estampados. O mesmo
+# produto permanece correto nos três modos, inclusive após mudanças de estoque.
+const URN_NOTES := {
+    "essencia":"Madeira de tom quente e desenho discreto. Uma escolha clássica, sem ornamentação excessiva.\n\nVioleta: Uma lembrança não precisa de enfeites para ter valor.",
+    "lirio_eterno":"Porcelana marfim, lírios de pétalas claras e detalhes dourados.\n\nVioleta: Algumas famílias preferem flores que continuam na memória, mesmo fora do jardim.",
+    "nocturne":"Acabamento preto fosco com arabescos prateados.\n\nVioleta: Para quem aprecia a sobriedade e os tons da noite.",
+    "memoria_da_lua":"Azul-petróleo e índigo com uma lua dourada em destaque.\n\nVioleta: Há noites em que a lua parece guardar todas as nossas histórias.",
+    "abobora_eterna":"Cerâmica em formato de abóbora, com haste ornamental e tons de outono.\n\nVioleta: Minha favorita, naturalmente! Até no além, outubro continua no meu calendário.",
+    "jardim_de_estrelas":"Violeta profundo com delicadas constelações douradas.\n\nVioleta: Cada estrela pode lembrar uma história diferente.",
+    "silencio":"Cinza discreto, de linhas suaves e sem ornamentos.\n\nVioleta: Às vezes o silêncio é a forma mais sincera de homenagem.",
+    "aurora":"Tons rosados e dourados, inspirados na luz do amanhecer.\n\nVioleta: Uma homenagem às pequenas luzes que permanecem.",
+    "jardim":"Verde-musgo, folhas ornamentais e detalhes em ouro envelhecido.\n\nVioleta: Para quem recorda com carinho os dias no jardim.",
+    "vesper":"Cerâmica vidrada violeta, flores em relevo e detalhes prateados.\n\nVioleta: Meu nome combina com esta coleção, mas a escolha continua sendo da família!",
+    "reliquia":"Metal de acabamento clássico, com pátina e ornatos em bronze.\n\nVioleta: Não confunda um acabamento mais elaborado com uma memória mais importante.",
+    "legado":"Madeira entalhada com árvore da vida e detalhes dourados.\n\nVioleta: O verdadeiro legado está nas histórias que alguém deixa."
+}
+
 static func urn_pages(stock: Dictionary = {}, mode: String = "browse", cash: int = 0) -> Array:
-    var out: Array = [{"title":"Memórias que Permanecem","section":"Capa","body":"Empório das Últimas Coisas • Santa Mortalha\nColeção de urnas cinerárias.","art":ART+"urn_cover.svg","book":"urns"}]
-    out.append({"title":"Sra. Violeta","section":"Apresentação","body":"Conheci este Empório como cliente. Agora ajudo Gervásio a apresentar urnas com respeito, sem transformar lembranças em competição de luxo. Minha abóbora favorita não dispensa documento algum!","art":ART+"urn_abobora_eterna.svg","book":"urns","preview":true})
+    var out: Array = [{"title":"Memórias que Permanecem","section":"Capa","body":"Empório das Últimas Coisas • Santa Mortalha\n\nColeção de 12 urnas cinerárias.\n\nCom Sra. Violeta e Gervásio Caixote. Uma escolha de memória, nunca uma medida de afeto.","art":ART+"urn_cover.svg","spread":SPREAD_DIR+"capa_urnas_dupla.webp","book":"urns"}]
+    var violeta_art := "res://assets/portraits/client_03.png"
+    var has_violeta := ResourceLoader.exists(violeta_art,"Texture2D")
+    out.append({"title":"Sra. Violeta","section":"Apresentação","body":"Conheci este Empório como cliente. Agora ajudo Gervásio a apresentar urnas com respeito, sem transformar lembranças em competição de luxo. Minha abóbora favorita não dispensa documento algum!\n\nApresente as diferenças de acabamento e escute a família. Nada de pressionar uma compra.","art":violeta_art if has_violeta else URN_CATALOG.product_art("abobora_eterna"),"spread":SPREAD_DIR+"violeta_dupla.webp","book":"urns","preview":not has_violeta})
     for model in URN_CATALOG.URNS:
         var id: String = model["id"]
         var count := int(stock.get(id,0))
         var price := URN_CATALOG.cost(id) if mode=="shop" else int(model["price"])
-        var page := {"title":model["name"],"section":"Urnas","body":str(model["description"])+"\nEstoque: %d unidade(s).\n%s R$ %d" % [count,"Aquisição:" if mode=="shop" else "Venda:",price],"art":ART+"urn_"+id+".svg","book":"urns","preview":true,"action":"","reason":""}
+        var page := {"id":id,"title":model["name"],"section":"Urnas","body":str(URN_NOTES.get(id,model["description"]))+"\n\nO valor é apenas do modelo. Serviços são apresentados separadamente. Valores fictícios.","art":ART+"urn_"+id+".svg","book":"urns","preview":true,"action":"","reason":""}
         page["transaction_line"] = "%s R$ %d  •  Estoque: %d" % ["Aquisição:" if mode=="shop" else "Venda:",price,count]
-        var final_art := "res://assets/sprites/urns/"+id+"/pagina.png"
+        var final_art := URN_CATALOG.product_art(id)
         if ResourceLoader.exists(final_art,"Texture2D"):
             page["art"] = final_art
             page["preview"] = false
+        elif mode!="shop":
+            # Aceita páginas ilustradas antigas, mas jamais mostra preço
+            # de venda impresso em uma transação de aquisição.
+            var legacy_art := "res://assets/sprites/urns/"+id+"/pagina.png"
+            if ResourceLoader.exists(legacy_art,"Texture2D"):
+                page["art"] = legacy_art
+                page["preview"] = false
         if mode=="shop":
             if cash>=price:
                 page["action"]="urn_buy_"+id
@@ -124,6 +150,6 @@ static func urn_pages(stock: Dictionary = {}, mode: String = "browse", cash: int
             else:
                 page["action"]="urn_select_"+id
         out.append(page)
-    out.append({"title":"Da escolha à entrega","section":"Serviços","body":"A urna não autoriza uma cremação. Baltazar confere os registros e Cinério recebe apenas ordens adequadas. A jornada de Celeste apresenta uma conferência abstrata de identificação e rastreabilidade, seguida de entrega à família.","art":ART+"cremation.svg","book":"urns"})
-    out.append({"title":"Orçamento e memória","section":"Serviços","body":"A família confirma o modelo, o preço e os serviços em separado. Nenhum adicional é obrigatório.","art":ART+"quote.svg","book":"urns"})
+    out.append({"title":"Da escolha à entrega","section":"Serviços","body":"A urna não autoriza uma cremação.\n\n1. A família conhece a coleção e escolhe uma opção.\n2. Baltazar confere os registros fictícios.\n3. Cinério recebe apenas ordens autorizadas.\n4. A jornada de Celeste termina na entrega registrada.\n\nA atividade de rastreabilidade é uma simulação narrativa.","art":ART+"cremation.svg","spread":SPREAD_DIR+"urnas_entrega_dupla.webp","book":"urns"})
+    out.append({"title":"Orçamento e memória","section":"Serviços","body":"A família confirma o modelo, o preço e os serviços em separado. Nenhum adicional é obrigatório.\n\nNo jogo, a família de Celeste dispõe de R$ %d para a urna. O Empório distingue o custo de aquisição do preço de venda. Folhear não altera saldo nem estoque.\n\nGervásio: A memória é eterna; o orçamento, infelizmente, não." % URN_CATALOG.FAMILY_BUDGET,"art":ART+"quote.svg","spread":SPREAD_DIR+"urnas_orcamento_dupla.webp","book":"urns"})
     return out

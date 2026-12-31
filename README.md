@@ -154,3 +154,9 @@ O mapa foi redesenhado para preservar a leitura visual e o enquadramento dos pre
 - **Missão alternativa Lanternas de Celeste:** após o caso 03, Madame Amália recebe a família. A jornada passa pela revista de urnas, Violeta, Baltazar e Seu Cinério, confere registros fictícios, reserva o modelo e conclui a entrega. A atividade de rastreabilidade é abstrata e não representa técnicas de cremação.
 - Novo retrato ilustrado de Seu Cinério Brasa e testes de ponta a ponta do sepultamento atual e da jornada de Celeste.
 - A produção completa continua em [docs/PRODUCAO_COMPLETA.md](docs/PRODUCAO_COMPLETA.md).
+
+## Produção 15 — Revista Memórias que Permanecem (30/12/2026)
+- 12 urnas cinerárias com sprites independentes de alta resolução e transparência, integradas às 16 páginas da revista.
+- Consulta livre, compra de estoque e oferta familiar exibem o mesmo modelo, com valores nativos e regras de orçamento mantidas. Após comprar, o catálogo permanece na página adquirida.
+- Identidade editorial própria do Empório e imagem da urna efetivamente reservada no Livro de Rastreabilidade da missão de Celeste.
+- Produção da capa/contracapa e páginas editoriais continua; detalhes e próximos passos em [docs/PRODUCAO_COMPLETA.md](docs/PRODUCAO_COMPLETA.md).

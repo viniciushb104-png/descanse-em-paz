@@ -5,10 +5,13 @@ const URN_COVER = preload("res://assets/ui/funeral_magazine/urn_cover.svg")
 const INK := Color("#2b1c2d")
 const GOLD := Color("#d6af72")
 var coffin_cover: Texture2D
+var urn_cover: Texture2D
 
 func _ready() -> void:
     texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
     coffin_cover = SKIN.texture("cover")
+    var urn_path := "res://assets/ui/funeral_magazine/duplas/capa_urnas_fechada.webp"
+    urn_cover = load(urn_path) as Texture2D if ResourceLoader.exists(urn_path,"Texture2D") else URN_COVER
     queue_redraw()
 
 func _draw() -> void:
@@ -30,6 +33,6 @@ func _draw() -> void:
     # Dois exemplares fisicos, reconheciveis pelas capas e cores.
     if coffin_cover != null:
         draw_texture_rect(coffin_cover,Rect2(29,2,27,24),false)
-    draw_texture_rect(URN_COVER,Rect2(65,2,24,24),false)
+    draw_texture_rect(urn_cover,Rect2(65,2,24,24),false)
     draw_line(Vector2(4,27),Vector2(116,27),GOLD,2)
     draw_string(ThemeDB.fallback_font,Vector2(0,-7),"REVISTAS • E",HORIZONTAL_ALIGNMENT_CENTER,120,13,Color("#f4dfaf"))

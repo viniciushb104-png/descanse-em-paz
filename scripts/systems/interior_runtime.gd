@@ -561,7 +561,7 @@ func take_legacy_urn() -> bool:
             return true
     return false
 
-func open_urn_magazine(mode: String = "browse") -> void:
+func open_urn_magazine(mode: String = "browse", first: int = -1) -> void:
     if room!="fornecedor":
         return
     if mode=="offer" and str(cremation_referral.get("status",""))!="referred":
@@ -572,7 +572,8 @@ func open_urn_magazine(mode: String = "browse") -> void:
         title = "Família de Celeste • Limite para urna R$ %d" % URNS.FAMILY_BUDGET
     elif mode=="shop":
         title = "Empório • Caixa R$ %d" % int(game().money)
-    game().open_magazine(MAGAZINE.urn_pages(urn_stock,mode,int(game().money)),title,mode,0 if mode=="browse" else 2)
+    var page := first if first>=0 else (0 if mode=="browse" else 2)
+    game().open_magazine(MAGAZINE.urn_pages(urn_stock,mode,int(game().money)),title,mode,page)
 
 func buy_urn(id: String) -> void:
     if room!="fornecedor" or URNS.item(id).is_empty():
@@ -587,7 +588,7 @@ func buy_urn(id: String) -> void:
     inventory["urna"] = int(inventory["urna"])+1
     game()._save_game()
     game()._refresh_ui()
-    open_urn_magazine("shop")
+    open_urn_magazine("shop",URNS.page_index(id))
 
 func referral_menu() -> void:
     if room!="funeraria":

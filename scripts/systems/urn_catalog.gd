@@ -2,6 +2,7 @@ extends RefCounted
 ## Estoque e valores de simulacao; nao representam precos reais.
 const DEFAULT := "essencia"
 const FAMILY_BUDGET := 380
+const PRODUCT_DIR := "res://assets/sprites/urns/"
 const URNS := [
     {"id":"essencia","name":"Essência","description":"Madeira natural, linhas simples","price":180},
     {"id":"lirio_eterno","name":"Lírio Eterno","description":"Porcelana clara com lírios","price":240},
@@ -22,6 +23,17 @@ static func item(id: String) -> Dictionary:
         if model["id"]==id:
             return model.duplicate(true)
     return {}
+
+# O mesmo sprite do produto serve ao catálogo e à ordem de rastreabilidade.
+# A API não produz caminhos para identificadores desconhecidos.
+static func product_art(id: String) -> String:
+    return "" if item(id).is_empty() else PRODUCT_DIR+id+"/produto.png"
+
+static func page_index(id: String) -> int:
+    for i in range(URNS.size()):
+        if str(URNS[i]["id"])==id:
+            return i+2
+    return 2
 
 static func cost(id: String) -> int:
     var model := item(id)

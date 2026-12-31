@@ -4,6 +4,7 @@ extends Control
 signal progressed(step: int, mistakes: int)
 signal finished(success: bool, score: int)
 const STORY = preload("res://scripts/systems/cremation_story.gd")
+const URNS = preload("res://scripts/systems/urn_catalog.gd")
 const PORTRAIT_PATH := "res://assets/portraits/cinerio.png"
 const CELESTE_MEMORIAL = preload("res://assets/interiors/chapel/portraits/celeste_luzia.png")
 const GOLD := Color("d7ad73")
@@ -11,6 +12,7 @@ const PAPER := Color("f5e6cf")
 var step: int = 0
 var mistakes: int = 0
 var model_name: String = ""
+var model_id: String = ""
 var ended := false
 var task_title: Label
 var clue_label: Label
@@ -19,10 +21,11 @@ var count_label: Label
 var cards: VBoxContainer
 var buttons: Array[Button] = []
 
-func setup(saved_step: int, saved_mistakes: int, urn_name: String) -> void:
+func setup(saved_step: int, saved_mistakes: int, urn_name: String, urn_id: String = "") -> void:
     step = clampi(saved_step,0,STORY.RECORDS.size())
     mistakes = maxi(0,saved_mistakes)
     model_name = urn_name
+    model_id = urn_id
 
 func _ready() -> void:
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -60,6 +63,24 @@ func _ready() -> void:
     _portrait_card(portraits,"CelesteMemorial",CELESTE_MEMORIAL,"CELESTE LUZIA")
     var note := _label("“Minha paciência é infinita. A identificação, não: cada lembrança tem uma história.”",17,PAPER)
     sidebar.add_child(note)
+    var urn_path := URNS.product_art(model_id)
+    if not urn_path.is_empty() and ResourceLoader.exists(urn_path,"Texture2D"):
+        var reserved := HBoxContainer.new()
+        reserved.add_theme_constant_override("separation",8)
+        sidebar.add_child(reserved)
+        var urn := TextureRect.new()
+        urn.name="ReservedUrn"
+        urn.custom_minimum_size=Vector2(86,86)
+        urn.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+        urn.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+        urn.texture=load(urn_path) as Texture2D
+        urn.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
+        urn.mouse_filter=Control.MOUSE_FILTER_IGNORE
+        reserved.add_child(urn)
+        var urn_label := _label("URNA RESERVADA\n"+model_name,15,GOLD)
+        urn_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+        urn_label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+        reserved.add_child(urn_label)
     var details := VBoxContainer.new()
     details.size_flags_horizontal=Control.SIZE_EXPAND_FILL
     details.add_theme_constant_override("separation",9)
