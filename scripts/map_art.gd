@@ -80,7 +80,9 @@ static func paint_decoration(ctx: Node2D) -> void:
     for p in [Vector2(622, 532), Vector2(851, 536), Vector2(1080, 534), Vector2(1240, 537)]:
         stamp(ctx, "lantern", p.x, p.y, 29, 73)
     for item in PUMPKINS.LOBBY:
-        PUMPKINS.draw_in(ctx,item["id"],item["bounds"])
+        # O mascote alado é desenhado na camada animada LobbyBeauty.
+        if item["id"]!="asas_do_medo":
+            PUMPKINS.draw_in(ctx,item["id"],item["bounds"])
     for p in [Vector2(600, 445), Vector2(985, 342), Vector2(930, 862), Vector2(192, 827)]:
         stamp(ctx, "flowerbed", p.x, p.y, 66, 46)
     for p in [Vector2(80, 452), Vector2(475, 480), Vector2(1342, 624)]:

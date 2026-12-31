@@ -14,7 +14,7 @@ registros fictícios; não é formação profissional nem liberação de serviç
 | Último Adeus | Sistema de cerimônia e escolhas de catálogo na capela; ampliar montagem visual e diferentes encomendas. | Famílias, despedida, preferências culturais e orçamento. |
 | Estoque dos Mortais | Entrega 18: três tabuleiros originais para empurrar e posicionar caixas; checkpoint e desfazer. | Gervásio, Empório; organizar estoques e manter circulação livre. |
 | Baltazar e os Boletos Malditos | Triagem inicial de documentos via atividade genérica; reformular em mesa de caixa. | Distinguir entradas, saídas, reservas e pendências. |
-| Jardim do Último Suspiro | Percurso inicial em grade; reformular como manutenção de jardins com ferramentas. | Manutenção e Osvaldo; conservação e acesso seguro. |
+| Guardiões do Jardim | Entrega 21: três quadras, movimento contínuo, ferramentas, fonte e criaturas com caminhos próprios. | Manutenção e Osvaldo; conservação e acesso seguro. |
 | Fantasma Fora do Lugar | Aventura própria de plataforma, seis fases. | Osvaldo e o fantasma; sinalização dos setores através da fantasia. |
 | Flores para a Eternidade | Escolhas iniciais de arranjos no modo genérico; desenvolver composição visual interativa. | Umbra e famílias; preferências, cores, orçamento e escuta. |
 | Plantão da Meia-Noite | Entrega 19: três arenas de ação no sonho de Baltazar; inimigos, esquiva, clarão, refúgios e checkpoints. | Sonho de Baltazar; observar luzes, riscos e caminhos. |
@@ -130,3 +130,23 @@ conectar conquistas à história. A próxima atividade de jardim pode usar
 coleta, limpeza, obstáculos e metas opcionais de desempenho, preservando
 o respeito ao cemitério. Não transformar procedimentos profissionais em
 instruções de ação arriscada.
+
+## Entrega 21 — Guardiões do Jardim
+
+| Quadra | Folhas | Canteiros | Abóboras |
+| --- | ---: | ---: | ---: |
+| Alameda das Saudades | 5 | 2 | 1 |
+| Canteiros da Névoa | 6 | 3 | 2 |
+| Festival das Lanternas | 7 | 4 | 3 |
+
+Sem cronômetro nem combate: o desafio vem do percurso, uso correto da
+ferramenta, água limitada e abóboras móveis. As criaturas retornam pelo
+caminho navegável, sem atravessar túmulos. A fonte reabastece duas doses;
+o portão abre após todos os objetivos. A magia é explicitamente ficcional.
+A atividade não autoriza serviços reais nem substitui a campanha.
+
+Varrer, regar e convidar as abóboras são ações por proximidade, com
+feedback visual e sonoro. Salvamento guarda folhas, flores, criaturas
+já devolvidas, água, ferramenta, posição e quadra. Uma criatura a caminho
+volta a passear se a partida for interrompida antes de chegar ao canteiro.
+Concluir rende até R$ 35 fictícios e +1 reputação uma vez por dia.

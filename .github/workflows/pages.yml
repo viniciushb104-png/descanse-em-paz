@@ -180,6 +180,9 @@ jobs:
       - name: Conferir doze sprites de Halloween, transparência e integração
         run: XDG_DATA_HOME="$RUNNER_TEMP/test-pumpkin-assets" bash tools/run_smoke.sh res://tests/pumpkin_assets_smoke.gd
 
+      - name: Testar jardim, ferramentas, abóboras animadas e checkpoints
+        run: XDG_DATA_HOME="$RUNNER_TEMP/test-garden-keepers" bash tools/run_smoke.sh res://tests/garden_keepers_smoke.gd
+
       - name: Exportar versao Web sem threads
         run: |
           set -euo pipefail
@@ -196,6 +199,9 @@ jobs:
 
       - name: Empacotar sprites reutilizáveis de Halloween
         run: python3 tools/build_pumpkin_pack.py build/web/downloads/Asas_do_Medo_Aboboras_Halloween_Lote01.zip
+
+      - name: Empacotar nove poses da abóbora alada
+        run: python3 tools/build_pumpkin_animation_pack.py build/web/downloads/Asas_do_Medo_Abobora_Animada_Lote01.zip
 
       - name: Preparar GitHub Pages
         uses: actions/upload-pages-artifact@v3

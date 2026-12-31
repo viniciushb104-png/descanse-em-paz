@@ -3,6 +3,7 @@ const CATALOG = preload("res://scripts/systems/activity_catalog.gd")
 const ACTIVITY = preload("res://scripts/minigames/district_activity.gd")
 const STOCK = preload("res://scripts/minigames/stock_workshop.gd")
 const ARCHIVE = preload("res://scripts/minigames/archive_desk.gd")
+const GARDEN=preload("res://scripts/minigames/garden_keepers.gd")
 const PATROL=preload("res://scripts/minigames/night_patrol.gd")
 func _initialize() -> void:
     call_deferred("_run")
@@ -14,6 +15,9 @@ func _run() -> void:
         var activity: Control
         if id=="patrol":
             activity=PATROL.new()
+            activity.setup()
+        elif id=="garden":
+            activity=GARDEN.new()
             activity.setup()
         elif id=="stock":
             activity=STOCK.new()

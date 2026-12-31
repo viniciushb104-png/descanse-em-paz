@@ -209,3 +209,14 @@ O mapa foi redesenhado para preservar a leitura visual e o enquadramento dos pre
   integrados às decorações, ao Translado e ao Plantão da Meia-Noite.
 - Catálogo e manifesto em [assets/sprites/halloween/pumpkins](assets/sprites/halloween/pumpkins).
 - Pacote de sprites para outros jogos (após publicação): [ZIP do lote 01](https://viniciushb104-png.github.io/descanse-em-paz/downloads/Asas_do_Medo_Aboboras_Halloween_Lote01.zip).
+
+## Produção completa 21 — Guardiões do Jardim
+
+- Três quadras de manutenção com movimento contínuo, vassoura, regador,
+  fonte de reabastecimento e resgate mágico de abóboras.
+- Acesso pela Manutenção, Osvaldo quando disponível e Diário. Retomada
+  dos objetivos da quadra; reconhecimento Guardião dos Jardins.
+- Nove poses PNG transparentes do mascote alado, com voo, salto,
+  expressões e magia no lobby e no jardim.
+- [Pacote de animações](https://viniciushb104-png.github.io/descanse-em-paz/downloads/Asas_do_Medo_Abobora_Animada_Lote01.zip) (disponível após publicação).
+- [Critérios para a versão completa](docs/ROADMAP_RELEASE.md).

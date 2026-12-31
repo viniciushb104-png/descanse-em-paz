@@ -329,3 +329,24 @@ de script, verificador de referências aprovado e `git diff --check` limpo.
 - O script `tools/build_pumpkin_pack.py` cria um ZIP dos 12 PNGs
   e manifesto, publicado com o jogo na pasta `downloads/`, sem
   armazenar o ZIP redundante no histórico Git.
+
+## Entrega 21 — Guardiões do Jardim e mascote vivo
+
+- Substituição do modo de coleta genérico apenas para o ID `garden`.
+  O viveiro (`nursery`) permanece independente. Três mapas com
+  obstáculos, caminhos, flores, fonte, folhas e criaturas mágicas.
+- Movimento em tempo real, toque no mapa, direcional, seleção de
+  ferramentas, ação por proximidade, partículas e efeitos sonoros.
+  Sem cronômetro, dano, perda de dinheiro ou pressão sobre famílias.
+- Nove poses de arte original: repouso, asas altas/baixas, alegria,
+  surpresa, determinação, preparação do salto, salto e magia. PNGs
+  RGBA de 256 × 256, usados no lobby e em criaturas do minigame.
+  Variações Travessa e Arcana Roxa usam movimento procedural.
+- Retomada parcial, reconhecimento do caderno de ofícios, regra
+  diária de pagamento e preservação de campanha e estoque. As ordens
+  pendentes de sepultamento continuam prioritárias em Osvaldo.
+- Teste `garden_keepers_smoke.gd`: resolve as três quadras com movimento
+  e IA ativos, verifica toque, foco, colisões, checkpoints, prêmio e
+  frames. A publicação Web empacota também os nove frames para reuso.
+- A inspeção visual em navegador e Android, áudio e playtest humano
+  continuam requisitos de release; ver `ROADMAP_RELEASE.md`.

@@ -3,6 +3,7 @@ extends Node2D
 ## Sem colisoes, sem botoes e sem alterar fachadas / sprites aprovados.
 ## Desenha acima do piso e abaixo dos personagens e dos edificios.
 
+const MOTION=preload("res://scripts/systems/pumpkin_motion.gd")
 const INK := Color("#241d2e")
 const WOOD := Color("#4b3445")
 const GOLD := Color("#d7b47a")
@@ -53,6 +54,9 @@ func current_darkness() -> float:
 func _draw() -> void:
     _signposts()
     _lantern_glow()
+    var poses:=["repouso","voo","salto","feliz","surpresa","determinado","magia"]
+    var pose: String=poses[posmod(floori(seconds/2.8),poses.size())]
+    MOTION.draw_at(self,"asas_do_medo",Vector2(1340,880)+Vector2(sin(seconds*0.8)*7,0),48,pose,seconds)
     if current_darkness() > 0.15:
         _fireflies()
 
