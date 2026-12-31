@@ -3,6 +3,7 @@ extends RefCounted
 ## Renderizacao separada em terreno, caminhos, predios e decoracao.
 ## Camera inicial exibe todo o terreno, para evitar cortes de edificios.
 const BOUNDARIES = preload("res://scripts/world/boundary_art.gd")
+const PUMPKINS = preload("res://scripts/systems/halloween_pumpkins.gd")
 const ATLAS: Texture2D = preload("res://assets/art/world.png")
 const CHARACTERS: Texture2D = preload("res://assets/art/characters.png")
 const SPRITES = {
@@ -78,8 +79,8 @@ static func paint_decoration(ctx: Node2D) -> void:
     stamp(ctx, "bench", 260, 465, 104, 62)
     for p in [Vector2(622, 532), Vector2(851, 536), Vector2(1080, 534), Vector2(1240, 537)]:
         stamp(ctx, "lantern", p.x, p.y, 29, 73)
-    for p in [Vector2(173, 839), Vector2(1040, 859), Vector2(1320, 834)]:
-        stamp(ctx, "pumpkin", p.x, p.y, 40, 46)
+    for item in PUMPKINS.LOBBY:
+        PUMPKINS.draw_in(ctx,item["id"],item["bounds"])
     for p in [Vector2(600, 445), Vector2(985, 342), Vector2(930, 862), Vector2(192, 827)]:
         stamp(ctx, "flowerbed", p.x, p.y, 66, 46)
     for p in [Vector2(80, 452), Vector2(475, 480), Vector2(1342, 624)]:

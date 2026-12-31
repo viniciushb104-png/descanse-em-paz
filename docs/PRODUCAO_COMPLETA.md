@@ -304,3 +304,28 @@ de script, verificador de referências aprovado e `git diff --check` limpo.
   ainda precisa ocorrer; os testes são headless.
 - Ver [MINIGAMES_FUNERARIOS.md](MINIGAMES_FUNERARIOS.md) para a direção
   de variedade lúdica. A aventura é fantasia, não treinamento técnico.
+
+## Entrega 20 — Asas do Medo: abóboras de Halloween
+
+- Prancha autoral de 12 variantes gerada com IA usando a referência
+  visual do trio de abóboras já aprovado. Doze PNGs RGBA individuais
+  em `assets/sprites/halloween/pumpkins/`, sem cortes no contorno,
+  com borda transparente, manifesto de tamanhos, IDs e pivô.
+- Clássica, Sorridente, Travessa, Carrancuda, Arcana Roxa, Verde
+  Fantasma, Espectral, Obsidiana, Trio, Asas do Medo, Chama Roxa e
+  Bruxinha. São sprites estáticos; uso como itens, inimigos ou
+  poderes é ideia futura, não uma nova regra de jogo.
+- Catálogo reutilizável preserva a proporção e o apoio dos sprites.
+  Três variantes no lobby, quatro nos memoriais antigos e seis na
+  borda sul substituem somente ornamentação existente. Profundidade
+  preservada, sem alterar colisões, missões, saves ou economia.
+- Variações de beira de estrada no Translado preservando o trio
+  anterior em parte das passagens; marca alada no portão do Plantão.
+  A urna Abóbora Eterna e o logotipo original não foram alterados.
+- Novo teste `pumpkin_assets_smoke.gd`: 12 arquivos RGBA, contornos
+  inteiros, dimensões do manifesto, proporção/pivô, cobertura dos
+  ornamentos e variações de estrada. Visualizações Web/Android ainda
+  precisam de inspeção com o jogo publicado.
+- O script `tools/build_pumpkin_pack.py` cria um ZIP dos 12 PNGs
+  e manifesto, publicado com o jogo na pasta `downloads/`, sem
+  armazenar o ZIP redundante no histórico Git.

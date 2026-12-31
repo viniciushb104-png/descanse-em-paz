@@ -19,6 +19,7 @@ const SOUNDS := {
     "fright":preload("res://assets/audio/sfx/patrol/fright.wav"),
     "gate":preload("res://assets/audio/sfx/patrol/gate.wav")
 }
+const PUMPKINS = preload("res://scripts/systems/halloween_pumpkins.gd")
 const CELL := 48.0
 const MAP_SIZE := Vector2(864,480)
 const PULSE_RANGE := 110.0
@@ -611,6 +612,8 @@ func _paint() -> void:
     for ix in range(3):
         board.draw_line(gate+Vector2(-10+ix*10,-16),gate+Vector2(-10+ix*10,16),gate_color,2)
     if open: _glow(gate,48.0,Color(1.0,0.72,0.28,0.09))
+    # Emblema de fantasia acima do portão, sem colisão nem regra nova.
+    PUMPKINS.draw_in(board,"asas_do_medo",Rect2(gate-Vector2(19,47),Vector2(38,27)))
     # Profundidade por pé do sprite; obstáculos correspondem ao quadriculado.
     var objects: Array[Dictionary]=[]
     for y in range(1,rows.size()-1):

@@ -40,7 +40,7 @@ static func old_positions() -> Array[Vector2]:
 const TREE = preload("res://assets/trees/Arvore_01.png")
 const LAMP = preload("res://assets/sprites/lantern.svg")
 const FLOWERS = preload("res://assets/sprites/flowers.svg")
-const PUMPKIN = preload("res://assets/sprites/pumpkin.svg")
+const PUMPKINS = preload("res://scripts/systems/halloween_pumpkins.gd")
 const NPC = preload("res://assets/sprites/osvaldo_right_0.svg")
 const NPC_MOVE = preload("res://assets/sprites/osvaldo_right_1.svg")
 const NAMES := ["idle","raise","strike","effort","throw"]
@@ -143,6 +143,9 @@ func paint_depth(ctx: Node2D) -> void:
     var south := old_positions()
     for i in range(south.size()):
         _depth_stamp(ctx,OLD_TOMBS[i%OLD_TOMBS.size()],south[i]+Vector2(0,25),85)
+        if i%4==0:
+            _memorial_pumpkin(ctx,i,south[i])
+    _border_pumpkins(ctx)
     for plot in plots():
         var id: String = plot["id"]
         if id=="B-13":
@@ -292,6 +295,16 @@ func _paint_north() -> void:
         var y := -245.0-float(floori(float(i)/2.0))*690.0
         draw_string(ThemeDB.fallback_font,Vector2(x,y),["Jardim das Lanternas","Jardim das Saudades","Jardim da Eternidade","Jardim da Nevoa"][i],HORIZONTAL_ALIGNMENT_LEFT,-1,23,Color("#e4b875"))
 
+func _memorial_pumpkin(ctx: CanvasItem,index: int,p: Vector2) -> void:
+    var base:=p+Vector2(-30,24)
+    PUMPKINS.draw_in(ctx,PUMPKINS.memorial_id(floori(float(index)/4.0)),Rect2(base-Vector2(14,27),Vector2(28,27)))
+
+func _border_pumpkins(ctx: CanvasItem) -> void:
+    var i:=0
+    for x in range(180,1400,220):
+        PUMPKINS.draw_in(ctx,PUMPKINS.border_id(i),Rect2(x-21,2220-38,42,38))
+        i+=1
+
 func _draw() -> void:
     if game==null:
         return
@@ -303,7 +316,7 @@ func _draw() -> void:
         if i%3==0:
             _sprite(FLOWERS,p+Vector2(21,27),25.0)
         if i%4==0:
-            _sprite(PUMPKIN,p+Vector2(-30,24),27.0)
+            _memorial_pumpkin(self,i,p)
     for row in range(3):
         var y := 1560.0+row*228.0
         draw_string(ThemeDB.fallback_font,Vector2(125,y-80),"QUADRA "+["C - LANTERNAS","D - SAUDADES","E - ETERNIDADE"][row],HORIZONTAL_ALIGNMENT_LEFT,-1,24,Color("#e4b875"))
@@ -329,8 +342,7 @@ func _draw() -> void:
             draw_circle(p+Vector2(0,-66),5.0,Color("#f5cb74"))
             draw_line(p+Vector2(0,-60),p+Vector2(0,-48),Color("#f5cb74"),2.0)
             draw_string(ThemeDB.fallback_font,p+Vector2(-40,65),"%d/6 PAZADAS" % mini(hits,6),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#f5cb74"))
-    for x in range(180,1400,220):
-        _sprite(PUMPKIN,Vector2(x,2220),38)
+    _border_pumpkins(self)
     if elapsed>=0.0 and frames.size()==5:
         var pose := 0 if elapsed<0.16 else (1 if elapsed<0.32 else (2 if elapsed<0.48 else (3 if elapsed<0.65 else (4 if elapsed<0.84 else 0))))
         var foot := origin.lerp(worker,clampf(elapsed/0.16,0.0,1.0))

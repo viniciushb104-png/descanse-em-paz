@@ -203,3 +203,9 @@ O mapa foi redesenhado para preservar a leitura visual e o enquadramento dos pre
 - Cinco efeitos sonoros próprios, pausa, refúgios e checkpoints por
   ronda. Conquiste Guardião das Lanternas no diário.
 - [Plano de minigames e próximos lotes](docs/MINIGAMES_FUNERARIOS.md).
+
+## Produção completa 20 — Coleção Asas do Medo, Halloween
+- 12 sprites originais de abóboras PNG transparentes, independentes,
+  integrados às decorações, ao Translado e ao Plantão da Meia-Noite.
+- Catálogo e manifesto em [assets/sprites/halloween/pumpkins](assets/sprites/halloween/pumpkins).
+- Pacote de sprites para outros jogos (após publicação): [ZIP do lote 01](https://viniciushb104-png.github.io/descanse-em-paz/downloads/Asas_do_Medo_Aboboras_Halloween_Lote01.zip).

@@ -39,6 +39,7 @@ const PANORAMAS = [
 ]
 const REGION_NAMES := ["Bairro gótico","Centro de Santa Mortalha","Montanhas da Névoa","Castelo das Almas","Floresta dos Esquecidos","Jardim do Último Suspiro"]
 const REGION_SPAN := LENGTH / 6.0
+const PUMPKINS = preload("res://scripts/systems/halloween_pumpkins.gd")
 const ROADSIDE_DIR := "res://assets/roadside/"
 const ROADSIDE_NAMES := ["lamp","tree","pumpkins","fence","mausoleum","house","vegetation","ghost"]
 const ROADSIDE_HD = [
@@ -441,6 +442,13 @@ func _roadside_kind(z: float, slot: int, side: int) -> int:
     var options: Array = REGION_DECOR[_panorama_index(z)]
     return int(options[posmod(slot*3+side*7,options.size())])
 
+func _roadside_texture(kind: int, slot: int, side: int) -> Texture2D:
+    # Mantém o trio aprovado anterior em uma parte das passagens;
+    # alterna com o pacote novo em posições estáveis no mundo.
+    if kind==2 and posmod(slot+side,4)!=0:
+        return PUMPKINS.texture(PUMPKINS.roadside_id(slot,side))
+    return roadside[kind]
+
 func _paint_roadside() -> void:
     if roadside.size()!=ROADSIDE_NAMES.size():
         return
@@ -456,7 +464,7 @@ func _paint_roadside() -> void:
         var perspective := lerpf(0.045,1.0,t)
         for side in [-1,1]:
             var kind := _roadside_kind(z,slot,side)
-            var tex: Texture2D = roadside[kind]
+            var tex: Texture2D = _roadside_texture(kind,slot,side)
             var h: float = ROADSIDE_HEIGHTS[kind]*perspective
             var w := h*float(tex.get_width())/maxf(1.0,float(tex.get_height()))
             # Anchor the inner edge outside the roadway, including broad houses.

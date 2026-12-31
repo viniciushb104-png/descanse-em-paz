@@ -177,6 +177,9 @@ jobs:
       - name: Testar tres rondas de acao, poderes, inimigos e salvamento
         run: XDG_DATA_HOME="$RUNNER_TEMP/test-night-patrol" bash tools/run_smoke.sh res://tests/night_patrol_smoke.gd
 
+      - name: Conferir doze sprites de Halloween, transparência e integração
+        run: XDG_DATA_HOME="$RUNNER_TEMP/test-pumpkin-assets" bash tools/run_smoke.sh res://tests/pumpkin_assets_smoke.gd
+
       - name: Exportar versao Web sem threads
         run: |
           set -euo pipefail
@@ -190,6 +193,9 @@ jobs:
           printf '%s\n' "$GITHUB_SHA" > build/web/version.txt
           grep -F "$VERSION" build/web/index.html
           touch build/web/.nojekyll
+
+      - name: Empacotar sprites reutilizáveis de Halloween
+        run: python3 tools/build_pumpkin_pack.py build/web/downloads/Asas_do_Medo_Aboboras_Halloween_Lote01.zip
 
       - name: Preparar GitHub Pages
         uses: actions/upload-pages-artifact@v3

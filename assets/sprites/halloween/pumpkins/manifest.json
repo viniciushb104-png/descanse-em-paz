@@ -1,0 +1,209 @@
+{
+  "colecao": "Asas do Medo — Halloween, Lote 01",
+  "criador": "Vinicius Diniz / Asas do Medo Games",
+  "formato": "PNG RGBA",
+  "prancha": {
+    "largura": 1448,
+    "altura": 1086,
+    "colunas": 4,
+    "linhas": 3,
+    "celula": [
+      362,
+      362
+    ]
+  },
+  "sprites": [
+    {
+      "id": "classica",
+      "nome": "Abóbora Clássica",
+      "arquivo": "classica.png",
+      "largura": 310,
+      "altura": 310,
+      "ancora": [
+        0.5,
+        1.0
+      ],
+      "uso_sugerido": "decoração, lanterna",
+      "prancha": {
+        "coluna": 0,
+        "linha": 0
+      }
+    },
+    {
+      "id": "sorridente",
+      "nome": "Abóbora Sorridente",
+      "arquivo": "sorridente.png",
+      "largura": 272,
+      "altura": 276,
+      "ancora": [
+        0.5,
+        1.0
+      ],
+      "uso_sugerido": "personagem amigável, item",
+      "prancha": {
+        "coluna": 1,
+        "linha": 0
+      }
+    },
+    {
+      "id": "travessa",
+      "nome": "Abóbora Travessa",
+      "arquivo": "travessa.png",
+      "largura": 281,
+      "altura": 319,
+      "ancora": [
+        0.5,
+        1.0
+      ],
+      "uso_sugerido": "criatura, decoração",
+      "prancha": {
+        "coluna": 2,
+        "linha": 0
+      }
+    },
+    {
+      "id": "carrancuda",
+      "nome": "Abóbora Carrancuda",
+      "arquivo": "carrancuda.png",
+      "largura": 305,
+      "altura": 279,
+      "ancora": [
+        0.5,
+        1.0
+      ],
+      "uso_sugerido": "inimigo, desafio",
+      "prancha": {
+        "coluna": 3,
+        "linha": 0
+      }
+    },
+    {
+      "id": "arcana_roxa",
+      "nome": "Abóbora Arcana",
+      "arquivo": "arcana_roxa.png",
+      "largura": 318,
+      "altura": 314,
+      "ancora": [
+        0.5,
+        1.0
+      ],
+      "uso_sugerido": "item mágico",
+      "prancha": {
+        "coluna": 0,
+        "linha": 1
+      }
+    },
+    {
+      "id": "verde_fantasma",
+      "nome": "Abóbora Verde Fantasma",
+      "arquivo": "verde_fantasma.png",
+      "largura": 307,
+      "altura": 289,
+      "ancora": [
+        0.5,
+        1.0
+      ],
+      "uso_sugerido": "poder sobrenatural",
+      "prancha": {
+        "coluna": 1,
+        "linha": 1
+      }
+    },
+    {
+      "id": "espectral",
+      "nome": "Abóbora Espectral",
+      "arquivo": "espectral.png",
+      "largura": 316,
+      "altura": 304,
+      "ancora": [
+        0.5,
+        1.0
+      ],
+      "uso_sugerido": "fantasma, cenário",
+      "prancha": {
+        "coluna": 2,
+        "linha": 1
+      }
+    },
+    {
+      "id": "obsidiana",
+      "nome": "Abóbora Obsidiana",
+      "arquivo": "obsidiana.png",
+      "largura": 305,
+      "altura": 308,
+      "ancora": [
+        0.5,
+        1.0
+      ],
+      "uso_sugerido": "inimigo especial, prêmio",
+      "prancha": {
+        "coluna": 3,
+        "linha": 1
+      }
+    },
+    {
+      "id": "trio",
+      "nome": "Trio de Abóboras",
+      "arquivo": "trio.png",
+      "largura": 337,
+      "altura": 290,
+      "ancora": [
+        0.5,
+        1.0
+      ],
+      "uso_sugerido": "ornamento de cenário",
+      "prancha": {
+        "coluna": 0,
+        "linha": 2
+      }
+    },
+    {
+      "id": "asas_do_medo",
+      "nome": "Abóbora Asas do Medo",
+      "arquivo": "asas_do_medo.png",
+      "largura": 365,
+      "altura": 267,
+      "ancora": [
+        0.5,
+        1.0
+      ],
+      "uso_sugerido": "emblema alado, item especial",
+      "prancha": {
+        "coluna": 1,
+        "linha": 2
+      }
+    },
+    {
+      "id": "chama_roxa",
+      "nome": "Abóbora de Chama Roxa",
+      "arquivo": "chama_roxa.png",
+      "largura": 298,
+      "altura": 325,
+      "ancora": [
+        0.5,
+        1.0
+      ],
+      "uso_sugerido": "energia mágica",
+      "prancha": {
+        "coluna": 2,
+        "linha": 2
+      }
+    },
+    {
+      "id": "chapeu_de_bruxa",
+      "nome": "Abóbora Bruxinha",
+      "arquivo": "chapeu_de_bruxa.png",
+      "largura": 307,
+      "altura": 301,
+      "ancora": [
+        0.5,
+        1.0
+      ],
+      "uso_sugerido": "personagem, evento",
+      "prancha": {
+        "coluna": 3,
+        "linha": 2
+      }
+    }
+  ]
+}
