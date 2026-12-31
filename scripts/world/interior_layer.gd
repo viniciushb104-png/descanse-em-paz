@@ -378,7 +378,7 @@ func _process(delta: float) -> void:
         var frame := "baltazar_down_0" if int(baltazar_elapsed*2.0)%2 == 0 else "baltazar_down_1"
         office_baltazar.region_rect = MAP_ART.NPC_RECTS[frame]
         office_baltazar.position.y = BALTAZAR_FEET.y-46.5+sin(baltazar_elapsed*2.0)*3.0
-    elif room == "funeraria":
+    elif room == "funeraria" and (not is_instance_valid(room_art) or room_art.architecture()==null):
         amalia_elapsed += delta
         queue_redraw()
     elif room == "chapel":

@@ -168,6 +168,9 @@ jobs:
       - name: Testar hospital, garagem, crematório, Empório e missão O Último Bilhete
         run: XDG_DATA_HOME="$RUNNER_TEMP/test-service-rooms" bash tools/run_smoke.sh res://tests/service_rooms_smoke.gd
 
+      - name: Testar o projeto cultural Portas Abertas e recompensa única
+        run: XDG_DATA_HOME="$RUNNER_TEMP/test-open-day" bash tools/run_smoke.sh res://tests/open_day_smoke.gd
+
       - name: Exportar versao Web sem threads
         run: |
           set -euo pipefail

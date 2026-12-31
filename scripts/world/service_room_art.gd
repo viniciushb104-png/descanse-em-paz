@@ -5,7 +5,12 @@ extends Node2D
 const OCCLUSION = preload("res://scripts/world/chapel_occlusion.gd")
 const COFFIN_ART = preload("res://scripts/world/chapel_coffin_art.gd")
 const URNS = preload("res://scripts/systems/urn_catalog.gd")
+const AMALIA := "res://assets/sprites/madame_amalia/"
+const OPEN_DAY = preload("res://scripts/systems/open_day.gd")
 const CONFIG := {
+    "funeraria":{"folder":"umbra","station":"reception.png","agent":"amalia","agent_path":AMALIA+"front.png","label":"MADAME AMÁLIA","catalog":"office/bookshelf.png","wall_top":0.34},
+    "preparo":{"folder":"preparo","station":"lab_counter.png","agent":"clotilde","label":"DONA CLOTILDE","catalog":"office/cabinet.png","wall_top":0.335},
+    "fiscalizacao":{"folder":"fiscalizacao","station":"inspection_desk.png","agent":"marcela","label":"MARCELA MEIA-NOITE","catalog":"office/bookshelf.png","wall_top":0.335},
     "fornecedor":{"folder":"emporio","agent":"gervasio","label":"GERVÁSIO","catalog":"office/bookshelf.png","wall_top":0.30},
     "hospital":{"folder":"hospital","station":"reception.png","agent":"penelope","label":"DRA. PENÉLOPE","catalog":"office/bookshelf.png","wall_top":0.34},
     "garagem":{"folder":"garage","station":"workbench.png","agent":"arquimedes","label":"ARQUIMEDES","catalog":"maintenance/toolrack.png","wall_top":0.40},
@@ -23,6 +28,9 @@ var customer_label: Label
 var customer_sprite: Sprite2D
 var customer_area: Rect2
 var violeta_holder: Node2D
+var agent_visual: Dictionary = {}
+var agent_pose := "front"
+var elapsed := 0.0
 var last_foot := Vector2(INF,INF)
 
 static func supports(key: String) -> bool:
@@ -47,10 +55,22 @@ static func props(key: String) -> Array[Dictionary]:
     if key=="fornecedor":
         result.append(prop("station",DIR+"office/desk.png",Rect2(190,275,180,35),Vector2(190,108),"ESTOQUE"))
     else:
-        result.append(prop("station",DIR+str(cfg["folder"])+"/"+str(cfg["station"]),Rect2(390,270,180,48),Vector2(200,112),"RECADOS"))
+        var project_room := OPEN_DAY.PEOPLE.has(key)
+        var caption := "PROJETO CULTURAL" if project_room else "RECADOS"
+        var station_size := Vector2(200,135) if project_room else Vector2(200,112)
+        result.append(prop("station",DIR+str(cfg["folder"])+"/"+str(cfg["station"]),Rect2(390,270,180,48),station_size,caption))
     # Acervo aprovado: bancos na recepção, caixa de ferramentas na garagem,
     # armário de registros no crematório. Só as bases impedem a circulação.
     match key:
+        "funeraria":
+            result.append(prop("sofa",DIR+"umbra/sofa.png",Rect2(100,440,195,46),Vector2(206,150)))
+            result.append(prop("roses",DIR+"chapel/flowers_vase.png",Rect2(923,446,45,24),Vector2(68,91)))
+        "preparo":
+            result.append(prop("supplies",DIR+"office/cabinet.png",Rect2(101,437,46,26),Vector2(65,88),"MATERIAIS"))
+            result.append(prop("storage",DIR+"maintenance/shelves.png",Rect2(910,434,120,38),Vector2(145,110),"ACERVO"))
+        "fiscalizacao":
+            result.append(prop("archive",DIR+"office/cabinet.png",Rect2(105,430,63,27),Vector2(80,96),"REGISTROS"))
+            result.append(prop("waiting",DIR+"umbra/sofa.png",Rect2(820,442,195,46),Vector2(206,150)))
         "hospital":
             for x in [112.0,173.0]:
                 result.append(prop("chair_"+str(int(x)),DIR+"chapel/chair.png",Rect2(x-18,442,36,17),Vector2(50,63)))
@@ -66,7 +86,7 @@ static func props(key: String) -> Array[Dictionary]:
             var violet := prop("violeta",STAFF+"violeta/front.png",npc_base(Vector2(570,305)),Vector2(79,108),"SRA. VIOLETA")
             violet["bottom"]=305.0
             result.append(violet)
-    var agent := prop("agent",STAFF+str(cfg["agent"])+"/front.png",npc_base(AGENT_FEET),Vector2(89,104),str(cfg["label"]))
+    var agent := prop("agent",str(cfg.get("agent_path",STAFF+str(cfg["agent"])+"/front.png")),npc_base(AGENT_FEET),Vector2(89,104),str(cfg["label"]))
     agent["bottom"]=AGENT_FEET.y
     result.append(agent)
     var visitor := prop("client",VISITORS+"family_front.png",npc_base(CLIENT_FEET),Vector2(74,91),"VISITANTE")
@@ -133,7 +153,10 @@ func _ready() -> void:
         if spec["id"]=="client":
             customer_sprite=image
             customer_area=area
-        visuals.append({"holder":holder,"sprite":image,"spec":spec,"area":area})
+        var visual: Dictionary={"holder":holder,"sprite":image,"spec":spec,"area":area}
+        visuals.append(visual)
+        if spec["id"]=="agent":
+            agent_visual=visual
     _update_depth(Vector2(INF,INF))
 
 # Três modelos por prateleira, usando a mesma textura dos produtos da revista.
@@ -192,11 +215,55 @@ func set_customer(name_value: String, profile: String) -> void:
         break
     last_foot=Vector2(INF,INF)
 
-func _process(_delta: float) -> void:
+# A Madame conserva todas as seis poses já aprovadas. Os demais agentes
+# têm uma oscilação discreta de repouso, com os pés na mesma base sólida.
+func _animate_agent(delta: float, foot: Vector2) -> void:
+    if agent_visual.is_empty():
+        return
+    elapsed+=delta
+    var sprite: Sprite2D=agent_visual["sprite"]
+    var area: Rect2=agent_visual["area"]
+    if room_key=="funeraria":
+        var pose := "front"
+        var offset := foot-AGENT_FEET
+        if offset.length()<165.0:
+            if absf(offset.x)>absf(offset.y)*1.2:
+                pose="right" if offset.x>0.0 else "left"
+            elif offset.y< -18.0:
+                pose="back"
+            elif offset.length()<95.0:
+                pose="talk" if fmod(elapsed,0.9)<0.45 else "front"
+        if pose=="front" and fmod(elapsed,5.0)>4.65:
+            pose="front_blink"
+        if pose!=agent_pose:
+            var path := AMALIA+pose+".png"
+            if _texture(path)==null:
+                path=AMALIA+"front.png"
+            area=_fit_sprite(sprite,agent_visual["spec"],path)
+            agent_visual["area"]=area
+            agent_pose=pose
+            var label: Label=agent_visual["holder"].get_node("Caption")
+            label.position=Vector2(area.get_center().x-110,area.position.y-21)
+            last_foot=Vector2(INF,INF)
+    elif sprite.texture!=null:
+        # Pequeno movimento de repouso, não altera a posição dos pés.
+        var rise := 1.0 if fmod(elapsed,2.2)>1.1 else 0.0
+        sprite.scale.y=(area.size.y+rise)/sprite.texture.get_height()
+        sprite.position.y=area.get_center().y-rise*0.5
+
+func set_open_day_step(step: int) -> void:
+    if not OPEN_DAY.PEOPLE.has(room_key):
+        return
+    var label := get_node_or_null("station/Caption") as Label
+    if label!=null:
+        label.text="PROJETO CULTURAL" if step<OPEN_DAY.COMPLETE else "PROGRAMA PRONTO"
+
+func _process(delta: float) -> void:
     var player := get_parent().get_parent().get_node_or_null("Player") as Node2D
     if player==null:
         return
     var foot := to_local(player.global_position)
+    _animate_agent(delta,foot)
     if foot!=last_foot:
         _update_depth(foot)
         last_foot=foot

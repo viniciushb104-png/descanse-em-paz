@@ -70,7 +70,7 @@ func _run() -> void:
     var stock: Dictionary=game.rooms.inventory.duplicate(true)
     var cremation: Dictionary=game.rooms.cremation_referral.duplicate(true)
     # Todos os ambientes: arte, geometria compartilhada, caminho, profundidade.
-    for key_value in ["hospital","garagem","crematorio"]:
+    for key_value in ["hospital","garagem","crematorio","funeraria","preparo","fiscalizacao"]:
         var key: String=str(key_value)
         _visit(game,key)
         await process_frame
@@ -108,6 +108,28 @@ func _run() -> void:
         if not game.dialogue_open:
             _fail("Atendimento do agente deixou de funcionar: "+key)
             return
+        if key in ["funeraria","preparo","fiscalizacao"]:
+            var ids: Dictionary={"funeraria":"amalia","preparo":"clotilde","fiscalizacao":"marcela"}
+            if game.dialog_portrait.identity.get("id","")!=ids[key] or game.dialog_portrait.portrait_texture==null:
+                _fail("Atendente do novo interior sem retrato: "+key)
+                return
+            if key=="funeraria":
+                layer._animate_agent(0.0,Vector2(230,343))
+                if layer.agent_visual["sprite"].texture.resource_path!="res://assets/sprites/madame_amalia/left.png":
+                    _fail("Pose original da Madame não foi mantida.")
+                    return
+                layer._animate_agent(0.0,Vector2(360,343))
+                if layer.agent_visual["sprite"].texture.resource_path!="res://assets/sprites/madame_amalia/right.png":
+                    _fail("Madame não olha para a direita.")
+                    return
+                _click_point(game,"magazine_table")
+                if not game.dialogue_open:
+                    _fail("Mesa de revistas da Umbra inacessível.")
+                    return
+            _click_point(game,"open_day_station")
+            if not game.dialogue_open or not game.dialog_body.text.contains("O Dia das Portas Abertas"):
+                _fail("Mesa cultural não abriu: "+key)
+                return
         if key=="garagem":
             _click_point(game,"service_vehicle")
             if not game.dialogue_open or game.dialog_portrait.identity.get("id","")!="arquimedes":
@@ -244,5 +266,5 @@ func _run() -> void:
     game.queue_free()
     await process_frame
     STORE.clear()
-    print("SERVICE ROOMS OK: quatro cenários, 12 urnas, colisões, acessos e missão opcional com persistência e recompensa única.")
+    print("SERVICE ROOMS OK: sete cenários, 12 urnas, colisões, acessos e missão opcional com persistência e recompensa única.")
     quit(0)

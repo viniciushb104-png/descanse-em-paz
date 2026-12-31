@@ -12,6 +12,8 @@ const BURIAL_CASES := [1,5,16]
 const WAKE = preload("res://scripts/systems/wake_ceremony.gd")
 const LAST_TICKET = preload("res://scripts/systems/last_ticket.gd")
 var ticket_step: int = 0
+const OPEN_DAY = preload("res://scripts/systems/open_day.gd")
+var open_day_step: int = 0
 const SERVICE_ART = preload("res://scripts/world/service_room_art.gd")
 const CHAPEL_DECOR = preload("res://scripts/world/chapel_decor.gd")
 var chapel_solids: Array[Rect2] = []
@@ -47,6 +49,7 @@ func inside() -> bool:
 
 func save_state(cfg: ConfigFile) -> void:
     cfg.set_value("save","last_ticket_step",ticket_step)
+    cfg.set_value("save","open_day_step",open_day_step)
     cfg.set_value("save","current_room",room)
     cfg.set_value("save","return_point",return_point)
     cfg.set_value("save","case_index",case_index)
@@ -68,6 +71,7 @@ func save_state(cfg: ConfigFile) -> void:
 
 func load_state(cfg: ConfigFile) -> void:
     ticket_step = clampi(int(cfg.get_value("save","last_ticket_step",0)),0,LAST_TICKET.COMPLETE)
+    open_day_step=clampi(int(cfg.get_value("save","open_day_step",0)),0,OPEN_DAY.COMPLETE)
     room = str(cfg.get_value("save","current_room",""))
     var legacy_archive := room == "biblioteca"
     if legacy_archive:
@@ -121,6 +125,7 @@ func apply_room() -> void:
     game().get_node("InteriorLayer").set_room(room)
     _refresh_chapel_layout()
     service_solids = SERVICE_ART.solid_rects(room)
+    refresh_open_day_station()
     var camera := game().get_node("Player/Camera2D") as Camera2D
     if inside():
         camera.zoom = Vector2.ONE
@@ -245,6 +250,8 @@ func interact(id: String) -> void:
             leave()
         "service_note":
             ticket_menu()
+        "open_day_station":
+            open_day_menu()
         "service_vehicle":
             if room=="garagem":
                 game()._show_character("Arquimedes Ossário","O carro está descansando entre viagens. Podemos fazer um percurso de treino, sem cobrar nem alterar os serviços autorizados.", "motorista",[{"text":"Treinar direção","action":"drive_training"},{"text":"Voltar","action":"close"}])
@@ -285,7 +292,7 @@ func interact(id: String) -> void:
 ## A mesa é livre e usa exclusivamente os recados do álbum de memórias,
 ## sem alterar os casos principais, a fila de sepultamentos ou o estoque.
 func ticket_menu() -> void:
-    if not SERVICE_ART.supports(room):
+    if not LAST_TICKET.PEOPLE.has(room):
         return
     var person: Array=LAST_TICKET.PEOPLE[room]
     var text: String=LAST_TICKET.hint(ticket_step)
@@ -311,7 +318,7 @@ func ticket_menu() -> void:
 func ticket_choice(action: String) -> bool:
     if not action.begins_with("ticket_"):
         return false
-    if not SERVICE_ART.supports(room):
+    if not LAST_TICKET.PEOPLE.has(room):
         return true
     # O estado e o lugar são conferidos mesmo se uma ação antiga reaparecer.
     if room!=LAST_TICKET.expected_room(ticket_step):
@@ -343,6 +350,77 @@ func ticket_choice(action: String) -> bool:
         game()._show("Mural de memórias concluído","Teodoro voltou às conversas da cidade. Recompensa única: R$ %d fictícios e +%d de reputação." % [LAST_TICKET.REWARD,LAST_TICKET.REPUTATION],[{"text":"Fechar","action":"close"}])
         return true
     ticket_menu()
+    return true
+
+## Projeto cultural de Santa Mortalha: uma rota opcional e recompensada uma
+## só vez, com ações validadas pelo estado e pela sala, sem interferir em
+## atendimentos, estoque, licenças ou no bilhete de Teodoro.
+func refresh_open_day_station() -> void:
+    if not OPEN_DAY.PEOPLE.has(room):
+        return
+    var art: Node2D=game().get_node("InteriorLayer").room_art
+    if is_instance_valid(art) and art.has_method("set_open_day_step"):
+        art.set_open_day_step(open_day_step)
+
+func open_day_menu() -> void:
+    if not OPEN_DAY.PEOPLE.has(room):
+        return
+    var person: Array=OPEN_DAY.PEOPLE[room]
+    var words: String=OPEN_DAY.hint(open_day_step)
+    var opts: Array=[{"text":"Voltar","action":"close"}]
+    if room==OPEN_DAY.expected_room(open_day_step):
+        match open_day_step:
+            0:
+                words="Santa Mortalha merece um dia de portas abertas! Quero uma exposição gratuita sobre as nossas histórias, na recepção da Umbra: maquetes, livros e lembranças do bairro. Ajude-me a reunir um programa com Clotilde e Marcela. Não vamos vender nada nem interromper o expediente. Baltazar já está passando mal com a palavra gratuita!"
+                opts.push_front({"text":"Ajudar a organizar a exposição","action":"open_day_accept"})
+            1,2:
+                var clue: Dictionary=OPEN_DAY.CLUES[open_day_step]
+                words=str(clue["body"])
+                var answers: Array=clue["options"]
+                for i in range(answers.size()-1,-1,-1):
+                    opts.push_front({"text":str(answers[i]),"action":"open_day_pick_%d_%d" % [open_day_step,i]})
+            3:
+                words="Maquetes, leituras, mural e um percurso livre de obstáculos: gostei! O programa está pronto. O evento será uma pequena homenagem às pessoas que fizeram Santa Mortalha crescer."
+                opts.push_front({"text":"Entregar o programa da exposição","action":"open_day_finish"})
+    elif open_day_step==OPEN_DAY.COMPLETE:
+        words="Programa concluído: maquetes e painéis fictícios, leitura e mural comunitário no salão público. Entrada gratuita, sem interromper os atendimentos. Obrigada pela colaboração!"
+    game()._show_character(str(person[0]),OPEN_DAY.TITLE+"\n\n"+words,str(person[1]),opts)
+
+func open_day_choice(action: String) -> bool:
+    if not action.begins_with("open_day_"):
+        return false
+    if not OPEN_DAY.PEOPLE.has(room):
+        return true
+    if room!=OPEN_DAY.expected_room(open_day_step):
+        open_day_menu()
+        return true
+    if action=="open_day_accept" and open_day_step==0:
+        open_day_step=1
+        game()._save_game()
+        open_day_menu()
+        return true
+    if action.begins_with("open_day_pick_") and open_day_step in [1,2]:
+        var args:=action.trim_prefix("open_day_pick_").split("_")
+        if args.size()!=2 or not args[0].is_valid_int() or not args[1].is_valid_int() or int(args[0])!=open_day_step:
+            return true
+        if not OPEN_DAY.correct(open_day_step,int(args[1])):
+            game()._show("Vamos rever o programa","O objetivo é uma visita cultural e acolhedora, sem exposição de dados pessoais nem áreas reservadas. Tente outra opção. Nada foi perdido.",[{"text":"Rever o plano","action":"open_day_reopen"},{"text":"Voltar","action":"close"}])
+            return true
+        var clue: Dictionary=OPEN_DAY.CLUES[open_day_step]
+        open_day_step+=1
+        game()._save_game()
+        var person: Array=OPEN_DAY.PEOPLE[room]
+        game()._show_character(str(person[0]),str(clue["reply"]),str(person[1]),[{"text":"Continuar o projeto","action":"close"}])
+        return true
+    if action=="open_day_finish" and open_day_step==3:
+        open_day_step=OPEN_DAY.COMPLETE
+        game().money+=OPEN_DAY.REWARD
+        game().reputation=mini(100,game().reputation+OPEN_DAY.REPUTATION)
+        refresh_open_day_station()
+        game()._save_game()
+        game()._show("Programa das Portas Abertas concluído","A cidade tem uma nova exposição planejada. Recompensa única: R$ %d fictícios e +%d de reputação." % [OPEN_DAY.REWARD,OPEN_DAY.REPUTATION],[{"text":"Fechar","action":"close"}])
+        return true
+    open_day_menu()
     return true
 
 func show_board() -> void:
@@ -1035,7 +1113,7 @@ func reject_case() -> void:
     show_case()
 
 func handle_choice(action: String) -> bool:
-    if ticket_choice(action):
+    if ticket_choice(action) or open_day_choice(action):
         return true
     if action.begins_with("cremation_pick_"):
         var choice := action.trim_prefix("cremation_pick_")

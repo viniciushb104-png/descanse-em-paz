@@ -171,3 +171,15 @@ O mapa foi redesenhado para preservar a leitura visual e o enquadramento dos pre
 - Apresentação, entrega, orçamento e contracapa de *Memórias que Permanecem*
   ilustradas sem valores impressos; a capa original continua aguardando
   instalação. Veja os detalhes e ressalvas em `docs/PRODUCAO_COMPLETA.md`.
+
+## Produção completa 17 — Santa Mortalha de portas abertas
+- Novos interiores da Casa Funerária Umbra, Sala de Conservação e Posto de
+  Fiscalização: arquitetura exclusiva, móveis, retratos e colisões.
+- Madame Amália mantém suas seis poses originais; Dona Clotilde e Marcela
+  Meia-Noite recebem sprites e retratos próprios.
+- Missão opcional **O Dia das Portas Abertas**: planeje a exposição cultural
+  em três ambientes, acompanhe o diário e receba a recompensa única de
+  R$ 150 fictícios e +3 reputação. Progresso preservado pelo salvamento.
+- 29 scripts de teste na CI, incluindo proteção do estoque, campanha,
+  revista, circulação e das outras missões. Detalhes em
+  `docs/PRODUCAO_COMPLETA.md`.

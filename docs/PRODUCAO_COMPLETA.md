@@ -219,3 +219,45 @@ A importação e `tools/check_resources.py` também passaram.
 Validação local: **28/28** testes aprovados em Godot 4.8, com dados isolados,
 incluindo recursos do gato extraídos tal como na CI. Importação sem erros
 de script, verificador de referências aprovado e `git diff --check` limpo.
+
+## Entrega 17 — Três interiores e O Dia das Portas Abertas
+
+- O lote 16 foi confirmado como publicado com sucesso no GitHub Pages.
+- Onze artes originais novas: três arquiteturas WebP de 1152×648, quatro
+  móveis PNG transparentes (recepção Umbra, sofá, bancada de conservação
+  e balcão fiscal), sprites frontais e retratos individuais de Clotilde
+  e Marcela. As duas personagens seguem os motivos, cores e profissões
+  documentados; são novas interpretações visuais a validar com o autor.
+- O sistema modular de interiores agora abrange sete salas. Umbra, Sala
+  de Conservação e Posto passam a usar cenários próprios, móveis com
+  bases sólidas e profundidade dinâmica, retratos e visitantes. Os pontos
+  de acesso aos casos, catálogo, atendente, saída e mesa de revistas
+  permanecem no mesmo lugar. A estação cultural tem seu próprio ponto.
+- Madame Amália conserva as seis poses originais (frente, costas,
+  esquerda, direita, conversa e piscar), com atualização de textura no
+  nó de profundidade. Atendentes dos ambientes modulares têm um pequeno
+  movimento de repouso sem deslocar os pés. Não são ciclos de caminhada.
+- O novo projeto cultural opcional **O Dia das Portas Abertas** conecta
+  Umbra, Sala de Conservação e Posto de Fiscalização. Amália planeja a
+  exposição, Clotilde propõe material fictício não sensível e Marcela
+  organiza o percurso público. Retorno à Umbra entrega o programa.
+  Recompensa fictícia única: R$ 150 e +3 de reputação; sem alteração de
+  estoque, campanhas, autorização de cremação ou bilhete de Teodoro.
+- Progresso consultável no diário, save retrocompatível com
+  `open_day_step` padrão 0, conclusão e prêmio persistidos juntos.
+  A mesa muda para "PROGRAMA PRONTO" quando concluído. A exposição é um
+  projeto narrativo planejado, não um evento populado por visitantes.
+- O Último Bilhete valida explicitamente seus três locais, sem confundir
+  outros interiores agora suportados; ações fora de lugar são rejeitadas.
+- O acesso de Amália a ambas as revistas e a função original da
+  fiscalização/conservação foram preservados. A capa anterior da revista
+  de urnas ainda não foi localizada e não foi substituída.
+- Testes: os **29/29** scripts de teste passaram em Godot 4.8 local,
+  com XDG_DATA_HOME isolado, incluindo novo `open_day_smoke.gd`
+  na CI e teste ampliado dos sete ambientes. Importação, referências e
+  diff sem erros. Composições técnicas das três cenas foram verificadas
+  com as posições e encaixes definidos; não são capturas do jogo Web/Android.
+- Próximo lote: ampliar as animações com frames próprios dos atendentes;
+  aprimorar Arquivo Legal, escritório, oficina e integração dos clientes;
+  transformar projetos culturais em atividades jogáveis e continuar
+  amadurecendo a versão Android.
