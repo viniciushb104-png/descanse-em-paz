@@ -6,6 +6,8 @@ const MOTION=preload("res://scripts/systems/pumpkin_motion.gd")
 const FLOWERS=preload("res://assets/props/municipal/flowerbed.png")
 const FOUNTAIN=preload("res://assets/props/municipal/fountain.png")
 const TOOL_NAMES := ["Vassoura","Regador","Chamado mágico"]
+const GARDEN_LESSONS=["Caminhos limpos ajudam na circulação das famílias.","O cuidado com as flores valoriza os espaços de homenagem.","Manter áreas acolhedoras demonstra respeito à memória das pessoas."]
+var tool_buttons: Array[Button]=[]
 const RANGE := 67.0
 var leaves: Array[Vector2]=[]
 var beds: Array[Vector2]=[]
@@ -32,6 +34,15 @@ func setup(saved: Dictionary = {}) -> void:
     for i in _valid_indices(saved.get("returned",[]),creatures.size()):
         creatures[i]["state"]="home"
         creatures[i]["pos"]=_home_pos(i)
+    var return_positions: Variant=saved.get("return_positions",{})
+    for i in _valid_indices(saved.get("returning",[]),creatures.size()):
+        if creatures[i]["state"]=="home": continue
+        creatures[i]["state"]="return"
+        if return_positions is Dictionary:
+            var raw: Variant=return_positions.get(str(i),[])
+            if raw is Array and raw.size()==2 and (raw[0] is float or raw[0] is int) and (raw[1] is float or raw[1] is int):
+                var p:=Vector2(float(raw[0]),float(raw[1]))
+                if p.is_finite() and can_stand(p,9.0): creatures[i]["pos"]=p
     var pos: Variant=saved.get("pos",[])
     if pos is Array and pos.size()==2 and (pos[0] is float or pos[0] is int) and (pos[1] is float or pos[1] is int):
         var p:=Vector2(float(pos[0]),float(pos[1]))
@@ -47,9 +58,15 @@ func _valid_indices(value: Variant,count: int) -> Array[int]:
 
 func snapshot() -> Dictionary:
     var returned: Array[int]=[]
+    var returning: Array[int]=[]
+    var return_positions: Dictionary={}
     for i in range(creatures.size()):
         if creatures[i]["state"]=="home": returned.append(i)
-    return {"level":level,"swept":swept.duplicate(),"watered":watered.duplicate(),"returned":returned,"water":water,"tool":tool,"pos":[position_in_map.x,position_in_map.y]}
+        elif creatures[i]["state"]=="return":
+            returning.append(i)
+            var p: Vector2=creatures[i]["pos"]
+            return_positions[str(i)]=[p.x,p.y]
+    return {"returning":returning,"return_positions":return_positions,"level":level,"swept":swept.duplicate(),"watered":watered.duplicate(),"returned":returned,"water":water,"tool":tool,"pos":[position_in_map.x,position_in_map.y]}
 
 func _load_level() -> void:
     rows=GARDEN.LEVELS[level]["rows"]
@@ -125,6 +142,21 @@ func _ready() -> void:
     for b in [dash_button,pulse_button,action_button]:
         b.focus_mode=Control.FOCUS_NONE
         side.add_child(b)
+    dash_button.hide()
+    var tool_row:=HBoxContainer.new()
+    tool_row.add_theme_constant_override("separation",4)
+    side.add_child(tool_row)
+    side.move_child(tool_row,pulse_button.get_index())
+    for i in range(3):
+        var b:=UI.button(str(i+1),14,44)
+        b.icon=ART.TOOLS[i]
+        b.expand_icon=true
+        b.add_theme_constant_override("icon_max_width",26)
+        b.tooltip_text=TOOL_NAMES[i]
+        b.focus_mode=Control.FOCUS_NONE
+        tool_row.add_child(b)
+        tool_buttons.append(b)
+        b.pressed.connect(select_tool.bind(i))
     dash_button.pressed.connect(dash)
     pulse_button.pressed.connect(pulse)
     action_button.pressed.connect(action)
@@ -150,15 +182,25 @@ func _input(event: InputEvent) -> void:
     if not ended and event is InputEventKey and event.pressed and not event.echo:
         var k: int=event.physical_keycode if event.physical_keycode!=0 else event.keycode
         if k in [KEY_1,KEY_2,KEY_3]:
-            if state=="playing": tool=k-KEY_1; _refresh()
+            select_tool(k-KEY_1)
             get_viewport().set_input_as_handled()
             return
+    if not ended and state=="playing" and event is InputEventScreenTouch and event.pressed:
+        for i in range(tool_buttons.size()):
+            if tool_buttons[i].get_global_rect().has_point(event.position):
+                select_tool(i)
+                get_viewport().set_input_as_handled()
+                return
     super._input(event)
+
+func select_tool(index: int) -> void:
+    if state=="playing" and index>=0 and index<TOOL_NAMES.size():
+        tool=index
+        _refresh()
 
 func dash() -> void:
     if state=="playing":
-        tool=(tool+1)%3
-        _refresh()
+        select_tool((tool+1)%3)
 
 func _nearest(points: Array[Vector2],done: Array[int]) -> int:
     var best:=-1
@@ -187,41 +229,51 @@ func _message(value: String) -> void:
     notice_time=2.5
     _refresh()
 
-func pulse() -> void:
-    if state!="playing" or fx>0.0: return
-    var target:=-1
-    fx_center=position_in_map
+## A indicação visual usa a mesma decisão que a interação real.
+func current_target() -> Dictionary:
     match tool:
         0:
-            target=_nearest(leaves,swept)
-            if target<0: _message("Aproxime-se de um monte de folhas."); return
-            swept.append(target)
-            fx_center=leaves[target]
-            _message("Caminho livre! +1 área varrida.")
+            var i:=_nearest(leaves,swept)
+            if i>=0: return {"kind":"leaf","index":i,"pos":leaves[i],"action":"Varrer"}
         1:
-            target=_nearest(beds,watered)
-            if position_in_map.distance_to(fountain)<=RANGE and has_line(position_in_map,fountain) and (target<0 or position_in_map.distance_to(fountain)<position_in_map.distance_to(beds[target])):
-                water=2
-                fx_center=fountain
-                _message("Regador cheio!")
-            else:
-                if target<0: _message("Aproxime-se de flores secas ou da fonte."); return
-                if water<=0: _message("Regador vazio. Volte à fonte azul."); return
-                watered.append(target)
-                water-=1
-                fx_center=beds[target]
-                _message("As flores recuperaram a cor!")
+            var i:=_nearest(beds,watered)
+            var d:=position_in_map.distance_to(fountain)
+            if d<=RANGE and has_line(position_in_map,fountain) and (i<0 or d<position_in_map.distance_to(beds[i])):
+                return {"kind":"fountain","pos":fountain,"action":"Encher"}
+            if i>=0 and water>0: return {"kind":"bed","index":i,"pos":beds[i],"action":"Regar"}
         2:
             var nearest:=RANGE
+            var index:=-1
             for i in range(creatures.size()):
                 var c:=creatures[i]
                 var p: Vector2=c["pos"]
-                var d:=position_in_map.distance_to(p)
-                if c["state"]=="wild" and d<=nearest and has_line(position_in_map,p):
-                    target=i; nearest=d
-            if target<0: _message("Chegue perto de uma abóbora que ainda está passeando."); return
-            creatures[target]["state"]="return"
-            fx_center=creatures[target]["pos"]
+                var distance:=position_in_map.distance_to(p)
+                if c["state"]=="wild" and distance<=nearest and has_line(position_in_map,p):
+                    index=i
+                    nearest=distance
+            if index>=0: return {"kind":"creature","index":index,"pos":creatures[index]["pos"],"action":"Convidar"}
+    return {}
+
+func pulse() -> void:
+    if state!="playing" or fx>0.0: return
+    var target:=current_target()
+    if target.is_empty():
+        _message(["Aproxime-se de um monte de folhas.","Regador vazio. Volte à fonte azul." if water==0 else "Aproxime-se de flores secas ou da fonte.","Chegue perto de uma abóbora que ainda está passeando."][tool])
+        return
+    fx_center=target["pos"]
+    match target["kind"]:
+        "leaf":
+            swept.append(target["index"])
+            _message("Caminho livre! +1 área varrida.")
+        "fountain":
+            water=2
+            _message("Regador cheio!")
+        "bed":
+            watered.append(target["index"])
+            water-=1
+            _message("As flores recuperaram a cor!")
+        "creature":
+            creatures[target["index"]]["state"]="return"
             _message("Ela aceitou o convite! Voltando pelo jardim.")
     fx=0.38
     fx_tool=tool
@@ -313,8 +365,13 @@ func _refresh() -> void:
     phase_label.text="QUADRA %d/%d   •   Folhas %d/%d\nFlores %d/%d   •   Abóboras %d/%d" % [level+1,GARDEN.LEVELS.size(),swept.size(),leaves.size(),watered.size(),beds.size(),home_count(),creatures.size()]
     powers_label.text="Ferramenta: "+TOOL_NAMES[tool]+"\nÁgua: "+("● ".repeat(water)+"○ ".repeat(2-water))
     dash_button.disabled=state!="playing"
-    pulse_button.disabled=state!="playing"
-    pulse_button.text="Usar "+TOOL_NAMES[tool]+" · Espaço"
+    var target:=current_target()
+    pulse_button.disabled=state!="playing" or fx>0.0
+    pulse_button.text=str(target.get("action","Usar"))+" · Espaço"
+    for i in range(tool_buttons.size()):
+        tool_buttons[i].disabled=state!="playing"
+        tool_buttons[i].add_theme_stylebox_override("normal",UI.style(Color("#514057") if i==tool else UI.PANEL,UI.GOLD if i==tool else UI.MUTED,5))
+        tool_buttons[i].modulate=Color.WHITE if i==tool else Color("#a99eaf")
     match state:
         "ready":
             action_button.text="Começar quadra"
@@ -327,7 +384,7 @@ func _refresh() -> void:
             status.text="Portão aberto: alcance a saída dourada!" if all_done() else (notice if notice_time>0 else "Vassoura: folhas. Regador: flores/fonte. Chamado mágico: abóboras.")
         "won":
             action_button.text="Concluir jornada" if level==GARDEN.LEVELS.size()-1 else "Próxima quadra"
-            status.text="Quadra pronta para receber visitantes. Obrigado pelo cuidado!"
+            status.text="Quadra pronta! "+GARDEN_LESSONS[level]
     board.queue_redraw()
 
 func _paint() -> void:
@@ -352,9 +409,7 @@ func _paint() -> void:
         if i in swept:
             board.draw_circle(p,4.0,Color("#bed99e"))
         else:
-            for j in range(8):
-                var q:=p+Vector2.from_angle(float(j)*2.4)*float(3+j*2)
-                board.draw_colored_polygon(PackedVector2Array([q+Vector2(-7,0),q+Vector2(0,-5),q+Vector2(7,0),q+Vector2(0,5)]),Color("#d09a50") if j%2==0 else Color("#ad7444"))
+            ART.sprite(board,ART.LEAVES,Rect2(p-Vector2(18,16),Vector2(36,30)))
     for i in range(beds.size()):
         var p:=beds[i]
         board.draw_circle(p,20.0,Color("#4b3e3b"))
@@ -365,10 +420,7 @@ func _paint() -> void:
     for i in range(3):
         PUMPKINS.draw_in(board,["classica","sorridente","trio"][i],Rect2(patch+Vector2(-23+i*15,3),Vector2(18,20)))
     objects.append({"kind":"water","pos":fountain})
-    var gate_color:=Color("#ffdb83") if all_done() else Color("#858c96")
-    board.draw_rect(Rect2(gate-Vector2(19,20),Vector2(38,40)),Color("#302b3b"))
-    board.draw_rect(Rect2(gate-Vector2(19,20),Vector2(38,40)),gate_color,false,3)
-    for j in range(3): board.draw_line(gate+Vector2(-10+j*10,-16),gate+Vector2(-10+j*10,16),gate_color,2)
+    ART.gate(board,gate,all_done())
     if all_done(): _glow(gate,46,Color(1,0.78,0.35,0.08))
     for c in creatures: objects.append({"kind":"creature","pos":c["pos"],"data":c})
     objects.append({"kind":"player","pos":position_in_map})
@@ -380,7 +432,7 @@ func _paint() -> void:
             "T": board.draw_texture_rect(TREE,Rect2(p-Vector2(32,58),Vector2(64,70)),false,Color("#a8b49c"))
             "water": board.draw_texture_rect(FOUNTAIN,PROPS.fit(FOUNTAIN,Rect2(p-Vector2(22,29),Vector2(44,42))),false)
             "flower":
-                board.draw_texture_rect(FLOWERS,PROPS.fit(FLOWERS,Rect2(p-Vector2(19,23),Vector2(38,33))),false,Color.WHITE if item["wet"] else Color("#91765b"))
+                ART.sprite(board,FLOWERS if item["wet"] else ART.DRY_BED,Rect2(p-Vector2(21,25),Vector2(42,36)))
             "creature":
                 var c: Dictionary=item["data"]
                 var id: String={"j":"travessa","v":"asas_do_medo","m":"arcana_roxa"}[c["kind"]]
@@ -391,18 +443,12 @@ func _paint() -> void:
                     if c["kind"]=="v": pose="magia"
                 MOTION.draw_at(board,id,p+Vector2(0,4),40,pose,clock+p.x*0.01)
             "player": _paint_player(p)
-    # Sinal visual da ferramenta, além do nome no painel.
-    var hand:=position_in_map+Vector2(19,-16)
-    if tool==0:
-        board.draw_line(hand+Vector2(-4,-9),hand+Vector2(4,11),Color("#9e714d"),3,true)
-        board.draw_colored_polygon(PackedVector2Array([hand+Vector2(0,7),hand+Vector2(8,5),hand+Vector2(13,16),hand+Vector2(5,19)]),Color("#e5ba72"))
-    elif tool==1:
-        board.draw_rect(Rect2(hand-Vector2(7,4),Vector2(13,10)),Color("#77bfc2"))
-        board.draw_arc(hand-Vector2(4,2),7,PI*0.7,PI*1.7,15,Color("#9ee8e6"),2,true)
-        board.draw_line(hand+Vector2(5,2),hand+Vector2(13,-4),Color("#77bfc2"),3,true)
-    else:
-        board.draw_line(hand+Vector2(-6,10),hand+Vector2(7,-9),Color("#a37bdb"),3,true)
-        board.draw_circle(hand+Vector2(7,-9),4,Color("#e9c6ff"))
+    var hand:=position_in_map+Vector2(19,-16+sin(clock*8.0)*2.0)
+    ART.sprite(board,ART.TOOLS[tool],Rect2(hand-Vector2(10,12),Vector2(24,27)))
+    var target:=current_target()
+    if state=="playing" and not target.is_empty() and fx<=0.0:
+        ART.target(board,target["pos"],clock,Color("#ffe5a0"))
+    _paint_touch_target()
     if fx>0:
         var color: Color=[Color("#e7b878"),Color("#9de9f1"),Color("#dab5ff")][fx_tool]
         var r:=lerpf(12,48,1-fx/0.38)

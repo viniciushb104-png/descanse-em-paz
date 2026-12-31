@@ -3,6 +3,10 @@ signal finished(success: bool, score: int)
 signal phase_saved(next_phase: int)
 const TITLES = ["O Despertar dos Esquecidos","O Bosque das Lápides Perdidas","As Catacumbas do Silêncio","O Arquivo Assombrado","A Torre das Últimas Horas","Enfim, Descanse em Paz"]
 const LESSONS = ["Identifique a quadra e o jazigo antes de qualquer serviço.","Mantenha acessos livres e caminhos conservados.","Confira a identificação de cada espaço funerário.","Registros permitem localizar e conferir informações.","Planeje a manutenção e a segurança da equipe.","Identificação e respeito à memória orientam o atendimento."]
+const UI=preload("res://scripts/minigames/practice_ui.gd")
+const ART=preload("res://scripts/minigames/adventure_art.gd")
+const JUMP_BUFFER=0.14
+const COYOTE=0.11
 const VIEW = Vector2(800,300)
 const TILES_ATLAS = preload("res://assets/minigames/ghost/tiles/tiles_atlas.png")
 const TILE_NAMES = ["ground","brick","moss","ledge","floating","grave","cross","tree","flowers","gate"]
@@ -31,6 +35,8 @@ var vel := Vector2.ZERO
 var grounded := false
 var float_left := 0.0
 var jump_request := false
+var jump_buffer := 0.0
+var coyote := 0.0
 var left := false
 var right := false
 var jump_held := false
@@ -48,27 +54,21 @@ var board: Control
 var hud: Label
 var message: Label
 var next_button: Button
+var pause_button: Button
+var phase_complete := false
 var paused := false
 var ended := false
 var goal_x := 1800.0
 func setup(saved_phase: int = 0) -> void:
     phase = clampi(saved_phase,0,5)
 func _ready() -> void:
-    set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    var bg := ColorRect.new()
-    bg.color=Color("#20152d")
-    add_child(bg)
-    bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    var layout := VBoxContainer.new()
-    add_child(layout)
-    layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    hud=Label.new()
+    var layout:=UI.layout(self)
+    hud=UI.label("",20,UI.GOLD)
     hud.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-    hud.add_theme_font_size_override("font_size",18)
     layout.add_child(hud)
-    message=Label.new()
-    message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+    message=UI.label("",16,UI.PAPER)
     message.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+    message.custom_minimum_size.y=42
     layout.add_child(message)
     board=Control.new()
     board.clip_contents=true
@@ -83,8 +83,7 @@ func _ready() -> void:
     var bar := HBoxContainer.new()
     layout.add_child(bar)
     for item in [["left","Esquerda"],["right","Direita"],["run","Correr"],["jump","Pular / flutuar"]]:
-        var b := Button.new()
-        b.text=item[1]
+        var b := UI.button(str(item[1]),16,52)
         b.focus_mode=Control.FOCUS_NONE
         b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
         b.custom_minimum_size=Vector2(0,52)
@@ -92,13 +91,17 @@ func _ready() -> void:
         controls[item[0]]=b
         b.button_down.connect(_hold.bind(str(item[0]),true))
         b.button_up.connect(_hold.bind(str(item[0]),false))
-    next_button=Button.new()
-    next_button.text="Continuar aventura"
-    layout.add_child(next_button)
+    pause_button=UI.button("Pausar · P",16,52)
+    pause_button.focus_mode=Control.FOCUS_NONE
+    bar.add_child(pause_button)
+    pause_button.pressed.connect(_toggle_pause)
+    next_button=UI.button("Continuar aventura",16,52)
+    next_button.focus_mode=Control.FOCUS_NONE
+    bar.add_child(next_button)
     next_button.pressed.connect(_advance)
-    var exit := Button.new()
-    exit.text="Voltar ao cemitério"
-    layout.add_child(exit)
+    var exit:=UI.button("Sair",16,52)
+    exit.focus_mode=Control.FOCUS_NONE
+    bar.add_child(exit)
     exit.pressed.connect(func(): _finish(false))
     _load_phase()
 func _hold(key: String, pressed: bool) -> void:
@@ -110,36 +113,66 @@ func _hold(key: String, pressed: bool) -> void:
             jump_held=pressed
             if pressed:
                 jump_request=true
+func _clear_input() -> void:
+    touches.clear()
+    left=false
+    right=false
+    run_held=false
+    jump_held=false
+    jump_request=false
+    jump_buffer=0.0
+    coyote=0.0
+
+func _control_at(point: Vector2) -> String:
+    for key in controls:
+        if controls[key].get_global_rect().has_point(point):
+            return str(key)
+    return ""
+
+func _toggle_pause() -> void:
+    if phase_complete or ended: return
+    paused=not paused
+    _clear_input()
+    pause_button.text="Retomar · P" if paused else "Pausar · P"
+    message.text="Aventura pausada." if paused else "Recupere as memórias e alcance o portão. "+LESSONS[phase]
+    _refresh()
+
 func _input(event: InputEvent) -> void:
-    if ended:
-        return
+    if ended or not is_instance_valid(board): return
     if event is InputEventScreenTouch:
-        if event.pressed:
-            if paused:
-                return
-            for key in controls:
-                var b: Button=controls[key]
-                if b.get_global_rect().has_point(event.position):
-                    touches[event.index]=key
-                    _hold(str(key),true)
-                    get_viewport().set_input_as_handled()
-                    return
-        elif touches.has(event.index):
+        if event.pressed and not paused:
+            var key:=_control_at(event.position)
+            if not key.is_empty():
+                touches[event.index]=key
+                _hold(key,true)
+                get_viewport().set_input_as_handled()
+        elif not event.pressed and touches.has(event.index):
             var key: String=touches[event.index]
             touches.erase(event.index)
-            if not touches.values().has(key):
-                _hold(key,false)
+            if not touches.values().has(key): _hold(key,false)
             get_viewport().set_input_as_handled()
-    elif not paused and event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_SPACE:
-        jump_request=true
+    elif event is InputEventScreenDrag and touches.has(event.index):
+        var old: String=touches[event.index]
+        var key:=_control_at(event.position)
+        if key!=old:
+            touches[event.index]=key
+            if not touches.values().has(old): _hold(old,false)
+            if not key.is_empty(): _hold(key,true)
+        get_viewport().set_input_as_handled()
+    elif event is InputEventKey and event.pressed and not event.echo:
+        var key: int=event.physical_keycode if event.physical_keycode!=0 else event.keycode
+        if key in [KEY_P,KEY_ESCAPE]:
+            _toggle_pause()
+            get_viewport().set_input_as_handled()
+        elif not paused and key in [KEY_SPACE,KEY_W,KEY_UP]:
+            jump_request=true
+            get_viewport().set_input_as_handled()
+
 func _notification(what: int) -> void:
     if what==NOTIFICATION_APPLICATION_FOCUS_OUT or what==NOTIFICATION_APPLICATION_PAUSED:
-        touches.clear()
-        left=false
-        right=false
-        run_held=false
-        jump_held=false
-        jump_request=false
+        _clear_input()
+        if is_instance_valid(pause_button) and not paused and not ended: _toggle_pause()
+
 func _load_phase() -> void:
     hp=3
     defeat_timer=0.0
@@ -157,12 +190,10 @@ func _load_phase() -> void:
     camera_x=0.0
     elapsed=0.0
     paused=false
-    touches.clear()
-    left=false
-    right=false
-    run_held=false
-    jump_held=false
-    jump_request=false
+    phase_complete=false
+    _clear_input()
+    pause_button.visible=true
+    pause_button.text="Pausar · P"
     next_button.visible=false
     goal_x=1760.0+phase*120.0
     platforms.append(Rect2(0,240,210,60))
@@ -182,11 +213,13 @@ func _load_phase() -> void:
     message.text="Baltazar: Recupere todos os fragmentos e siga até o portão. "+LESSONS[phase]
     _refresh()
 func _refresh() -> void:
-    hud.text="HD | Fase %d/6 — %s | Vida %d/3 | Memórias %d/%d" % [phase+1,TITLES[phase],hp,collected.size(),fragments.size()]
+    hud.text="Fase %d/6 — %s | Coragem %d/3 | Memórias %d/%d" % [phase+1,TITLES[phase],hp,collected.size(),fragments.size()]
     board.queue_redraw()
 func _damage() -> void:
     if invulnerable>0.0:
         return
+    jump_buffer=0.0
+    coyote=0.0
     hp-=1
     deaths+=1
     invulnerable=1.2
@@ -194,12 +227,14 @@ func _damage() -> void:
     grounded=true
     float_left=0.0
     vel=Vector2.ZERO
+    message.text="Volte pela lanterna. Use o pulo e a flutuação para atravessar os vãos."
     if hp<=0:
         defeat_timer=0.72
         message.text="Baltazar: Até os fantasmas merecem outra chance!"
 func _physics_process(delta: float) -> void:
     if ended or paused or not is_instance_valid(board):
         return
+    delta=clampf(delta,0.0,0.05)
     elapsed+=delta
     if defeat_timer>0.0:
         defeat_timer=maxf(0.0,defeat_timer-delta)
@@ -214,7 +249,11 @@ func _physics_process(delta: float) -> void:
         facing_left=direction<0
     var running:=run_held or Input.is_physical_key_pressed(KEY_SHIFT)
     vel.x=move_toward(vel.x,float(direction)*(250.0 if running else 170.0),950.0*delta)
-    if grounded and jump_request:
+    jump_buffer=JUMP_BUFFER if jump_request else maxf(0.0,jump_buffer-delta)
+    coyote=COYOTE if grounded else maxf(0.0,coyote-delta)
+    if jump_buffer>0.0 and (grounded or coyote>0.0):
+        jump_buffer=0.0
+        coyote=0.0
         vel.y=-365.0
         grounded=false
         float_left=0.65
@@ -243,6 +282,7 @@ func _physics_process(delta: float) -> void:
     for i in range(fragments.size()):
         if not i in collected and (pos-Vector2(0,15)).distance_to(fragments[i])<25.0:
             collected.append(i)
+            message.text="Memória recuperada! %d/%d. "%[collected.size(),fragments.size()]+LESSONS[phase]
     for i in range(enemies.size()):
         var enemy:=_enemy_position(i)
         if (pos-Vector2(0,12)).distance_to(enemy)<23.0:
@@ -255,17 +295,20 @@ func _physics_process(delta: float) -> void:
     if pos.x>=goal_x and grounded:
         if collected.size()==fragments.size():
             paused=true
+            phase_complete=true
+            _clear_input()
+            pause_button.visible=false
             phase_saved.emit(mini(5,phase+1))
             message.text=LESSONS[phase]+" — Fase concluída!"
             next_button.visible=true
             next_button.text="Finalizar aventura" if phase==5 else "Próxima fase"
         else:
-            message.text="Ainda faltam fragmentos. Volte e procure!"
+            message.text="Faltam %d memórias. Volte à esquerda até encontrar os cristais dourados."%(fragments.size()-collected.size())
     _refresh()
 func _enemy_position(i: int) -> Vector2:
     return enemies[i]+Vector2(sin(elapsed*2.0+float(i))*22.0,0)
 func _advance() -> void:
-    if not paused:
+    if not phase_complete:
         return
     if phase==5:
         _finish(true)
@@ -276,18 +319,18 @@ func _finish(success: bool) -> void:
     if ended:
         return
     ended=true
+    _clear_input()
     finished.emit(success,clampi(100-deaths*5,0,100) if success else 0)
 func _paint() -> void:
     var factor:=minf(board.size.x/VIEW.x,board.size.y/VIEW.y)
     board.draw_set_transform((board.size-VIEW*factor)*0.5,0.0,Vector2.ONE*factor)
-    var sky: Color=[Color("#3b254e"),Color("#243e3c"),Color("#292039"),Color("#44304e"),Color("#382940"),Color("#45324e")][phase]
-    board.draw_rect(Rect2(Vector2.ZERO,VIEW),sky)
-    board.draw_circle(Vector2(650,55),36,Color("#e9cf9a"))
-    for i in range(13):
-        var x:=fposmod(float(i)*83.0-camera_x*0.25,1080.0)-100.0
-        var y:=160.0+float(i%3)*12.0
-        board.draw_rect(Rect2(x,y,38,145),Color("#21182d"))
-        board.draw_colored_polygon(PackedVector2Array([Vector2(x-7,y),Vector2(x+19,y-35),Vector2(x+45,y)]),Color("#21182d"))
+    var panorama: Texture2D=ART.PANORAMAS[phase]
+    var tex_size:=panorama.get_size()
+    var scale_factor:=maxf((VIEW.x+100.0)/tex_size.x,VIEW.y/tex_size.y)
+    var crop:=VIEW/scale_factor
+    var scroll:=clampf(camera_x/maxf(1.0,goal_x-700.0),0.0,1.0)
+    var source:=Rect2(Vector2((tex_size.x-crop.x)*scroll,(tex_size.y-crop.y)*0.5),crop)
+    board.draw_texture_rect_region(panorama,Rect2(Vector2.ZERO,VIEW),source)
     for i in range(platforms.size()):
         var p: Rect2=platforms[i]
         var x := p.position.x-camera_x
@@ -311,16 +354,16 @@ func _paint() -> void:
     for i in range(fragments.size()):
         if not i in collected:
             var p:=fragments[i]-Vector2(camera_x,0)
-            board.draw_circle(p,12,Color(1.0,0.76,0.3,0.2))
-            board.draw_colored_polygon(PackedVector2Array([p+Vector2(0,-9),p+Vector2(7,0),p+Vector2(0,9),p+Vector2(-7,0)]),Color("#f5ce79"))
+            p.y+=sin(elapsed*3.0+i)*3.0
+            board.draw_circle(p,15,Color(1.0,0.76,0.3,0.18))
+            ART.sprite(board,ART.MEMORY,Rect2(p-Vector2(14,18),Vector2(28,30)))
     for i in range(enemies.size()):
+        if enemies[i].y<0.0: continue
         var p:=_enemy_position(i)-Vector2(camera_x,0)
-        board.draw_circle(p,12,Color("#d98236"))
-        board.draw_circle(p+Vector2(-4,-2),2,Color("#25182e"))
-        board.draw_circle(p+Vector2(4,-2),2,Color("#25182e"))
+        ART.sprite(board,ART.WATCHER,Rect2(p-Vector2(19,26),Vector2(38,37)))
     var cp:=checkpoint-Vector2(camera_x,0)
-    board.draw_line(cp,cp-Vector2(0,35),Color("#b18b64"),3)
-    board.draw_circle(cp-Vector2(0,35),7,Color("#ffcf75"))
+    board.draw_circle(cp-Vector2(0,26),22,Color(1.0,0.72,0.25,0.15))
+    ART.sprite(board,ART.LANTERN,Rect2(cp-Vector2(13,49),Vector2(26,49)))
     _tile(9,Rect2(goal_x-camera_x-48,150,96,90))
     var p:=pos-Vector2(camera_x,0)
     var texture: Texture2D = _current_ghost_texture()

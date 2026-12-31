@@ -4,6 +4,8 @@ signal finished(success: bool, score: int)
 signal checkpointed(data: Dictionary)
 
 const DATA = preload("res://scripts/systems/patrol_maps.gd")
+const ART=preload("res://scripts/minigames/adventure_art.gd")
+const PATROL_LESSONS=["Iluminação e acessos conservados ajudam na circulação de visitantes.","A rotina de inspeção permite registrar necessidades de manutenção.","Planejar percursos e comunicar riscos ajuda a proteger a equipe."]
 const UI = preload("res://scripts/minigames/practice_ui.gd")
 const PLAYER = preload("res://assets/art/characters.png")
 const GRASS = preload("res://assets/ground/grass.png")
@@ -66,6 +68,9 @@ var held: Dictionary = {}
 var touches: Dictionary = {}
 var board_touch := -1
 var touch_target := Vector2.ZERO
+var touch_route_cell:=Vector2i(-1,-1)
+var touch_route_goal:=Vector2i(-1,-1)
+var touch_waypoint:=Vector2.ZERO
 var board: Control
 var area: HBoxContainer
 var status: Label
@@ -169,10 +174,10 @@ func has_line(a: Vector2,b: Vector2) -> bool:
 
 ## Percurso curto entre os ladrilhos, recalculado apenas algumas vezes por
 ## segundo para que o perseguidor não atravesse muros nem fique preso.
-func route_step(from: Vector2, to: Vector2) -> Vector2:
+func route_step(from: Vector2, to: Vector2, allow_shortcut: bool=true) -> Vector2:
     var start:=tile_at(from)
     var goal:=tile_at(to)
-    if start==goal or has_line(from,to):
+    if start==goal or (allow_shortcut and has_line(from,to)):
         return to
     var queue: Array[Vector2i]=[start]
     var seen: Dictionary={start:start}
@@ -280,6 +285,8 @@ func _clear_input() -> void:
     held.clear()
     touches.clear()
     board_touch=-1
+    touch_route_cell=Vector2i(-1,-1)
+    touch_route_goal=Vector2i(-1,-1)
 
 func _notification(what: int) -> void:
     if what==NOTIFICATION_APPLICATION_FOCUS_OUT or what==NOTIFICATION_APPLICATION_PAUSED:
@@ -313,14 +320,15 @@ func _input(event: InputEvent) -> void:
                     _hold(id,true)
                     get_viewport().set_input_as_handled()
                     return
-            if dash_button.get_global_rect().has_point(event.position) or pulse_button.get_global_rect().has_point(event.position):
-                if dash_button.get_global_rect().has_point(event.position): dash()
+            var dash_pressed:=dash_button.visible and dash_button.get_global_rect().has_point(event.position)
+            if dash_pressed or pulse_button.get_global_rect().has_point(event.position):
+                if dash_pressed: dash()
                 else: pulse()
                 get_viewport().set_input_as_handled()
                 return
             if board_touch==-1 and map_rect().has_point(event.position-board.global_position):
                 board_touch=event.index
-                touch_target=_board_point(event.position)
+                _set_touch_target(_board_point(event.position))
                 get_viewport().set_input_as_handled()
         elif not event.pressed:
             if touches.has(event.index):
@@ -331,9 +339,57 @@ func _input(event: InputEvent) -> void:
             if board_touch==event.index:
                 board_touch=-1
                 get_viewport().set_input_as_handled()
-    elif event is InputEventScreenDrag and event.index==board_touch:
-        touch_target=_board_point(event.position)
-        get_viewport().set_input_as_handled()
+    elif event is InputEventScreenDrag:
+        if event.index==board_touch:
+            _set_touch_target(_board_point(event.position))
+            get_viewport().set_input_as_handled()
+        elif touches.has(event.index):
+            var old: String=touches[event.index]
+            var id: String=""
+            for key in direction_buttons:
+                if direction_buttons[key].get_global_rect().has_point(event.position):
+                    id=key
+                    break
+            if id!=old:
+                touches[event.index]=id
+                _hold(old,touches.values().has(old))
+                if not id.is_empty(): _hold(id,true)
+            get_viewport().set_input_as_handled()
+
+func _set_touch_target(raw: Vector2) -> void:
+    # Snap blocked/outside destinations to the nearest walkable tile.
+    var best:=INF
+    for y in range(1,rows.size()-1):
+        for x in range(1,str(rows[y]).length()-1):
+            var tile:=Vector2i(x,y)
+            if not tile_free(tile): continue
+            var p:=center(tile)
+            var distance:=p.distance_squared_to(raw)
+            if distance<best:
+                best=distance
+                touch_target=p
+
+func _touch_direction() -> Vector2:
+    if touch_target.distance_to(position_in_map)<=7.0: return Vector2.ZERO
+    var cell:=tile_at(position_in_map)
+    var goal:=tile_at(touch_target)
+    if cell!=touch_route_cell or goal!=touch_route_goal:
+        touch_route_cell=cell
+        touch_route_goal=goal
+        touch_waypoint=route_step(position_in_map,touch_target,false)
+    var waypoint_cell:=tile_at(touch_waypoint)
+    var local_center:=center(cell)
+    # Align with the center of the current corridor before turning a corner.
+    if waypoint_cell.x!=cell.x and absf(position_in_map.y-local_center.y)>4.0:
+        return Vector2(0,local_center.y-position_in_map.y).normalized()
+    if waypoint_cell.y!=cell.y and absf(position_in_map.x-local_center.x)>4.0:
+        return Vector2(local_center.x-position_in_map.x,0).normalized()
+    return (touch_waypoint-position_in_map).normalized()
+
+func _paint_touch_target() -> void:
+    if board_touch!=-1:
+        ART.target(board,touch_target,clock,Color("#b5e4e7"))
+
 
 func map_rect() -> Rect2:
     if not is_instance_valid(board):
@@ -354,8 +410,8 @@ func input_direction() -> Vector2:
         int(bool(keys.get(KEY_A,false)) or bool(keys.get(KEY_LEFT,false)) or bool(held.get("left",false))),
         int(bool(keys.get(KEY_S,false)) or bool(keys.get(KEY_DOWN,false)) or bool(held.get("down",false)))-
         int(bool(keys.get(KEY_W,false)) or bool(keys.get(KEY_UP,false)) or bool(held.get("up",false))))
-    if direction==Vector2.ZERO and board_touch!=-1 and touch_target.distance_to(position_in_map)>9:
-        direction=touch_target-position_in_map
+    if direction==Vector2.ZERO and board_touch!=-1:
+        direction=_touch_direction()
     return direction.normalized()
 
 func action() -> void:
@@ -406,6 +462,9 @@ func _sfx(key: String) -> void:
         audio.stream=SOUNDS[key]
         audio.play()
 
+func lantern_reachable(i: int) -> bool:
+    return not i in lit and position_in_map.distance_to(lanterns[i])<=LIGHT_RANGE and has_line(position_in_map,lanterns[i])
+
 func pulse() -> void:
     if state!="playing" or pulse_cd>0.0:
         return
@@ -414,7 +473,7 @@ func pulse() -> void:
     pulse_origin=position_in_map
     var previous_count:=lit.size()
     for i in range(lanterns.size()):
-        if not i in lit and position_in_map.distance_to(lanterns[i])<=LIGHT_RANGE and has_line(position_in_map,lanterns[i]):
+        if lantern_reachable(i):
             lit.append(i)
     for enemy in shadows:
         if position_in_map.distance_to(enemy["pos"])<=PULSE_RANGE and has_line(position_in_map,enemy["pos"]):
@@ -564,7 +623,10 @@ func _refresh() -> void:
     match state:
         "playing":
             action_button.text="Pausar  ·  P"
-            status.text="Portão aberto! Alcance a saída dourada." if lit.size()==lanterns.size() else "Aproxime-se das lanternas violetas. Use o clarão e escape das sombras."
+            var nearby:=0
+            for i in range(lanterns.size()):
+                if lantern_reachable(i): nearby+=1
+            status.text="Portão aberto! Alcance a saída dourada." if lit.size()==lanterns.size() else ("Lanternas ao alcance: %d. Use o clarão!"%nearby if nearby>0 and pulse_cd<=0.0 else "Aproxime-se das lanternas violetas. Aguarde o clarão se estiver recarregando.")
         "ready":
             action_button.text="Começar ronda"
             status.text="Ronda de fantasia: não há cronômetro. As luzes acesas oferecem abrigo."
@@ -576,7 +638,7 @@ func _refresh() -> void:
             status.text="Que susto! Tente a ronda novamente. Nenhum prejuízo ao caixa."
         "won":
             action_button.text="Concluir plantão" if level==DATA.LEVELS.size()-1 else "Próxima ronda"
-            status.text="Todas as luzes acesas! "+("Santa Mortalha pode descansar." if level==DATA.LEVELS.size()-1 else "Uma nova quadra precisa de você.")
+            status.text="Todas as luzes acesas! "+PATROL_LESSONS[level]
     board.queue_redraw()
 
 func _paint() -> void:
@@ -606,12 +668,9 @@ func _paint() -> void:
             board.draw_arc(p,SAFE_RANGE,0,TAU,40,Color("#e7c67c"),1.5,true)
         else:
             board.draw_arc(p,24.0+sin(clock*3.0)*2.0,0,TAU,28,Color("#c39aff"),2.0,true)
+            if state=="playing" and lantern_reachable(i) and pulse_cd<=0.0: ART.target(board,p,clock,Color("#ffd97e"))
     var open:=lit.size()==lanterns.size()
-    var gate_color:=Color("#ffd97e") if open else Color("#8f99bb")
-    board.draw_rect(Rect2(gate-Vector2(19,20),Vector2(38,40)),Color("#26213c"))
-    board.draw_rect(Rect2(gate-Vector2(19,20),Vector2(38,40)),gate_color,false,3)
-    for ix in range(3):
-        board.draw_line(gate+Vector2(-10+ix*10,-16),gate+Vector2(-10+ix*10,16),gate_color,2)
+    ART.gate(board,gate,open)
     if open: _glow(gate,48.0,Color(1.0,0.72,0.28,0.09))
     # Emblema de fantasia acima do portão, sem colisão nem regra nova.
     PUMPKINS.draw_in(board,"asas_do_medo",Rect2(gate-Vector2(19,47),Vector2(38,27)))
@@ -644,6 +703,7 @@ func _paint() -> void:
                 board.draw_circle(p-Vector2(0,26),5.5,Color("#fff0a0") if item["lit"] else Color("#ac8cf5"))
             "enemy": _paint_enemy(item["enemy"])
             "player": _paint_player(p)
+    _paint_touch_target()
     if pulse_fx>0.0:
         var radius:=lerpf(24.0,PULSE_RANGE,1.0-pulse_fx/0.34)
         board.draw_arc(pulse_origin,radius,0,TAU,60,Color(1.0,0.85,0.50,pulse_fx/0.34),4.0,true)
@@ -679,12 +739,7 @@ func _paint_enemy(enemy: Dictionary) -> void:
     var q:=p+Vector2(0,bob-13)
     board.draw_circle(p,12.0,Color(0.04,0.02,0.08,0.55))
     board.draw_circle(q,19.0,Color(aura,0.20))
-    board.draw_colored_polygon(PackedVector2Array([q+Vector2(-14,1),q+Vector2(-10,-12),q+Vector2(0,-18),q+Vector2(12,-10),q+Vector2(15,5),q+Vector2(10,17),q+Vector2(3,10),q+Vector2(-4,17),q+Vector2(-12,11)]),Color("#261e39") if not stunned else Color("#544279"))
-    board.draw_arc(q,15.0,PI,TAU,20,aura,2.5,true)
-    if kind=="r":
-        board.draw_colored_polygon(PackedVector2Array([q+Vector2(-13,-6),q+Vector2(-15,-22),q+Vector2(-4,-13)]),aura)
-        board.draw_colored_polygon(PackedVector2Array([q+Vector2(13,-6),q+Vector2(15,-22),q+Vector2(4,-13)]),aura)
-    for side in [-1,1]:
-        board.draw_circle(q+Vector2(5*side,-3),2.8,Color("#ffeec7") if not stunned else Color("#c8ecff"))
+    var texture: Texture2D=ART.WATCHER if kind=="w" else (ART.PURSUER if kind=="c" else ART.CHARGER)
+    ART.sprite(board,texture,Rect2(q-Vector2(23,24),Vector2(46,44)),Color("#b8d9e8") if stunned else Color.WHITE)
     if stunned:
         board.draw_arc(q,21.0,clock,clock+PI*1.4,30,Color("#f7d979"),2.5,true)

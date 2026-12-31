@@ -275,3 +275,23 @@ tem um motivo pedagógico. O progresso e a melhor avaliação persistem
 separadamente da fila. A escavação no mapa, com autorização e velório,
 continua sendo a execução do serviço, jamais substituída pelo ensaio.
 Não se adicionam regiões ou novas missões à campanha.
+
+## Entrega 29 — acabamento das aventuras
+O Fantasma Fora do Lugar mantém seis fases e as lições de identificação,
+acessibilidade, registro, manutenção e memória. Seis ambientes
+ilustrados diferenciam os capítulos. A margem de 140 ms para o comando
+de pulo e 110 ms após a borda torna a plataforma mais responsiva;
+a pausa manual é separada da conclusão e não grava avanço.
+
+O Plantão da Meia-Noite mantém suas três rondas, lanternas, clarão,
+esquiva e inimigos com três silhuetas. O toque mantido procura uma
+rota pelas células livres, enquanto o direcional continua manual.
+O destaque da lanterna só ocorre quando ela pode ser acesa. Ao fim
+de cada ronda, uma reflexão sobre manutenção, circulação ou segurança.
+
+Os Guardiões do Jardim preservam as três quadras. A ferramenta selecionada
+é visível, os botões 1–3 permitem troca direta e o alvo usa a mesma
+função que executa a interação. As folhas, canteiros, fonte e abóboras
+representam cuidado do espaço; a magia permanece simbólica. Saves
+anteriores continuam válidos; novos saves preservam abóboras a caminho
+do abrigo. Não há alteração econômica ou de progressão da campanha.

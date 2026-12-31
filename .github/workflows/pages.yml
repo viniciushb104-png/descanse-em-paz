@@ -207,6 +207,9 @@ jobs:
       - name: Testar maquete de Osvaldo, cinco etapas e isolamento da fila
         run: XDG_DATA_HOME="$RUNNER_TEMP/test-osvaldo-rehearsal" bash tools/run_smoke.sh res://tests/osvaldo_rehearsal_smoke.gd
 
+      - name: Testar aventuras refinadas, arte, controles e retomada
+        run: XDG_DATA_HOME="$RUNNER_TEMP/test-adventure-polish" bash tools/run_smoke.sh res://tests/adventure_polish_smoke.gd
+
       - name: Exportar versao Web sem threads
         run: |
           set -euo pipefail
@@ -244,6 +247,9 @@ jobs:
 
       - name: Empacotar sprites de translado e ofício refinados
         run: python3 tools/build_action_polish_pack.py build/web/downloads/Asas_do_Medo_Oficios_Refinados_28.zip
+
+      - name: Empacotar artes das aventuras refinadas
+        run: python3 tools/build_adventure_polish_pack.py build/web/downloads/Asas_do_Medo_Aventuras_29.zip
 
       - name: Preparar GitHub Pages
         uses: actions/upload-pages-artifact@v3

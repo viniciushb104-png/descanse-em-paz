@@ -30,3 +30,13 @@ Na interface, seis ícones próprios em `assets/hud/expediente` acompanham
 texto nativo legível e contraste âmbar/lilás. Mantém-se a marca de abóbora,
 sem tornar cada objeto uma abóbora. A aceitação final requer revisão
 visual em PC e Android de todos os interiores, atividades e transições.
+
+## Entrega 29 — aventuras e leitura visual
+Seis panoramas exclusivos (cemitério, bosque, catacumbas, arquivo, torre,
+jardim ao amanhecer) emolduram a plataforma com parallax horizontal.
+Vigilante arredondada, perseguidora alongada e investidora pontiaguda
+têm silhuetas diferentes, independentemente da cor. Cristal, lanterna,
+canteiro seco, vassoura, regador e pingente mágico reforçam a leitura.
+PNGs transparentes e WEBPs recortados individualmente, sem textos
+embutidos. Os sprites de personagens e as abóboras Asas do Medo já
+aprovados são preservados.

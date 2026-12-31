@@ -321,3 +321,18 @@ O mapa foi redesenhado para preservar a leitura visual e o enquadramento dos pre
   ordem, velório, jazigo, inventário, campanha ou caixa. O trabalho de
   campo no mapa continua exatamente condicionado à ordem e ao velório.
 - [Pacote de 12 sprites](https://viniciushb104-png.github.io/descanse-em-paz/downloads/Asas_do_Medo_Oficios_Refinados_28.zip) (após publicação).
+
+## Produção completa 29 — Aventuras de Santa Mortalha refinadas
+- Fantasma Fora do Lugar: seis panoramas originais para as seis fases já
+  existentes, cristal, sombra e lanterna de checkpoint ilustrados. Pulo
+  tolera comandos ligeiramente antecipados e logo após uma borda; pausa
+  não avança a fase e toque deslizante não mantém botões presos.
+- Plantão da Meia-Noite: três silhuetas de sombra, destaque de lanternas
+  ao alcance, portão ilustrado e rota por quadrícula no toque mantido,
+  respeitando os obstáculos. As três rondas mantêm suas regras.
+- Guardiões do Jardim: canteiro seco, ferramentas e alvos representados
+  visualmente; seleção direta por toque/teclas 1–3, ação contextual,
+  indicação de alcance fiel à regra e retomada de abóboras em retorno.
+- Lições ao concluir as rondas e quadras; preservadas economia, campanha,
+  recompensas, personagens e os mapas existentes.
+- [Pacote das 15 artes](https://viniciushb104-png.github.io/descanse-em-paz/downloads/Asas_do_Medo_Aventuras_29.zip) (após publicação).

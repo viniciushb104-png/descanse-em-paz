@@ -31,3 +31,12 @@ não é o mesmo que possuir uma demo funcional.
 4. Preparação de distribuição: playtest humano em PC/Android, correção
    de regressões, desempenho, exportação AAB e documentação. Publicação
    comercial somente após validação; a demonstração Web não é versão final.
+
+### Entrega 29 — refinamento de Fantasma, Plantão e Guardiões
+Acabamento dos 12 estágios existentes (6 + 3 + 3), 15 artes originais,
+entrada por toque mais tolerante, pausa segura, alvos contextuais e
+checkpoint do retorno das abóboras. Teste adventure_polish_smoke cobre
+as novas artes, salto, pausa, roteamento, seletores e retomada;
+os testes anteriores continuam verificando campanha e recompensas.
+A validação visual em dispositivo físico e a exportação Android permanecem
+etapas de lançamento, não concluídas por este lote.
