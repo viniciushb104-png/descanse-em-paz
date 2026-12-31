@@ -47,3 +47,11 @@ dos NPCs e ampliação da maquete. Novo teste chapel_refined_smoke verifica
 as 40 combinações de categoria, ensaio/ordem e perfil, além de arte,
 estado, transparência e comportamento. Teste visual no aparelho físico,
 áudio perceptual e exportação Android continuam pendentes.
+
+### Entrega 31 — refinamento da jornada de Celeste
+- [x] Sprites, poses e mobiliário integrados nas salas existentes.
+- [x] Coleções com disponibilidade e atalhos para o catálogo real.
+- [x] Mostruário contextual da reserva, sem alterar economia.
+- [x] Conferência jogável por arraste, toque e teclado.
+- [x] Teste de regressão integrado à publicação Web.
+- [ ] Revisão visual interativa e teste de toque em aparelho Android real.

@@ -139,6 +139,7 @@ func apply_room() -> void:
         camera.limit_right = 3072
         camera.limit_bottom = 2304
     update_client()
+    refresh_urn_display()
 
 func update_client() -> void:
     if not inside():
@@ -238,6 +239,12 @@ func _end_transition() -> void:
     changing = false
     game()._refresh_ui()
 
+func refresh_urn_display() -> void:
+    if room not in ["fornecedor","crematorio"]: return
+    var art: Node2D=game().get_node("InteriorLayer").room_art
+    if is_instance_valid(art) and art.has_method("set_urn_context"):
+        art.set_urn_context(urn_stock,int(inventory.get("urna",0)),cremation_referral)
+
 func interact(id: String) -> void:
     if room=="chapel" and id=="chapel_attendant":
         chapel_attendant()
@@ -257,7 +264,13 @@ func interact(id: String) -> void:
                 game()._show_character("Arquimedes Ossário","O carro está descansando entre viagens. Podemos fazer um percurso de treino, sem cobrar nem alterar os serviços autorizados.", "motorista",[{"text":"Treinar direção","action":"drive_training"},{"text":"Oficina da Última Viagem","action":"activity_start_workshop"},{"text":"Voltar","action":"close"}])
         "service_urn_display":
             if room=="crematorio":
-                game()._show_character("Seu Cinério Brasa","O mostruário apresenta apenas modelos de memória. A escolha pertence à família; nenhum artigo pode ser reservado aqui sem a ordem conferida. Gervásio e Violeta cuidam do acervo no Empório.", "crematorio",[{"text":"Folhear os 12 modelos","action":"urn_showcase_browse"},{"text":"Consultar encaminhamentos","action":"cremation_triage"},{"text":"Voltar","action":"close"}])
+                var words:="O mostruário apresenta amostras. A família escolhe no Empório; a consulta não reserva nem autoriza."
+                var status:=str(cremation_referral.get("status",""))
+                if bool(cremation_referral.get("urn_reserved",false)) and status in ["reserved","ready_delivery"]:
+                    words="Esta é a urna "+str(cremation_referral.get("name",""))+" vinculada à ordem CE-027 de Celeste. "+("A entrega à família ainda precisa ser confirmada na Umbra." if status=="ready_delivery" else "Ela permanece reservada enquanto conferimos os registros.")
+                game()._show_character("Seu Cinério Brasa",words,"crematorio",[{"text":"Folhear os 12 modelos","action":"urn_showcase_browse"},{"text":"Consultar encaminhamentos","action":"cremation_triage"},{"text":"Voltar","action":"close"}])
+        "urn_collection_0","urn_collection_6":
+            urn_collection(0 if id=="urn_collection_0" else 6)
         "agent":
             if room == "fornecedor":
                 stock_menu()
@@ -645,6 +658,21 @@ func take_legacy_urn() -> bool:
         if take_urn(str(model["id"])):
             return true
     return false
+
+func urn_collection(first: int) -> void:
+    if room!="fornecedor" or first not in [0,6]: return
+    var stock:=URNS.normalize(urn_stock,int(inventory.get("urna",0)))
+    var lines: Array[String]=[]
+    for i in range(first,first+6):
+        var item: Dictionary=URNS.URNS[i]
+        var count:=int(stock.get(item["id"],0))
+        lines.append("%s — %d em estoque • R$ %d"%[item["name"],count,item["price"]])
+    var opts: Array=[{"text":"Consultar a coleção","action":"urn_collection_browse_"+str(first)},{"text":"Comprar para estoque","action":"urn_collection_shop_"+str(first)}]
+    if str(cremation_referral.get("status",""))=="referred":
+        opts.append({"text":"Apresentar à família de Celeste","action":"urn_collection_offer_"+str(first)})
+    opts.append({"text":"Voltar","action":"close"})
+    var title:="Sra. Violeta" if case_index>=3 else "Gervásio Caixote"
+    game()._show(title+" | Coleção "+("I" if first==0 else "II"),"A exposição é uma amostra. Valores fictícios de venda; disponibilidade real do estoque:\n"+ "\n".join(lines),opts)
 
 func open_urn_magazine(mode: String = "browse", first: int = -1) -> void:
     if room!="fornecedor":
@@ -1119,6 +1147,11 @@ func handle_choice(action: String) -> bool:
         var choice := action.trim_prefix("cremation_pick_")
         if choice.is_valid_int():
             cremation_pick(int(choice))
+        return true
+    if action.begins_with("urn_collection_"):
+        var parts:=action.trim_prefix("urn_collection_").split("_")
+        if room=="fornecedor" and parts.size()==2 and parts[0] in ["browse","shop","offer"] and parts[1] in ["0","6"]:
+            open_urn_magazine(parts[0],int(parts[1])+2)
         return true
     if action.begins_with("urn_buy_"):
         buy_urn(action.trim_prefix("urn_buy_"))

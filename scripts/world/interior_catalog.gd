@@ -47,6 +47,8 @@ static func points(key: String) -> Array:
         result.append({"id":"service_urn_display","name":"Mostruário de urnas","p":Vector2(920,520)})
     if key=="fornecedor":
         result.append({"id":"violeta","name":"Balcão de urnas","p":Vector2(570,330)})
+        result.append({"id":"urn_collection_0","name":"Coleção I · urnas","p":Vector2(455,324)})
+        result.append({"id":"urn_collection_6","name":"Coleção II · urnas","p":Vector2(690,324)})
     if magazine_table(key).has_area():
         result.append({"id":"magazine_table","name":"Mesa de revistas — leitura livre","p":magazine_point(key)})
     return result

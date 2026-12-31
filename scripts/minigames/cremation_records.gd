@@ -7,6 +7,9 @@ const STORY = preload("res://scripts/systems/cremation_story.gd")
 const URNS = preload("res://scripts/systems/urn_catalog.gd")
 const PORTRAIT_PATH := "res://assets/portraits/cinerio.png"
 const CELESTE_MEMORIAL = preload("res://assets/interiors/chapel/portraits/celeste_luzia.png")
+const CARD = preload("res://scripts/minigames/cremation_record_card.gd")
+const ART = "res://assets/minigames/cremation/"
+const ICONS = [preload("res://assets/minigames/cremation/identity_card.png"),preload("res://assets/minigames/cremation/tag.png"),preload("res://assets/minigames/cremation/envelope.png")]
 const GOLD := Color("d7ad73")
 const PAPER := Color("f5e6cf")
 var step: int = 0
@@ -18,7 +21,10 @@ var task_title: Label
 var clue_label: Label
 var feedback: Label
 var count_label: Label
-var cards: VBoxContainer
+var cards: HBoxContainer
+var target: Button
+var stage_label: Label
+var selected := -1
 var buttons: Array[Button] = []
 
 func setup(saved_step: int, saved_mistakes: int, urn_name: String, urn_id: String = "") -> void:
@@ -44,7 +50,17 @@ func _ready() -> void:
     var title := _label("CINZAS & CIA   •   LIVRO DE RASTREABILIDADE",26,GOLD)
     shell.add_child(title)
     count_label = _label("",18,PAPER)
-    shell.add_child(count_label)
+    var docket := HBoxContainer.new()
+    shell.add_child(docket)
+    var folder := TextureRect.new()
+    folder.texture=preload("res://assets/minigames/cremation/folder.png")
+    folder.custom_minimum_size=Vector2(30,38)
+    folder.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+    folder.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    docket.add_child(folder)
+    count_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+    count_label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+    docket.add_child(count_label)
     var divider := HSeparator.new()
     shell.add_child(divider)
     var content := HBoxContainer.new()
@@ -61,8 +77,17 @@ func _ready() -> void:
     var cinerio: Texture2D = load(PORTRAIT_PATH) as Texture2D if ResourceLoader.exists(PORTRAIT_PATH) else null
     _portrait_card(portraits,"CinerioPortrait",cinerio,"SEU CINÉRIO")
     _portrait_card(portraits,"CelesteMemorial",CELESTE_MEMORIAL,"CELESTE LUZIA")
-    var note := _label("“Minha paciência é infinita. A identificação, não: cada lembrança tem uma história.”",17,PAPER)
-    sidebar.add_child(note)
+    var memory := HBoxContainer.new()
+    sidebar.add_child(memory)
+    var lamp := TextureRect.new()
+    lamp.texture=preload("res://assets/interiors/crematory/refined/paper_lantern.png")
+    lamp.custom_minimum_size=Vector2(45,64)
+    lamp.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+    lamp.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    memory.add_child(lamp)
+    var note := _label("Celeste fazia lanternas de papel. Isadora ajudava a acendê-las na janela.",17,PAPER)
+    note.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+    memory.add_child(note)
     var urn_path := URNS.product_art(model_id)
     if not urn_path.is_empty() and ResourceLoader.exists(urn_path,"Texture2D"):
         var reserved := HBoxContainer.new()
@@ -85,15 +110,26 @@ func _ready() -> void:
     details.size_flags_horizontal=Control.SIZE_EXPAND_FILL
     details.add_theme_constant_override("separation",9)
     content.add_child(details)
+    stage_label = _label("",16,GOLD)
+    details.add_child(stage_label)
     task_title = _label("",25,GOLD)
     details.add_child(task_title)
     clue_label = _label("",19,PAPER)
     details.add_child(clue_label)
-    cards = VBoxContainer.new()
+    cards = HBoxContainer.new()
     cards.size_flags_vertical=Control.SIZE_EXPAND_FILL
     cards.add_theme_constant_override("separation",10)
     details.add_child(cards)
-    feedback = _label("",17,Color("e7bd8a"))
+    target = _button("ARQUIVAR E CONFERIR",true)
+    target.name="LedgerTarget"
+    target.icon=preload("res://assets/minigames/cremation/ledger.png")
+    target.expand_icon=true
+    target.add_theme_constant_override("icon_max_width",90)
+    target.custom_minimum_size=Vector2(0,70)
+    target.pressed.connect(confirm_selection)
+    details.add_child(target)
+    feedback = _label("Arraste uma ficha até o livro ou toque nela e depois em Conferir.",17,Color("e7bd8a"))
+    feedback.custom_minimum_size=Vector2(0,48)
     details.add_child(feedback)
     var exit := _button("GUARDAR E VOLTAR AO EXPEDIENTE")
     shell.add_child(exit)
@@ -108,7 +144,7 @@ func _portrait_card(parent: HBoxContainer, node_name: String, tex: Texture2D, ti
     parent.add_child(card)
     var portrait := TextureRect.new()
     portrait.name=node_name
-    portrait.custom_minimum_size=Vector2(126,185)
+    portrait.custom_minimum_size=Vector2(126,135)
     portrait.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
     portrait.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
     portrait.texture=tex
@@ -126,8 +162,12 @@ func _label(words: String, font_size: int, color: Color) -> Label:
     label.add_theme_color_override("font_color",color)
     return label
 
-func _button(words: String) -> Button:
-    var button := Button.new()
+func _button(words: String, drop_target := false, option := -1) -> Button:
+    var button: Button = CARD.new() if drop_target or option>=0 else Button.new()
+    if button is CARD:
+        button.workshop=self
+        button.index=option
+        button.is_target=drop_target
     button.text=words
     button.custom_minimum_size=Vector2(0,56)
     button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -145,6 +185,12 @@ func _button(words: String) -> Button:
     return button
 
 func _refresh() -> void:
+    selected=-1
+    var stages: Array[String]=[]
+    for i in range(3):
+        stages.append(("✓ " if i<step else "● " if i==step else "○ ")+["Identificação","Guarda","Destino"][i])
+    stage_label.text="     ".join(stages)
+    target.visible=step<STORY.RECORDS.size()
     count_label.text="Ordem CE-027   •   Celeste Luzia   •   Urna: "+model_name+"   •   Registros %d/%d" % [step,STORY.RECORDS.size()]
     for child in cards.get_children():
         cards.remove_child(child)
@@ -154,6 +200,9 @@ func _refresh() -> void:
         task_title.text="CONFERÊNCIA CONCLUÍDA"
         clue_label.text="Os três registros estão vinculados à ordem. A lembrança está pronta para retornar à Umbra; nenhuma cobrança foi registrada nesta atividade."
         var finish := _button("ENCERRAR CONFERÊNCIA")
+        finish.icon=preload("res://assets/minigames/cremation/stamp.png")
+        finish.expand_icon=true
+        finish.add_theme_constant_override("icon_max_width",104)
         cards.add_child(finish)
         buttons.append(finish)
         finish.pressed.connect(func(): _finish(true))
@@ -163,12 +212,40 @@ func _refresh() -> void:
     task_title.text=str(item["title"])
     clue_label.text=str(item["clue"])
     for i in item["options"].size():
-        var button := _button("%d  •  %s" % [i+1,item["options"][i]])
+        var button := _button("%d  •  %s" % [i+1,item["options"][i]],false,i)
+        button.custom_minimum_size=Vector2(0,142)
+        button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+        button.icon=ICONS[step]
+        button.expand_icon=true
+        button.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
+        button.vertical_icon_alignment=VERTICAL_ALIGNMENT_TOP
+        button.add_theme_constant_override("icon_max_width",78)
+        button.toggle_mode=true
         cards.add_child(button)
         buttons.append(button)
-        button.pressed.connect(pick.bind(i))
-    if not buttons.is_empty():
-        buttons[0].grab_focus()
+        button.pressed.connect(select_option.bind(i))
+
+func select_option(index: int) -> void:
+    if ended or step>=STORY.RECORDS.size() or index<0 or index>=buttons.size():
+        return
+    selected=index
+    for i in buttons.size():
+        buttons[i].set_pressed_no_signal(i==selected)
+    feedback.text="Ficha selecionada. Confira no livro para validar o vínculo."
+
+func confirm_selection() -> void:
+    if selected<0:
+        feedback.text="Escolha uma ficha ou arraste-a para o livro."
+        return
+    pick(selected)
+
+func can_drop_record(data: Variant) -> bool:
+    return not ended and step<STORY.RECORDS.size() and data is Dictionary and data.get("kind")=="cremation_record" and data.get("owner")==get_instance_id() and data.get("step")==step and data.get("index") is int and data["index"]>=0 and data["index"]<buttons.size()
+
+func drop_record(data: Variant) -> void:
+    if can_drop_record(data):
+        select_option(int(data["index"]))
+        confirm_selection()
 
 func pick(option: int) -> void:
     if ended or step>=STORY.RECORDS.size():
@@ -179,7 +256,7 @@ func pick(option: int) -> void:
     if option!=int(item["correct"]):
         mistakes+=1
         progressed.emit(step,mistakes)
-        feedback.text="Registro não confere. Leia a pista e tente outra vez; nenhuma ação foi liberada."
+        feedback.text=["Compare o nome E o código da ordem.","Confira o vínculo da etiqueta com CE-027.","Verifique o destinatário e o local da entrega."][step]+" Tente outra vez."
         return
     step+=1
     progressed.emit(step,mistakes)
@@ -197,10 +274,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
         return
     if event.keycode==KEY_ESCAPE:
         _finish(false)
+    elif event.keycode in [KEY_ENTER,KEY_KP_ENTER]:
+        if step>=STORY.RECORDS.size(): _finish(true)
+        else: confirm_selection()
     elif event.keycode>=KEY_1 and event.keycode<=KEY_3:
         var index: int=event.keycode-KEY_1
-        if index<buttons.size():
-            buttons[index].pressed.emit()
+        if index<buttons.size() and step<STORY.RECORDS.size():
+            select_option(index)
     else:
         return
     get_viewport().set_input_as_handled()

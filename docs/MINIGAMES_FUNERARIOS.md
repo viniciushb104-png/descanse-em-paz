@@ -304,3 +304,14 @@ mostram os assentos reais; dicas relacionam cada escolha ao cuidado e à
 preferência da família. A indicação de etapa é derivada da ordem:
 preparação, sala pronta, recepção, despedida e encerramento. O fluxo
 previsto de autorização, velório e sepultamento continua intacto.
+
+## Entrega 31 — Lanternas de Celeste: livro de rastreabilidade
+A atividade existente passa a representar fichas, etiquetas e envelopes em
+cartões ilustrados. O jogador compara a identificação, o vínculo e o destino,
+então arrasta a ficha para o livro ou seleciona e confirma. Teclas 1–3,
+Enter e Escape equivalem ao toque. Selecionar não salva nem pontua;
+somente conferir altera o checkpoint. O erro recebe uma pista contextual e
+não abre a etapa. A conclusão ainda exige ação explícita e a entrega
+continua na Umbra. Mantidos valores, condições, três registros e
+fórmula de avaliação. A lanterna conecta o ofício à lembrança de Celeste,
+sem tempo de pressão nem representação de técnicas crematórias.

@@ -6,6 +6,16 @@ const OCCLUSION = preload("res://scripts/world/chapel_occlusion.gd")
 const COFFIN_ART = preload("res://scripts/world/chapel_coffin_art.gd")
 const URNS = preload("res://scripts/systems/urn_catalog.gd")
 const AMALIA := "res://assets/sprites/madame_amalia/"
+const CREMATION=preload("res://scripts/systems/cremation_story.gd")
+const REFINED := "res://assets/interiors/crematory/refined/"
+const EMPORIO_COUNTER=preload("res://assets/interiors/crematory/refined/emporio_counter.png")
+const MEMORY_CONSOLE=preload("res://assets/interiors/crematory/refined/memory_console.png")
+const RECORD_CABINET=preload("res://assets/interiors/crematory/refined/record_cabinet.png")
+const PAPER_LANTERN=preload("res://assets/interiors/crematory/refined/paper_lantern.png")
+const STAFF_PROFILES={
+    "cinerio":{"side":preload("res://assets/interiors/crematory/refined/cinerio_side.png"),"back":preload("res://assets/interiors/crematory/refined/cinerio_back.png")},
+    "violeta":{"side":preload("res://assets/interiors/crematory/refined/violeta_side.png"),"back":preload("res://assets/interiors/crematory/refined/violeta_back.png")}
+}
 const OPEN_DAY = preload("res://scripts/systems/open_day.gd")
 const CONFIG := {
     "funeraria":{"folder":"umbra","station":"reception.png","agent":"amalia","agent_path":AMALIA+"front.png","label":"MADAME AMÁLIA","catalog":"office/bookshelf.png","wall_top":0.34},
@@ -29,6 +39,15 @@ var customer_sprite: Sprite2D
 var customer_area: Rect2
 var violeta_holder: Node2D
 var agent_visual: Dictionary = {}
+var violeta_visual: Dictionary={}
+var urn_visuals: Dictionary={}
+var shelf_areas: Dictionary={}
+var memory_visual: Dictionary={}
+var memory_urn: Sprite2D
+var memory_lantern: Sprite2D
+var last_urn_stock: Dictionary={}
+var last_urn_total: int=-1
+var last_memory_key: String="unset"
 var agent_pose := "front"
 var elapsed := 0.0
 var last_foot := Vector2(INF,INF)
@@ -53,7 +72,7 @@ static func props(key: String) -> Array[Dictionary]:
     result.append(prop("board",DIR+"office/cabinet.png",Rect2(194,177,40,25),Vector2(56,76),"CASOS"))
     result.append(prop("catalog",DIR+str(cfg["catalog"]),Rect2(927,213,87,25),Vector2(114,96),"ORIENTAÇÃO"))
     if key=="fornecedor":
-        result.append(prop("station",DIR+"office/desk.png",Rect2(190,275,180,35),Vector2(190,108),"ESTOQUE"))
+        result.append(prop("station",REFINED+"emporio_counter.png",Rect2(190,275,180,35),Vector2(190,108),"ESTOQUE"))
     else:
         var project_room := OPEN_DAY.PEOPLE.has(key)
         var caption := "PROJETO CULTURAL" if project_room else "RECADOS"
@@ -78,8 +97,8 @@ static func props(key: String) -> Array[Dictionary]:
             result.append(prop("tools",DIR+"maintenance/toolrack.png",Rect2(96,430,105,30),Vector2(128,94)))
             result.append(prop("vehicle",DIR+"garage/parked_hearse.png",Rect2(805,427,218,60),Vector2(245,164),"FROTA"))
         "crematorio":
-            result.append(prop("records",DIR+"office/cabinet.png",Rect2(101,437,46,26),Vector2(65,88)))
-            result.append(showcase("urn_display",Rect2(830,444,180,44),Vector2(202,178),"MOSTRUÁRIO",0))
+            result.append(prop("records",REFINED+"record_cabinet.png",Rect2(101,437,46,26),Vector2(65,88),"REGISTROS"))
+            result.append(prop("urn_display",DIR+"crematory/urn_display.png",Rect2(830,444,180,44),Vector2(202,178),"MOSTRUÁRIO"))
         "fornecedor":
             result.append(showcase("urn_display",Rect2(380,262,150,34),Vector2(155,163),"COLEÇÃO I",0))
             result.append(showcase("urn_display_2",Rect2(615,262,150,34),Vector2(155,163),"COLEÇÃO II",6))
@@ -129,6 +148,7 @@ func _ready() -> void:
         holder.add_child(image)
         var area := _fit_sprite(image,spec,str(spec["path"]))
         if spec.has("urn_first"):
+            shelf_areas[spec["id"]]=area
             _fill_showcase(holder,area,int(spec["urn_first"]))
         if spec["id"]=="violeta":
             violeta_holder=holder
@@ -145,8 +165,9 @@ func _ready() -> void:
             label.add_theme_color_override("font_shadow_color",Color("#201624"))
             label.add_theme_constant_override("shadow_offset_x",1)
             label.add_theme_constant_override("shadow_offset_y",2)
-            label.size=Vector2(220,20)
-            label.position=Vector2(area.get_center().x-110,area.position.y-21)
+            var label_width:=270.0 if spec["id"]=="urn_display" or spec["id"]=="urn_display_2" else 220.0
+            label.size=Vector2(label_width,20)
+            label.position=Vector2(area.get_center().x-label_width*0.5,area.position.y-21)
             holder.add_child(label)
             if spec["id"]=="client":
                 customer_label=label
@@ -157,25 +178,97 @@ func _ready() -> void:
         visuals.append(visual)
         if spec["id"]=="agent":
             agent_visual=visual
+        elif spec["id"]=="violeta":
+            violeta_visual=visual
+        elif room_key=="crematorio" and spec["id"]=="urn_display":
+            memory_visual=visual
+            memory_urn=Sprite2D.new()
+            memory_urn.name="ReservedUrn"
+            holder.add_child(memory_urn)
+            memory_urn.hide()
+            memory_lantern=Sprite2D.new()
+            memory_lantern.name="CelesteLantern"
+            memory_lantern.texture=PAPER_LANTERN
+            holder.add_child(memory_lantern)
+            memory_lantern.hide()
     _update_depth(Vector2(INF,INF))
 
-# Três modelos por prateleira, usando a mesma textura dos produtos da revista.
-# As posições normalizadas acompanham o encaixe do gabinete.
+# Encaixe pela silhueta opaca, sem perder o caminho original da textura.
+# As urnas têm margens diferentes dentro da prancha quadrada.
+static func place_product(sprite: Sprite2D, texture: Texture2D, slot: Rect2) -> Rect2:
+    sprite.texture=texture
+    var pixels:=texture.get_image()
+    var used:=Rect2(pixels.get_used_rect()) if pixels!=null else Rect2(Vector2.ZERO,texture.get_size())
+    if not used.has_area(): used=Rect2(Vector2.ZERO,texture.get_size())
+    var factor:=minf(slot.size.x/used.size.x,slot.size.y/used.size.y)
+    var extent:=used.size*factor
+    var visible_rect:=Rect2(Vector2(slot.get_center().x-extent.x*0.5,slot.end.y-extent.y),extent)
+    sprite.scale=Vector2.ONE*factor
+    sprite.position=visible_rect.get_center()+(texture.get_size()*0.5-used.get_center())*factor
+    return visible_rect
+
+static func shelf_slot(area: Rect2,i: int) -> Rect2:
+    var x:=0.26+0.24*float(i%3)
+    var bottom:=0.475 if i<3 else 0.815
+    var extent:=area.size*Vector2(0.21,0.245)
+    return Rect2(area.position+area.size*Vector2(x,bottom)-Vector2(extent.x*0.5,extent.y),extent)
+
 func _fill_showcase(holder: Node2D, area: Rect2, first: int) -> void:
     for i in range(6):
-        var id: String = str(URNS.URNS[first+i]["id"])
-        var tex := _texture(URNS.product_art(id))
-        if tex==null:
-            continue
-        var urn := Sprite2D.new()
+        var id: String=str(URNS.URNS[first+i]["id"])
+        var tex:=_texture(URNS.product_art(id))
+        if tex==null: continue
+        var urn:=Sprite2D.new()
         urn.name="Urn_"+id
-        urn.texture=tex
-        var x := 0.26+0.24*float(i%3)
-        var y := 0.37 if i<3 else 0.70
-        var side := minf(area.size.x*0.24,area.size.y*0.28)
-        urn.scale=Vector2.ONE*side/tex.get_size().x
-        urn.position=area.position+area.size*Vector2(x,y)
+        var visible_rect:=place_product(urn,tex,shelf_slot(area,i))
         holder.add_child(urn)
+        urn_visuals[id]={"sprite":urn,"rect":visible_rect,"slot":shelf_slot(area,i)}
+
+## Somente apresentação: recebe o estoque e a ordem, não altera o save.
+func set_urn_context(raw: Dictionary,total: int,referral: Dictionary) -> void:
+    if room_key=="fornecedor":
+        if last_urn_total==total and raw==last_urn_stock: return
+        last_urn_total=total
+        last_urn_stock=raw.duplicate(true)
+        var stock:=URNS.normalize(raw,total)
+        for id in urn_visuals:
+            var sprite: Sprite2D=urn_visuals[id]["sprite"]
+            sprite.modulate=Color.WHITE if int(stock.get(id,0))>0 else Color("#8f869c")
+        for first in [0,6]:
+            var available:=0
+            for i in range(first,first+6):
+                if int(stock.get(URNS.URNS[i]["id"],0))>0: available+=1
+            var path: String="urn_display/Caption" if first==0 else "urn_display_2/Caption"
+            var label:=get_node_or_null(path) as Label
+            if label!=null: label.text="COLEÇÃO %s · %d/6 EM ESTOQUE"%["I" if first==0 else "II",available]
+    elif room_key=="crematorio" and not memory_visual.is_empty():
+        var status:=str(referral.get("status",""))
+        var id:=str(referral.get("urn",""))
+        var reserved:=bool(referral.get("urn_reserved",false)) and status in ["reserved","ready_delivery"] and not URNS.item(id).is_empty()
+        var key:=status+":"+id if reserved else "samples"
+        if key==last_memory_key: return
+        last_memory_key=key
+        var spec: Dictionary=memory_visual["spec"]
+        var sprite: Sprite2D=memory_visual["sprite"]
+        var area:=_fit_sprite(sprite,spec,REFINED+"memory_console.png" if reserved else str(spec["path"]))
+        var label: Label=memory_visual["holder"].get_node("Caption")
+        label.text=("CE-027 · PRONTA PARA ENTREGA" if status=="ready_delivery" else "CE-027 · URNA RESERVADA") if reserved else "MOSTRUÁRIO · AMOSTRAS"
+        label.position=Vector2(area.get_center().x-label.size.x*0.5,area.position.y-21.0)
+        memory_visual["area"]=area
+        if reserved:
+            var tex:=_texture(URNS.product_art(id))
+            if tex!=null:
+                var urn_slot:=Rect2(area.get_center().x-42.0,area.position.y-61.0,84.0,70.0)
+                var urn_rect:=place_product(memory_urn,tex,urn_slot)
+                memory_urn.show()
+                var lamp_rect:=place_product(memory_lantern,PAPER_LANTERN,Rect2(area.get_center().x+41.0,area.position.y-35.0,32.0,44.0))
+                memory_lantern.show()
+                memory_visual["area"]=area.merge(urn_rect).merge(lamp_rect)
+                label.position.y=memory_visual["area"].position.y-21.0
+        else:
+            memory_urn.hide()
+            memory_lantern.hide()
+        last_foot=Vector2(INF,INF)
 
 func set_violeta_available(available: bool) -> void:
     if is_instance_valid(violeta_holder):
@@ -217,6 +310,27 @@ func set_customer(name_value: String, profile: String) -> void:
 
 # A Madame conserva todas as seis poses já aprovadas. Os demais agentes
 # têm uma oscilação discreta de repouso, com os pés na mesma base sólida.
+static func staff_pose(offset: Vector2) -> String:
+    if offset.length()>=165.0: return "front"
+    if absf(offset.x)>absf(offset.y)*1.2: return "right" if offset.x>0 else "left"
+    return "back" if offset.y< -18.0 else "front"
+
+func _orient_staff(visual: Dictionary,id: String,foot: Vector2,anchor: Vector2) -> void:
+    if visual.is_empty(): return
+    var pose:=staff_pose(foot-anchor)
+    if pose==visual.get("pose","front"): return
+    var sprite: Sprite2D=visual["sprite"]
+    var path:=str(visual["spec"]["path"])
+    if pose=="back": path=STAFF_PROFILES[id]["back"].resource_path
+    elif pose in ["left","right"]: path=STAFF_PROFILES[id]["side"].resource_path
+    sprite.flip_h=pose=="right"
+    var area:=_fit_sprite(sprite,visual["spec"],path)
+    visual["area"]=area
+    visual["pose"]=pose
+    var caption: Label=visual["holder"].get_node("Caption")
+    caption.position=Vector2(area.get_center().x-caption.size.x*0.5,area.position.y-21)
+    last_foot=Vector2(INF,INF)
+
 func _animate_agent(delta: float, foot: Vector2) -> void:
     if agent_visual.is_empty():
         return
@@ -245,6 +359,8 @@ func _animate_agent(delta: float, foot: Vector2) -> void:
             var label: Label=agent_visual["holder"].get_node("Caption")
             label.position=Vector2(area.get_center().x-110,area.position.y-21)
             last_foot=Vector2(INF,INF)
+    elif room_key=="crematorio":
+        _orient_staff(agent_visual,"cinerio",foot,AGENT_FEET)
     elif sprite.texture!=null:
         # Pequeno movimento de repouso, não altera a posição dos pés.
         var rise := 1.0 if fmod(elapsed,2.2)>1.1 else 0.0
@@ -264,6 +380,8 @@ func _process(delta: float) -> void:
         return
     var foot := to_local(player.global_position)
     _animate_agent(delta,foot)
+    if is_instance_valid(violeta_holder) and violeta_holder.visible:
+        _orient_staff(violeta_visual,"violeta",foot,Vector2(570,305))
     if foot!=last_foot:
         _update_depth(foot)
         last_foot=foot

@@ -351,3 +351,17 @@ O mapa foi redesenhado para preservar a leitura visual e o enquadramento dos pre
 - Áudio do menu, ambiente e capela liberam o stream ao sair da árvore; testes
   headless não iniciam reprodução física, mas conferem escolha e volume.
 - [Pacote de 12 sprites](https://viniciushb104-png.github.io/descanse-em-paz/downloads/Asas_do_Medo_Capela_30.zip) (após publicação).
+
+## Produção completa 31 — Cinzas & Cia e Empório das Últimas Coisas
+- 14 sprites originais: quatro poses de Cinério/Violeta, balcão, armário,
+  console memorial, lanterna e seis peças do livro de rastreabilidade.
+- As 12 urnas existentes estão alinhadas pelo recorte visível. As duas
+  coleções informam quantos modelos estão disponíveis e abrem diretamente
+  suas páginas, em consulta, compra ou proposta quando autorizada.
+- O crematório troca o mostruário por uma lembrança individual somente
+  após a reserva, com a urna exata do caso, a lanterna de Celeste e o
+  estado de entrega. A exposição não efetua operações comerciais.
+- Conferência simbólica de três registros por arraste ou toque/teclado,
+  com seleção antes da validação, instrução por etapa, retomada e
+  encerramento explícito. Nenhuma operação técnica de cremação é simulada.
+- [Pacote dos 14 sprites](https://viniciushb104-png.github.io/descanse-em-paz/downloads/Asas_do_Medo_Crematorio_Emporio_31.zip) (após publicação).

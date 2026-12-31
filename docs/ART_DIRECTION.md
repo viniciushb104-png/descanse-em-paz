@@ -50,3 +50,13 @@ jogador. As vistas laterais de Anselmo substituem o uso da frente quando
 ele olha para os lados; os visitantes anônimos voltam-se ao altar na
 cerimônia. Arte original em 12 PNGs transparentes. As texturas aprovadas
 de instrumentos, personagens frontais, caixões e retratos permanecem.
+
+## Entrega 31 — Empório e Crematório
+A paleta vinho, púrpura, dourado antigo e papel quente acompanha os
+catálogos existentes. O balcão e o armário substituem móveis genéricos,
+sem mover suas bases sólidas. Cinério e Violeta têm perfis laterais e de
+costas mantendo as poses frontais anteriores. As urnas são recortadas pela
+área alfa para assentar nas prateleiras; estoque indisponível tem cor
+atenuada e legenda textual. Na reserva real, o console recebe a urna
+exata e uma lanterna de papel, tanto na sala como no livro ilustrado.
+PNG com transparência: 8 peças de sala, 6 peças de interface.

@@ -213,6 +213,9 @@ jobs:
       - name: Testar capela refinada, arte, iluminação e maquete
         run: XDG_DATA_HOME="$RUNNER_TEMP/test-chapel-refined" bash tools/run_smoke.sh res://tests/chapel_refined_smoke.gd
 
+      - name: Testar crematório e Empório refinados
+        run: XDG_DATA_HOME="$RUNNER_TEMP/test-cremation-refined" bash tools/run_smoke.sh res://tests/cremation_refined_smoke.gd
+
       - name: Exportar versao Web sem threads
         run: |
           set -euo pipefail
@@ -256,6 +259,9 @@ jobs:
 
       - name: Empacotar sprites da capela refinada
         run: python3 tools/build_chapel_refined_pack.py build/web/downloads/Asas_do_Medo_Capela_30.zip
+
+      - name: Empacotar sprites do crematório e Empório
+        run: python3 tools/build_cremation_refined_pack.py build/web/downloads/Asas_do_Medo_Crematorio_Emporio_31.zip
 
       - name: Preparar GitHub Pages
         uses: actions/upload-pages-artifact@v3

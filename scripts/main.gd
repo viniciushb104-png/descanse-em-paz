@@ -1009,6 +1009,7 @@ func _build_ui() -> void:
 
 func _refresh_ui() -> void:
     if not is_instance_valid(shift_hud): return
+    rooms.refresh_urn_display()
     var guide: Dictionary=GUIDANCE.describe(self)
     var mobile: bool=is_instance_valid(mobile_hud) and mobile_hud.touch_enabled
     var busy: bool=rooms.changing or is_instance_valid(activity_layer) or is_instance_valid(driving_layer) or is_instance_valid(burial_layer) or is_instance_valid(magazine_layer)
