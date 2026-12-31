@@ -5,6 +5,7 @@ signal direction_changed(direction: Vector2)
 signal interact_requested
 signal menu_requested
 signal journal_requested
+signal map_requested
 const JOYSTICK = preload("res://scripts/ui/mobile_joystick.gd")
 var touch_enabled: bool = false
 var allowed_to_move: bool = true
@@ -32,6 +33,7 @@ func _build() -> void:
     _make_button("INTERAGIR",Vector2(-147,-116),Vector2(131,90),interact_requested)
     _make_button("DIARIO",Vector2(-275,-91),Vector2(117,62),journal_requested)
     _make_button("MENU",Vector2(-151,-202),Vector2(129,67),menu_requested)
+    _make_button("MAPA",Vector2(-275,-165),Vector2(117,62),map_requested)
 
 func _make_button(label_text: String, lower_right_offset: Vector2, dimensions: Vector2, signal_to_emit: Signal) -> void:
     var button := Button.new()

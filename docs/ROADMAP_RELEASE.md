@@ -62,3 +62,11 @@ estado, transparência e comportamento. Teste visual no aparelho físico,
 - [x] Dois percursos de ficha e duas bancadas de organização opcionais.
 - [x] Checkpoints, acessos e isolamento da economia/campanha testados.
 - [ ] Inspeção visual interativa e multitoque em aparelho Android real.
+
+### Entrega 33 — Santa Mortalha conectada
+- [x] Atlas integrado ao expediente e aos controles de teclado e toque.
+- [x] 12 sprites individuais, placas com profundidade, mosaicos e estandartes.
+- [x] Luz ambiente, três abóboras fantásticas e identificação de interiores.
+- [x] Verificação dos destinos, layout, pausa, marca e preservação de estado.
+- [ ] Playtest visual interativo e multitoque em Android físico; ajustar
+  legibilidade e sinalização conforme a experiência real do jogador.

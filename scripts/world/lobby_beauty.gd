@@ -6,6 +6,17 @@ extends Node2D
 const MAP=preload("res://scripts/map_art.gd")
 const PROPS=preload("res://scripts/world/municipal_props.gd")
 const MOTION=preload("res://scripts/systems/pumpkin_motion.gd")
+const LANDMARKS=preload("res://scripts/world/city_landmarks.gd")
+const EXPANSION=preload("res://scripts/world/expansion_layout.gd")
+const DISTRICT=preload("res://scripts/world/district_layout.gd")
+const WAYFINDING := {
+    "plum":preload("res://assets/props/municipal/wayfinding/sign_plum.png"),
+    "teal":preload("res://assets/props/municipal/wayfinding/sign_teal.png"),
+    "green":preload("res://assets/props/municipal/wayfinding/sign_green.png"),
+    "compass":preload("res://assets/props/municipal/wayfinding/compass.png"),
+    "mosaic":preload("res://assets/props/municipal/wayfinding/mosaic.png"),
+    "banner":preload("res://assets/props/municipal/wayfinding/banner.png")
+}
 const INK := Color("#241d2e")
 const WOOD := Color("#4b3445")
 const GOLD := Color("#d7b47a")
@@ -28,11 +39,22 @@ const FLOWER_SPOTS := [
     Vector2(632, 691), Vector2(935, 672), Vector2(604, 828),
     Vector2(985, 839), Vector2(446, 603), Vector2(1040, 764)
 ]
+var halo: GradientTexture2D
 var seconds: float = 0.0
 var redraw_accumulator: float = 0.0
 
 func _ready() -> void:
     texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+    var fade:=Gradient.new()
+    fade.offsets=PackedFloat32Array([0.0,0.38,1.0])
+    fade.colors=PackedColorArray([Color(1,0.76,0.38,0.50),Color(1,0.62,0.27,0.16),Color(1,0.55,0.20,0.0)])
+    halo=GradientTexture2D.new()
+    halo.gradient=fade
+    halo.fill=GradientTexture2D.FILL_RADIAL
+    halo.fill_from=Vector2(0.5,0.5)
+    halo.fill_to=Vector2(1,0.5)
+    halo.width=96
+    halo.height=96
     queue_redraw()
 
 func _process(delta: float) -> void:
@@ -50,11 +72,11 @@ func current_darkness() -> float:
     return clampf((minutes - 875.0) / 205.0, 0.0, 1.0)
 
 func _draw() -> void:
-    _signposts()
+    _ground_emblems()
+    _entry_markings()
+    paint_signs(self)
     _lantern_glow()
-    var poses:=["repouso","voo","salto","feliz","surpresa","determinado","magia"]
-    var pose: String=poses[posmod(floori(seconds/2.8),poses.size())]
-    MOTION.draw_at(self,"asas_do_medo",Vector2(1340,880)+Vector2(sin(seconds*0.8)*7,0),48,pose,seconds)
+    _floating_pumpkins()
     if current_darkness() > 0.15:
         _fireflies()
 
@@ -141,43 +163,79 @@ func _flowerbeds() -> void:
             draw_rect(Rect2(p.x-1,p.y-14,2,2),Color("#f3dbc0"))
         draw_rect(Rect2(spot.x-31,spot.y+8,63,3),Color("#6c5c61"))
 
-func _signposts() -> void:
-    for item in SIGNS:
-        var p: Vector2 = item["at"]
-        var name: String = str(item["name"])
-        var side: int = int(item["side"])
-        draw_rect(Rect2(p.x-16,p.y-1,32,6),Color("#181622",0.22))
-        draw_rect(Rect2(p.x-5,p.y-47,10,48),WOOD)
-        draw_rect(Rect2(p.x-4,p.y-43,3,38),Color("#725367"))
-        var plaque := Rect2(p.x-66,p.y-78,132,31)
-        draw_rect(plaque, INK)
-        draw_rect(plaque, GOLD, false, 2.0)
-        draw_rect(Rect2(p.x-59,p.y-73,118,20),Color("#493447"))
-        draw_circle(Vector2(p.x-59,p.y-62),2,CREAM)
-        draw_circle(Vector2(p.x+59,p.y-62),2,CREAM)
-        draw_string(ThemeDB.fallback_font,p+Vector2(-48,-57),name,HORIZONTAL_ALIGNMENT_LEFT,-1,13,CREAM)
-        # Flechas simples: esquerda, norte, direita.
-        var apex := p + (Vector2(-54,-61) if side<0 else (Vector2(54,-61) if side>0 else Vector2(48,-71)))
-        if side == 0:
-            draw_line(apex+Vector2(-5,6),apex,GOLD,2)
-            draw_line(apex+Vector2(5,6),apex,GOLD,2)
-        elif side < 0:
-            draw_line(apex+Vector2(6,-5),apex,GOLD,2)
-            draw_line(apex+Vector2(6,5),apex,GOLD,2)
-        else:
-            draw_line(apex+Vector2(-6,-5),apex,GOLD,2)
-            draw_line(apex+Vector2(-6,5),apex,GOLD,2)
+func paint_signs(ctx: Node2D) -> void:
+    for i in range(SIGNS.size()):
+        var item: Dictionary=SIGNS[i]
+        var p: Vector2=item["at"]
+        var tex: Texture2D=WAYFINDING[["plum","teal","green","plum"][i]]
+        var r:=PROPS.fit(tex,Rect2(p.x-69,p.y-103,138,103))
+        if ctx.has_method("accept_stamp") and not bool(ctx.call("accept_stamp",r)): continue
+        ctx.draw_texture_rect(tex,r,false)
+        var name_value:=str(item["name"])
+        var label:=("← "+name_value if int(item["side"])<0 else name_value+(" ↑" if int(item["side"])==0 else " →"))
+        ctx.draw_string(ThemeDB.fallback_font,r.position+Vector2(4,r.size.y*0.43),label,HORIZONTAL_ALIGNMENT_CENTER,r.size.x-8,12,CREAM)
+
+func _ground_emblems()->void:
+    for item in [[PLAZA,"compass",Vector2(144,94)],[Vector2(2353,-175),"mosaic",Vector2(115,82)],[Vector2(2535,595),"mosaic",Vector2(124,88)]]:
+        var p: Vector2=item[0]
+        var extent: Vector2=item[2]
+        draw_texture_rect(WAYFINDING[item[1]],Rect2(p-extent*0.5,extent),false)
+
+func _entry_markings()->void:
+    for station in DISTRICT.STATIONS+EXPANSION.STATIONS:
+        var marker:=LANDMARKS.describe(station)
+        var at: Vector2=marker["p"]+Vector2(0,27)
+        var label:=str(marker["name"])
+        var width:=maxf(126.0,ThemeDB.fallback_font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x+36.0)
+        var plaque:=Rect2(at-Vector2(width*0.5,12),Vector2(width,24))
+        draw_rect(plaque,Color("#2c2436",0.90))
+        draw_rect(plaque,Color("#c4a47a"),false,1.0)
+        draw_texture_rect(LANDMARKS.ICONS[marker["icon"]],Rect2(plaque.position+Vector2(3,2),Vector2(20,20)),false)
+        draw_string(ThemeDB.fallback_font,plaque.position+Vector2(25,17),label,HORIZONTAL_ALIGNMENT_CENTER,width-28,13,CREAM)
+
+func lantern_points()->Array[Vector2]:
+    var points: Array[Vector2]=[]
+    for area in MAP.LAMP_AREAS:
+        var rect:=PROPS.fit(PROPS.TEXTURES["lantern"],area)
+        points.append(rect.position+rect.size*Vector2(0.5,0.25))
+    for entry in EXPANSION.STATIONS:
+        for offset in EXPANSION.ENTRY_LAMP_OFFSETS:
+            points.append(Vector2(entry["p"])+offset-Vector2(0,47))
+    for y in [-1450.0,-1250.0,-1030.0,-750.0,-120.0,1510.0,2070.0]:
+        for x in [2190.0,2440.0]:
+            points.append(Vector2(x,y-49))
+    for y in [-220.0,-820.0,-1510.0]:
+        for x in [90.0,780.0,1460.0]:
+            if x==780.0 and y==-220.0: continue
+            points.append(Vector2(x,y-63))
+    for x in [690.0,870.0]:
+        points.append(Vector2(x,-149.0))
+    return points
 
 func _lantern_glow() -> void:
-    var darkness := current_darkness()
-    for i in range(MAP.LAMP_AREAS.size()):
-        var rect:=PROPS.fit(PROPS.TEXTURES["lantern"],MAP.LAMP_AREAS[i])
-        var p:=rect.position+rect.size*Vector2(0.5,0.25)
-        var shimmer := 0.86 + sin(seconds*4.0+float(i)*2.1)*0.14
-        draw_circle(p,49.0,Color(0.95,0.66,0.35,(0.045+darkness*0.06)*shimmer))
-        draw_circle(p,28.0,Color(0.98,0.74,0.42,(0.07+darkness*0.09)*shimmer))
-        draw_circle(p,10.0,Color(1.0,0.84,0.53,(0.13+darkness*0.13)*shimmer))
-        draw_rect(Rect2(p.x-2,p.y-2,4,5),Color(1.0,0.89,0.57,0.80*shimmer))
+    var darkness:=current_darkness()
+    var player: Vector2=get_parent().get_node("Player").global_position
+    var points:=lantern_points()
+    for i in range(points.size()):
+        var p:=points[i]
+        if p.distance_squared_to(player)>1150.0*1150.0: continue
+        var shimmer:=0.87+sin(seconds*4.0+float(i)*2.1)*0.13
+        draw_texture_rect(halo,Rect2(p-Vector2(50,50),Vector2(100,100)),false,Color(1,1,1,(0.50+darkness*0.50)*shimmer))
+        draw_circle(p,3.0,Color(1.0,0.89,0.57,0.7*shimmer))
+
+func ambient_pose(distance: float,time: float)->String:
+    if distance<110.0: return "feliz"
+    return "magia" if posmod(floori(time/3.0),4)==3 else "voo"
+
+func _floating_pumpkins()->void:
+    var player: Vector2=get_parent().get_node("Player").global_position
+    for i in range(3):
+        var anchor: Vector2=[Vector2(1340,880),Vector2(2500,650),Vector2(2350,-180)][i]
+        var distance:=player.distance_to(anchor)
+        if distance>1100.0: continue
+        var t:=seconds+float(i)*2.3
+        var foot:=anchor+Vector2(sin(t*0.8)*39,cos(t*0.6)*12)
+        MOTION.draw_at(self,["asas_do_medo","arcana_roxa","verde_fantasma"][i],foot,48,ambient_pose(distance,t),t)
 
 func _fireflies() -> void:
     var brightness := 0.20 + current_darkness()*0.68

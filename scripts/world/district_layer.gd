@@ -3,6 +3,7 @@ const PROPS=preload("res://scripts/world/municipal_props.gd")
 ## Arquitetura gotica provisoria, sem arquivos de arte recortados.
 ## Futuras construcoes ganharao PNGs individuais como as arvores.
 const BOUNDARIES = preload("res://scripts/world/boundary_art.gd")
+const BANNER=preload("res://assets/props/municipal/wayfinding/banner.png")
 const INK := Color("#251b2c")
 const GOLD := Color("#dec18f")
 const BLUE := Color("#9fbdca")
@@ -42,6 +43,7 @@ func _ready() -> void:
 
 func _draw() -> void:
     BOUNDARIES.paint_district(self)
+    paint_banners(self)
     _paint_hospital()
     _paint_conservation()
     _paint_crematorium()
@@ -53,15 +55,9 @@ func _draw() -> void:
     _hearse(Vector2(2110,1194),0.9)
     _paint_umbra()
     _paint_supply()
-    _text(Vector2(2518,449),"ATENDIMENTO",18,GOLD)
-    _text(Vector2(2812,449),"SUPRIMENTOS",18,GOLD)
     _paint_inspection()
     _text(Vector2(1556,530),"DISTRITO DOS ETERNOS",24,GOLD)
     _text(Vector2(1853,624),"RUA DA ULTIMA VIAGEM",18,GOLD)
-    _text(Vector2(1692,426),"Dra. Penelope Alvorada",18,GOLD)
-    _text(Vector2(1674,1016),"Dona Clotilde",18,GOLD)
-    _text(Vector2(2112,1025),"Seu Cinerio Brasa",18,GOLD)
-    _text(Vector2(1762,1410),"Arquimedes Ossario",18,GOLD)
 
 func _paint_hospital() -> void:
     if hospital_art == null:
@@ -172,11 +168,13 @@ func _building(pos: Vector2,sz: Vector2,name: String,walls: Color,roof: Color,ha
 func _hearse(pos: Vector2,scale_factor: float) -> void:
     PROPS.draw_in(self,"hearse",Rect2(pos-Vector2(0,47)*scale_factor,Vector2(236,140)*scale_factor))
 
-    var sign_pos := pos+Vector2(12,92)*scale_factor
-    draw_rect(Rect2(sign_pos-Vector2(5,18),Vector2(205,25)),Color("#24192f"))
-    _text(sign_pos,"CARRO FUNERÁRIO",15,GOLD)
+
+func paint_banners(ctx: Node2D)->void:
+    for x in [1980.0,2710.0]:
+        PROPS.draw_texture_in(ctx,BANNER,Rect2(x,6,36,43))
 
 func paint_depth(ctx: Node2D) -> void:
+    paint_banners(ctx)
     PROPS.draw_in(ctx,"hearse",Rect2(2083,412,236,140))
     PROPS.draw_in(ctx,"hearse",Rect2(2110,1194-47*0.9,236*0.9,140*0.9))
 

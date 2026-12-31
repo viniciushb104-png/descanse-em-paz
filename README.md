@@ -382,3 +382,17 @@ O mapa foi redesenhado para preservar a leitura visual e o enquadramento dos pre
   recompensa financeira, reputação ou alteração de campanha, ordem,
   estoque ou missões culturais. Progresso salvo no Caderno de Ofícios.
 - [Pacote de 18 sprites](https://viniciushb104-png.github.io/descanse-em-paz/downloads/Asas_do_Medo_Servicos_32.zip) (após publicação).
+
+## Produção completa 33 — Atlas e ambientação de Santa Mortalha
+- 12 novos PNGs: seis medalhões e seis objetos de sinalização municipal.
+- Atlas consultável por M, botão MAPA (toque) ou menu do expediente. Quatro
+  regiões e 18 destinos já existentes, mais o jazigo de uma ordem quando
+  aplicável. Posição e terrenos derivados do mapa real; não é GPS nem
+  desbloqueia áreas. Mostra objetivo principal e permite marcar outro
+  destino, que aparece no HUD como orientação cardinal aproximada.
+- Placas com oclusão pela profundidade do personagem, mosaicos de piso,
+  estandartes Asas do Medo e 36 pontos de luz ambiente. Abóboras mágicas
+  flutuam e reagem à aproximação sem criar novos obstáculos ou recompensas.
+- Porta gótica indica destino da transição. A consulta pausa o relógio e
+  o personagem, conserva posição, ordens e economia; marca só na sessão.
+- [Pacote dos 12 sprites](https://viniciushb104-png.github.io/descanse-em-paz/downloads/Asas_do_Medo_Atlas_Santa_Mortalha_33.zip) (após publicação).

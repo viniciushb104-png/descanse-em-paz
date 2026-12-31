@@ -7,6 +7,8 @@ const FRAME := Vector2i(68,95)
 var curtain: Control
 var door_sprite: TextureRect
 var busy: bool = false
+var destination_label: Label
+var last_destination: String=""
 
 func _ready() -> void:
     layer = 80
@@ -32,6 +34,21 @@ func _ready() -> void:
     door_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
     door_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
     curtain.add_child(door_sprite)
+    destination_label=Label.new()
+    destination_label.anchor_left=0.5
+    destination_label.anchor_right=0.5
+    destination_label.anchor_top=0.5
+    destination_label.anchor_bottom=0.5
+    destination_label.offset_left=-260
+    destination_label.offset_right=260
+    destination_label.offset_top=160
+    destination_label.offset_bottom=208
+    destination_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+    destination_label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+    destination_label.add_theme_font_size_override("font_size",22)
+    destination_label.add_theme_color_override("font_color",Color("#f0d8ac"))
+    destination_label.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    curtain.add_child(destination_label)
     _show_frame(0)
 
 func _show_frame(index: int) -> void:
@@ -40,10 +57,12 @@ func _show_frame(index: int) -> void:
     frame.region = Rect2(Vector2((index % 4) * FRAME.x, (index / 4) * FRAME.y), Vector2(FRAME))
     door_sprite.texture = frame
 
-func travel(midpoint: Callable, finished: Callable = Callable()) -> void:
+func travel(midpoint: Callable, finished: Callable = Callable(), destination: String = "") -> void:
     if busy:
         return
     busy = true
+    last_destination=destination
+    destination_label.text=destination
     # Headless executa troca sem atrasos e permite teste deterministico.
     if DisplayServer.get_name() == "headless":
         midpoint.call()

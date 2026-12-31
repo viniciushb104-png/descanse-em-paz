@@ -41,6 +41,11 @@ const TREE_LAYOUT = preload("res://scripts/world/trees_layout.gd")
 const DISTRICT_LAYOUT = preload("res://scripts/world/district_layout.gd")
 const LEGAL = preload("res://scripts/systems/legal_lessons.gd")
 const GUIDANCE=preload("res://scripts/systems/shift_guidance.gd")
+const TOWN_MAP=preload("res://scripts/ui/town_map.gd")
+const LANDMARKS=preload("res://scripts/world/city_landmarks.gd")
+var map_layer: CanvasLayer
+var map_view: Control
+var navigation_id: String=""
 const SHIFT_HUD=preload("res://scripts/ui/shift_hud.gd")
 const GUIDE_MARKER=preload("res://scripts/ui/shift_marker.gd")
 const MOBILE_HUD = preload("res://scripts/ui/mobile_hud.gd")
@@ -180,6 +185,7 @@ func _process(delta: float) -> void:
     _refresh_ui()
 
 func _unhandled_key_input(event: InputEvent) -> void:
+    if is_instance_valid(map_view): return
     if is_instance_valid(magazine_view):
         if event is InputEventKey and event.pressed and not event.echo:
             magazine_view.keyboard(event.keycode)
@@ -200,6 +206,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
         return
     if dialogue_open and event.keycode in [KEY_ENTER,KEY_KP_ENTER] and options_box.get_child_count() == 1:
         (options_box.get_child(0) as Button).pressed.emit()
+        get_viewport().set_input_as_handled()
+        return
+    if event.keycode == KEY_M and not dialogue_open:
+        _open_town_map()
         get_viewport().set_input_as_handled()
         return
     if event.keycode == KEY_J and not dialogue_open:
@@ -379,6 +389,10 @@ func _interact(id: String) -> void:
             _show("Baltazar, o contador fantasma", "Achou que eu só trabalhava lá dentro? Sou fantasma, economizo com portas! Caixa positivo não significa lucro: ainda temos salários, materiais, impostos, manutenção e reservas. Morri esperando uma nota fiscal e continuo conferindo todas.\n\nE por falar em assombração: no meu sonho, as sombras apagaram as lanternas do cemitério. Topa uma ronda mágica?", [{"text":"Organizar as contas","action":"activity_start_finance"},{"text":"Entrar no sonho: Plantão da Meia-Noite","action":"activity_start_patrol"},{"text": "Cuidarei das contas", "action": "close"}])
 
 func _on_choice(action: String) -> void:
+    if action=="town_map":
+        _close()
+        _open_town_map()
+        return
     if action=="rescue":
         _rescue_player()
         return
@@ -660,6 +674,7 @@ func _open_pause_menu() -> void:
     var menu_options: Array = [{"text":"Retomar expediente","action":"close"}]
     if rooms.inside():
         menu_options.append({"text":"Sair do predio","action":"leave_room"})
+    menu_options.append({"text":"Consultar atlas municipal","action":"town_map"})
     menu_options.append({"text":"Resgatar personagem","action":"rescue"})
     menu_options.append({"text":"Salvar e ir ao menu inicial","action":"menu_return"})
     _show("PAUSAR EXPEDIENTE","Os mortos podem esperar, mas Baltazar continua de olho nas contas.",menu_options)
@@ -676,6 +691,58 @@ func _rescue_player() -> void:
     _notify("Posição restaurada. Continue explorando!",2.5)
     _save_game()
     _refresh_ui()
+
+func _open_town_map() -> void:
+    if dialogue_open or rooms.changing or is_instance_valid(activity_layer) or is_instance_valid(driving_layer) or is_instance_valid(burial_layer) or is_instance_valid(magazine_layer) or is_instance_valid(map_layer):
+        return
+    if is_instance_valid(burial_field) and burial_field.elapsed>=0.0: return
+    var guide: Dictionary=GUIDANCE.describe(self)
+    var entries:=LANDMARKS.all(self,guide)
+    dialogue_open=true
+    player.virtual_direction=Vector2.ZERO
+    player.velocity=Vector2.ZERO
+    player.set_physics_process(false)
+    map_layer=CanvasLayer.new()
+    map_layer.name="MunicipalAtlasLayer"
+    map_layer.layer=91
+    add_child(map_layer)
+    map_view=TOWN_MAP.new()
+    map_view.name="TownMap"
+    map_view.setup(entries,rooms.return_point if rooms.inside() else player.global_position,str(guide["world_id"]),rooms.room,navigation_id,burial_field.chapel_body_rect())
+    map_layer.add_child(map_view)
+    map_view.close_requested.connect(_close)
+    map_view.pin_requested.connect(_set_navigation)
+    _refresh_ui()
+
+func _dismiss_town_map() -> void:
+    if not is_instance_valid(map_layer): return
+    remove_child(map_layer)
+    map_layer.queue_free()
+    map_layer=null
+    map_view=null
+    player.set_physics_process(true)
+    player.virtual_direction=Vector2.ZERO
+    player.velocity=Vector2.ZERO
+
+func _set_navigation(id: String)->void:
+    if not is_instance_valid(map_view): return
+    if not id.is_empty() and LANDMARKS.by_id(LANDMARKS.all(self,GUIDANCE.describe(self)),id).is_empty(): return
+    navigation_id=id
+    _close()
+    _refresh_ui()
+
+func _clear_navigation()->void:
+    navigation_id=""
+    _refresh_ui()
+
+func navigation_cue(guide: Dictionary)->String:
+    var item:=LANDMARKS.by_id(LANDMARKS.all(self,guide),navigation_id)
+    if item.is_empty(): return ""
+    var name_value:=str(item["name"])
+    if rooms.inside():
+        return name_value+" · saia do interior"
+    var offset:=Vector2(item["p"])-player.global_position
+    return name_value+(" · próximo" if offset.length()<98.0 else " · "+GUIDANCE.direction(offset))
 
 func _dismiss_magazine() -> void:
     if is_instance_valid(magazine_layer):
@@ -704,11 +771,13 @@ func _magazine_action(action: String) -> void:
     _on_choice(action)
 
 func _close() -> void:
+    _dismiss_town_map()
     _dismiss_magazine()
     dialogue_open = false
     dialog_panel.visible = false
 
 func _show(heading: String, body: String, choices: Array) -> void:
+    _dismiss_town_map()
     _dismiss_magazine()
     dialogue_open = true
     dialog_panel.visible = true
@@ -866,6 +935,8 @@ func _build_ui() -> void:
     root.add_child(shift_hud)
     shift_hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     shift_hud.diary_requested.connect(_open_journal)
+    shift_hud.map_requested.connect(_open_town_map)
+    shift_hud.navigation_clear_requested.connect(_clear_navigation)
     shift_hud.menu_requested.connect(_open_pause_menu)
     shift_hud.rescue_requested.connect(_rescue_player)
     status_label=shift_hud.status_label
@@ -1013,6 +1084,7 @@ func _build_ui() -> void:
     mobile_hud.connect("interact_requested",_try_interact)
     mobile_hud.connect("menu_requested",_open_pause_menu)
     mobile_hud.connect("journal_requested",_open_journal)
+    mobile_hud.connect("map_requested",_open_town_map)
     mobile_hud.call("set_playable",not dialogue_open and not rooms.changing)
 
 func _refresh_ui() -> void:
@@ -1020,7 +1092,7 @@ func _refresh_ui() -> void:
     rooms.refresh_urn_display()
     var guide: Dictionary=GUIDANCE.describe(self)
     var mobile: bool=is_instance_valid(mobile_hud) and mobile_hud.touch_enabled
-    var busy: bool=rooms.changing or is_instance_valid(activity_layer) or is_instance_valid(driving_layer) or is_instance_valid(burial_layer) or is_instance_valid(magazine_layer)
+    var busy: bool=rooms.changing or is_instance_valid(activity_layer) or is_instance_valid(driving_layer) or is_instance_valid(burial_layer) or is_instance_valid(magazine_layer) or is_instance_valid(map_layer)
     var playable: bool=not dialogue_open and not busy and (not is_instance_valid(burial_field) or burial_field.elapsed<0.0)
     if is_instance_valid(mobile_hud): mobile_hud.set_playable(playable)
     var prompt: String=""
@@ -1034,8 +1106,9 @@ func _refresh_ui() -> void:
                 target="Seu Osvaldo · serviço agendado" if WAKE.done(burial_queue.pending()) else "Seu Osvaldo · velório primeiro"
             if not near.is_empty() and not rooms.inside() and rooms.CATALOG.ROOMS.has(str(near["id"])):
                 target="Entrar: "+target
-            prompt=(("Interagir · " if mobile else "E · ")+target) if not near.is_empty() else ("Joystick · caminhar    Diário · próximo passo" if mobile else "WASD / setas · caminhar    E · interagir    J · diário")
+            prompt=(("Interagir · " if mobile else "E · ")+target) if not near.is_empty() else ("Joystick · caminhar    Diário · próximo passo" if mobile else "WASD / setas · caminhar    E · interagir    M · atlas")
     shift_hud.present(self,guide,prompt,mobile,busy,dialogue_open)
+    shift_hud.present_navigation(navigation_cue(guide) if not navigation_id.is_empty() else "",mobile,busy or dialogue_open)
     if is_instance_valid(burial_marker):
         burial_marker.visible=playable and bool(guide["has_target"]) and player.global_position.distance_to(guide.get("point",Vector2.INF))<=300.0
         if burial_marker.visible: burial_marker.position=guide["point"]

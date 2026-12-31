@@ -1,5 +1,6 @@
 extends Node
 ## Gerenciador de transicoes, casos humanos e estoque: estado preservado no save principal.
+const LANDMARKS=preload("res://scripts/world/city_landmarks.gd")
 const CATALOG = preload("res://scripts/world/interior_catalog.gd")
 const CASES = preload("res://scripts/systems/customer_cases.gd")
 const LEGAL = preload("res://scripts/systems/legal_lessons.gd")
@@ -205,7 +206,7 @@ func enter(id: String) -> void:
     if not CATALOG.ROOMS.has(id) or inside() or changing:
         return
     changing = true
-    game().get_node("DoorTransition").travel(_enter_now.bind(id), _end_transition)
+    game().get_node("DoorTransition").travel(_enter_now.bind(id), _end_transition,str(LANDMARKS.INFO.get(id,[CATALOG.ROOMS[id]["title"]])[0]))
 
 func _enter_now(id: String) -> void:
     return_point = game().player.global_position
@@ -222,7 +223,7 @@ func leave() -> void:
     if not inside() or changing:
         return
     changing = true
-    game().get_node("DoorTransition").travel(_leave_now, _end_transition)
+    game().get_node("DoorTransition").travel(_leave_now, _end_transition,"Santa Mortalha")
 
 func _leave_now() -> void:
     room = ""

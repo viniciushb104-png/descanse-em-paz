@@ -333,3 +333,10 @@ sem tempo de pressão nem representação de técnicas crematórias.
 - Treinos hospitalar e cultural registrados no Caderno de Ofícios,
   retomáveis. Nenhum deles permite concluir automaticamente as etapas
   principais; os diálogos e autorizações fictícias permanecem.
+
+### Orientação municipal — Entrega 33
+O Atlas de Santa Mortalha conecta os ofícios e aventuras existentes:
+Hospital/Caminho da Ficha, garagem/frota, Clotilde/maquete cultural, capela,
+crematório, fiscalização, Empório, Escritório e as aventuras dos memoriais.
+Consultar e marcar não equivale a iniciar o serviço ou completar a missão.
+A disponibilidade e os requisitos continuam nos NPCs e sistemas originais.

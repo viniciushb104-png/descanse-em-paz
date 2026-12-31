@@ -25,6 +25,10 @@ var cue_label: Label
 var cash_label: Label
 var trust_label: Label
 var compliance_label: Label
+var navigation_card: Panel
+var navigation_label: Label
+signal map_requested
+signal navigation_clear_requested
 signal diary_requested
 signal menu_requested
 signal rescue_requested
@@ -124,6 +128,25 @@ func _ready() -> void:
     _button("Diário · J",0,129,diary_requested,"diary")
     _button("Menu",137,90,menu_requested)
     _button("Resgatar · R",235,134,rescue_requested)
+    _button("Atlas · M",377,112,map_requested,"map")
+    navigation_card=_panel(Rect2(12,158,370,48),"DestinoMarcado")
+    _icon(navigation_card,"map",Rect2(6,9,30,30))
+    navigation_label=_text(navigation_card,Rect2(42,5,278,38),15,Color("#bdebd8"),true)
+    var clear:=Button.new()
+    clear.text="×"
+    clear.tooltip_text="Limpar destino do atlas"
+    clear.position=Vector2(322,2)
+    clear.size=Vector2(46,44)
+    clear.add_theme_stylebox_override("normal",_box(Color("#2d2038"),Color("#967858")))
+    clear.add_theme_font_size_override("font_size",20)
+    clear.pressed.connect(func(): navigation_clear_requested.emit())
+    navigation_card.add_child(clear)
+    navigation_card.hide()
+
+func present_navigation(cue: String,mobile: bool,busy: bool)->void:
+    navigation_card.position.y=106 if mobile else 158
+    navigation_label.text=cue
+    navigation_card.visible=not busy and not cue.is_empty()
 
 func present(game: Node,guide: Dictionary,prompt: String,mobile: bool,busy: bool,dialogue: bool) -> void:
     var minute:=int(game.clock_minutes)

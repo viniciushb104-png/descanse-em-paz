@@ -48,6 +48,7 @@ func _draw() -> void:
     MAP.stamp(self,"shed",1101,132,340,226)
     MAP.paint_plots(self,bool(game.get("reserved_plot")))
     MAP.paint_decoration(self)
+    game.get_node("LobbyBeauty").paint_signs(self)
     MAP.paint_characters(self,float(game.get("clock_minutes")))
     WALLS.paint_cemetery(self)
     WALLS.paint_district(self)

@@ -219,6 +219,9 @@ jobs:
       - name: Testar hospital, conservação e garagem refinados
         run: XDG_DATA_HOME="$RUNNER_TEMP/test-service-practice" bash tools/run_smoke.sh res://tests/service_practice_smoke.gd
 
+      - name: Testar atlas e sinalização municipal
+        run: XDG_DATA_HOME="$RUNNER_TEMP/test-town-map" bash tools/run_smoke.sh res://tests/town_map_smoke.gd
+
       - name: Exportar versao Web sem threads
         run: |
           set -euo pipefail
@@ -268,6 +271,9 @@ jobs:
 
       - name: Empacotar sprites dos serviços refinados
         run: python3 tools/build_service_refined_pack.py build/web/downloads/Asas_do_Medo_Servicos_32.zip
+
+      - name: Empacotar sprites do atlas e sinalização
+        run: python3 tools/build_town_map_pack.py build/web/downloads/Asas_do_Medo_Atlas_Santa_Mortalha_33.zip
 
       - name: Preparar GitHub Pages
         uses: actions/upload-pages-artifact@v3

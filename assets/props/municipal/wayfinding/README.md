@@ -1,0 +1,2 @@
+# Sinalização municipal
+Seis PNGs RGBA originais: três placas sem texto, rosa dos ventos, mosaico de lanterna e Halloween, estandarte da abóbora alada. Letras das placas renderizadas pelo Godot, legíveis e editáveis. As quatro bases sólidas das placas existentes não mudam. Mosaicos são piso, estandartes ficam no muro. Arte gerada com IA para o projeto Asas do Medo, direção de arte de Vinicius Diniz Rosa.

@@ -69,3 +69,12 @@ encaminhamento reutilizam os pontos de colisão anteriores. Seis ícones
 ilustram as duas maquetes. Paleta vinho/ouro na garagem; verde sálvia,
 teal e ouro envelhecido no hospital e na conservação. A oficina usa
 a mesma arquitetura da garagem, em vez de um fundo geométrico simples.
+
+### Entrega 33 — sinalização e atlas
+Os medalhões distinguem atividades via forma e cor, não apenas texto. Placas
+de madeira em ameixa, verde e turquesa usam a mesma base física aprovada.
+Mosaicos e estandartes repetem a linguagem de pedra, dourado envelhecido,
+a abóbora laranja e asas. A luz é radial e compartilhada; o efeito e as três
+abóboras animadas são limitados à vizinhança visível. Preservar fachadas,
+dimensões, rotas e NPCs já finalizados. Não confundir a marca opcional com
+a missão nem tratar o desenho esquemático como percurso de navegação.
