@@ -22,8 +22,8 @@ registros fictícios; não é formação profissional nem liberação de serviç
 | O Arquivo dos Esquecidos | Entrega 18: seis dossiês de treinamento, comparação de campos, dois carimbos e retomada. | Baltazar/Marcela; detectar inconsistências sem inventar dados nem autorizações. |
 | Memórias de Osvaldo | Jogo de pares inicial; ampliar memória visual e história de cada jazigo. | Osvaldo; rastreabilidade e memória respeitosa. |
 
-Outras atividades existentes: O Memorial sem Nome (sequência), O Segredo da
-Cripta (labirinto), As Violetas de Santa Mortalha (coleta), O Livro dos
+Outras atividades: O Memorial sem Nome (oficina de placas especiais), O Segredo da
+Cripta (três labirintos táticos), As Violetas de Santa Mortalha (coleta), O Livro dos
 Ausentes (triagem). A missão Lanternas de Celeste tem minigame próprio de
 registros de encaminhamento de cremação. Não confundir esse serviço com
 treino de arquivo. Preservar todas estas atividades e sua progressão.
@@ -236,3 +236,25 @@ Esc descarta a edição, e Guardar rascunho aplica apenas a decoração.
 Nos ensaios, Esc guarda o progresso e retorna ao mundo. O jogador pode
 retomar o Caderno sem repetir toda a sequência. A maquete é demonstrativa,
 sem pessoas, e utiliza os objetos originais, não uma fachada estática.
+
+## Entrega 26 — Os Mistérios da Necrópole, parte I
+
+O memorial ganha três casos de identificação por fontes. O jogador
+escolhe código da placa (M, não os jazigos L da fila de sepultamentos),
+nome e ano; a inscrição visual acompanha as escolhas. O último registro
+fica com data pendente. Eudóxia encaminha o símbolo de violeta à Cripta.
+
+Na cripta, três tabuleiros com rotas e patrulhas originais, sem cronômetro
+obrigatório. Setas/WASD, toque em células vizinhas ou botões; segurar a
+direção permite caminhada. Cada passo ou Esperar (Espaço) avança a sombra.
+Os lampiões acesos viram refúgios; susto retorna ao último lampião, com
+chaves e luzes preservadas. O portal exige todas as luzes e a chave;
+a abóbora alada permite quatro passos seguros (F/Clarão). A última ala
+indica o Viveiro. São regras de fantasia, não instruções de acesso a
+locais funerários reais.
+
+As duas atividades têm retomada, prêmios originais de até R$65/R$80
+fictícios por dia (qualidade da cripta reduz com sustos, sem perder o
+progresso) e reconhecimento no Caderno. A progressão existente não é
+apagada em saves anteriores. A especialização do Viveiro, Casa da
+Memória e Memórias de Osvaldo continua como próximo lote.

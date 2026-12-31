@@ -12,7 +12,9 @@ const FLORIST_WORKSHOP = preload("res://scripts/minigames/florist_workshop.gd")
 const BALTAZAR_LEDGER = preload("res://scripts/minigames/baltazar_ledger.gd")
 const FLEET_WORKSHOP = preload("res://scripts/minigames/fleet_workshop.gd")
 const CEREMONY_PLANNER = preload("res://scripts/minigames/ceremony_planner.gd")
-const SPECIAL_PRACTICES := ["stock","archive","patrol","garden","flowers","finance","workshop","ceremony"]
+const MEMORIAL_RESTORATION=preload("res://scripts/minigames/memorial_restoration.gd")
+const CRYPT_ADVENTURE=preload("res://scripts/minigames/crypt_adventure.gd")
+const SPECIAL_PRACTICES := ["stock","archive","patrol","garden","flowers","finance","workshop","ceremony","restore","crypt"]
 var practice_checkpoints: Dictionary = {}
 var practice_mastery: Dictionary = {}
 var practice_commendation := false
@@ -259,7 +261,7 @@ func _open_journal() -> void:
     var alternative: String = "\n\nMISSÃO ALTERNATIVA — Lanternas de Celeste\n"+rooms.referral_hint() if rooms.case_index>=3 else ""
     alternative += "\n\nMISSÃO ALTERNATIVA — "+rooms.LAST_TICKET.TITLE+"\n"+rooms.LAST_TICKET.hint(rooms.ticket_step)
     alternative += "\n\nMISSÃO ALTERNATIVA — "+rooms.OPEN_DAY.TITLE+"\n"+rooms.OPEN_DAY.hint(rooms.open_day_step)
-    _show("DIARIO DE SANTA MORTALHA", "Objetivo atual:\n" + mission + "\n\nAtendimentos concluidos: %d/20." % rooms.case_index + work_note + alternative + "\n\nCADERNO DE OFÍCIOS\n"+practice_note("stock")+"\n"+practice_note("archive")+"\n"+practice_note("patrol")+"\n"+practice_note("garden")+"\n"+practice_note("flowers")+"\n"+practice_note("finance")+"\n"+practice_note("workshop")+"\n"+practice_note("ceremony")+"\n"+practice_commendation_note()+"\n\nConsulte os atendentes e o Arquivo Legal no escritorio. Os valores sao ficticios.", [{"text":"Atividades de Santa Mortalha","action":"activities"},{"text":"Galeria de retratos (teste)","action":"portrait_gallery"},{"text":"Fechar diario","action":"close"}])
+    _show("DIARIO DE SANTA MORTALHA", "Objetivo atual:\n" + mission + "\n\nAtendimentos concluidos: %d/20." % rooms.case_index + work_note + alternative + "\n\nCADERNO DE OFÍCIOS\n"+practice_note("stock")+"\n"+practice_note("archive")+"\n"+practice_note("patrol")+"\n"+practice_note("garden")+"\n"+practice_note("flowers")+"\n"+practice_note("finance")+"\n"+practice_note("workshop")+"\n"+practice_note("ceremony")+"\n"+practice_note("restore")+"\n"+practice_note("crypt")+"\n"+practice_commendation_note()+"\n\nOS MISTÉRIOS DA NECRÓPOLE\n"+_expansion_note()+"\n\nConsulte os atendentes e o Arquivo Legal no escritorio. Os valores sao ficticios.", [{"text":"Atividades de Santa Mortalha","action":"activities"},{"text":"Galeria de retratos (teste)","action":"portrait_gallery"},{"text":"Fechar diario","action":"close"}])
 func _portrait_gallery() -> void:
     _show("GALERIA DE RETRATOS","Teste visual das expressoes. O progresso e o dinheiro nao serao alterados.",[
         {"text":"Baltazar — contador fantasma","action":"portrait_select_baltazar"},
@@ -1256,13 +1258,21 @@ func _driving_finished(success: bool, bumps: int) -> void:
     _save_game()
     _show("Seu Osvaldo",comment+"\nImpactos: %d | Caixa: R$ %d | Confiança: %+d" % [bumps,balance,trust],[{"text":"Voltar ao expediente","action":"close"}])
 
+func _expansion_note() -> String:
+    for i in range(EXPANSION.ORDER.size()):
+        var id: String=EXPANSION.ORDER[i]
+        if not bool(expansion_done.get(id,false)):
+            return "%d/4 • Próxima pista: %s — %s." % [i,ACTIVITY_CATALOG.ACTIVITIES[id]["title"],ACTIVITY_CATALOG.ACTIVITIES[id]["place"]]
+    return "4/4 • Os registros retornaram à Casa da Memória."
+
 func _expansion_offer(id: String) -> void:
     var item: Dictionary = ACTIVITY_CATALOG.ACTIVITIES[id]
     if not EXPANSION.available(id,expansion_done):
         var previous: String = EXPANSION.ORDER[EXPANSION.ORDER.find(id)-1]
         _show(str(item["title"]),"Primeiro conclua: "+str(ACTIVITY_CATALOG.ACTIVITIES[previous]["title"]),[{"text":"Voltar","action":"close"}])
         return
-    _show(str(item["title"]),str(item["intro"]),[{"text":"Aceitar missao","action":"activity_start_"+id},{"text":"Depois","action":"close"}])
+    var lead: String="Retomar" if practice_checkpoints.has(id) else ("Revisitar" if expansion_done.get(id,false) else "Aceitar missão")
+    _show(str(item["title"]),str(item["intro"]),[{"text":lead,"action":"activity_start_"+id},{"text":"Depois","action":"close"}])
 
 func _activity_menu() -> void:
     var options: Array = []
@@ -1281,6 +1291,8 @@ func practice_note(id: String) -> String:
     if record is Dictionary:
         var badge_text: String="Guardião das Lanternas." if id=="patrol" else ("Guardião dos Jardins." if id=="garden" else ("Florista das Memórias." if id=="flowers" else ("Mestre do Caixa Sombrio." if id=="finance" else ("Guardião da Frota." if id=="workshop" else "Ofício treinado."))))
         if id=="ceremony": badge_text="Guardião das Memórias."
+        if id=="restore": badge_text="Restaurador das Lembranças."
+        if id=="crypt": badge_text="Explorador da Necrópole."
         return title+" — melhor qualidade %d%%. " % clampi(int(record.get("best",0)),0,100)+badge_text
     if practice_checkpoints.has(id):
         return title+" — em andamento; retome pelo atendente."
@@ -1418,6 +1430,16 @@ func _start_activity(id: String) -> void:
         activity.name="BaltazarLedger"
         activity.setup(_saved_practice(id))
         activity.checkpointed.connect(_practice_checkpointed.bind(id))
+    elif id=="restore":
+        activity=MEMORIAL_RESTORATION.new()
+        activity.name="MemorialRestoration"
+        activity.setup(_saved_practice(id))
+        activity.checkpointed.connect(_practice_checkpointed.bind(id))
+    elif id=="crypt":
+        activity=CRYPT_ADVENTURE.new()
+        activity.name="CryptAdventure"
+        activity.setup(_saved_practice(id))
+        activity.checkpointed.connect(_practice_checkpointed.bind(id))
     elif id=="ceremony":
         activity=CEREMONY_PLANNER.new()
         activity.name="CeremonyPlanner"
@@ -1480,6 +1502,10 @@ func _activity_finished(success: bool, quality: int, id: String) -> void:
         summary+="\nBaltazar: Você é o Mestre do Caixa Sombrio. Nem a morte justifica pagar um boleto duas vezes! O exercício foi encerrado sem alterar contratos."
     if success and id=="workshop":
         summary+="\nArquimedes: Você é o Guardião da Frota! A próxima aventura pode ser a pista de treino. Nenhum veículo ou serviço real foi liberado."
+    if success and id=="restore":
+        summary+="\nEudóxia: As três placas estão identificadas; a data de Nilo continua pendente. O símbolo das violetas aparece também na cripta a leste do Memorial. Você é nosso Restaurador das Lembranças."
+    if success and id=="crypt":
+        summary+="\nEudóxia: As lanternas revelaram a pista das violetas. Siga para o Viveiro, no jardim sudeste. Você é nosso Explorador da Necrópole!"
     if success and id=="ceremony":
         summary+="\nAnselmo: Guardião das Memórias! O carinho está em ouvir cada família. Nenhum atendimento foi alterado."
     if success and id in SPECIAL_PRACTICES:

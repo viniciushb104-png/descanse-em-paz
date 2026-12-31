@@ -3,7 +3,13 @@ const LAYOUT = preload("res://scripts/world/expansion_layout.gd")
 const WALLS = preload("res://scripts/world/boundary_art.gd")
 const TREE = preload("res://assets/trees/Arvore_01.png")
 const LAMP = preload("res://assets/sprites/lantern.svg")
-const MAUSOLEUM = preload("res://assets/roadside/mausoleum.webp")
+const FACADES := [
+    preload("res://assets/expansion/memorial.png"),
+    preload("res://assets/expansion/crypt.png"),
+    preload("res://assets/expansion/nursery.png"),
+    preload("res://assets/expansion/registry.png")
+]
+const PUMPKINS=preload("res://scripts/systems/halloween_pumpkins.gd")
 const FLOWERS = preload("res://assets/sprites/flowers.svg")
 const BENCH = preload("res://assets/sprites/bench.svg")
 func _ready() -> void:
@@ -21,20 +27,20 @@ func _draw() -> void:
         var st: Dictionary = LAYOUT.STATIONS[i]
         var rect: Rect2 = LAYOUT.BUILDINGS[i]
         var p: Vector2 = st["p"]
-        if i<2:
-            draw_texture_rect(MAUSOLEUM,rect,false)
-        else:
-            draw_rect(rect,Color("#746378"))
-            draw_rect(rect,Color("#2e2336"),false,5)
-            draw_colored_polygon(PackedVector2Array([rect.position+Vector2(-14,25),rect.position+Vector2(rect.size.x/2,-55),rect.position+Vector2(rect.size.x+14,25)]),Color("#4d3657"))
-            draw_rect(Rect2(rect.get_center().x-25,rect.end.y-65,50,65),Color("#423247"))
-            for wx in [-70.0,70.0]:
-                draw_rect(Rect2(rect.get_center().x+wx-19,rect.position.y+65,38,42),Color("#d9b87e"))
-        draw_string(ThemeDB.fallback_font,Vector2(rect.position.x,rect.position.y-12),str(st["name"]),HORIZONTAL_ALIGNMENT_LEFT,-1,20,Color("#f1d6a5"))
-        stamp(LAMP,p+Vector2(-98,0),66)
-        stamp(LAMP,p+Vector2(98,0),66)
-        stamp(FLOWERS,p+Vector2(-75,20),25)
-        stamp(FLOWERS,p+Vector2(75,20),25)
+        var tex: Texture2D=FACADES[i]
+        var height:=rect.size.x*float(tex.get_height())/float(tex.get_width())
+        var art_rect:=Rect2(rect.position.x,rect.end.y-height,rect.size.x,height)
+        draw_texture_rect(tex,art_rect,false)
+        draw_string(ThemeDB.fallback_font,Vector2(rect.position.x,art_rect.position.y-10),str(st["name"]),HORIZONTAL_ALIGNMENT_LEFT,-1,20,Color("#f1d6a5"))
+        if LAYOUT.ENTRY_PUMPKINS.has(i):
+            var pumpkin: Dictionary=LAYOUT.ENTRY_PUMPKINS[i]
+            var bounds: Rect2=pumpkin["area"]
+            bounds.position+=p
+            PUMPKINS.draw_in(self,pumpkin["id"],bounds)
+        for offset in LAYOUT.ENTRY_LAMP_OFFSETS:
+            stamp(LAMP,p+offset,66)
+        for offset in LAYOUT.ENTRY_FLOWER_OFFSETS:
+            stamp(FLOWERS,p+offset,25)
     for y in [-1550.0,-950.0,-200.0,2120.0]:
         for x in [1610.0,2990.0]:
             stamp(TREE,Vector2(x,y),144)

@@ -443,3 +443,26 @@ de script, verificador de referências aprovado e `git diff --check` limpo.
 - Teste de quatro ensaios, botões e viewport, proteção de ordem e
   rascunho, maquete, seleção, audição lógica, checkpoint e recompensa.
   Teste manual visual/sonoro em dispositivos permanece necessário.
+
+## Entrega 26 — Os Mistérios da Necrópole, parte I
+
+- Treze sprites PNG originais gerados por IA, recortados e verificados:
+  quatro fachadas da expansão e nove objetos do memorial/cripta. Arte
+  nova substitui os edifícios provisórios, mantém os pontos de entrada
+  e acrescenta bases sólidas aos ornamentos da entrada. O pacote inclui
+  apenas as novas artes, separado em fachadas e objetos.
+- Memorial sem Nome: três placas fictícias (códigos M, não jazigos L),
+  três campos, comparação de duas fontes e identificação de lacuna.
+  Prévia de inscrição, caso sem ano comprovado, feedback sem penalidade.
+- Segredo da Cripta: três alas táticas jogáveis, arte própria, sombras em
+  trajetos de patrulha, lampiões/refúgios, chaves e portais. O clarão da
+  abóbora alada protege por quatro passos. Susto retorna ao refúgio e
+  mantém itens; sem cronômetro e sem combate. Mantém tecla, toque e
+  movimento por botão pressionado; efeitos sonoros reutilizam o acervo.
+- Novos checkpoints e reconhecimentos, sem alterar ordens de serviço,
+  estoque, documentos ou campanha principal. Encadeamento do memorial
+  à cripta e ao viveiro, usando a progressão já persistida.
+- Teste de sprites, acessos, colisões, campos, três soluções sem sustos,
+  susto com retorno, bloqueio de portais, teclado, foco, layout,
+  retomada e recompensas. O ZIP de 13 PNGs acompanha a Web. Teste
+  visual e auditivo em dispositivos reais continua necessário.

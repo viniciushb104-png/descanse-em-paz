@@ -195,6 +195,9 @@ jobs:
       - name: Testar planejador visual, ensaios e preservação das ordens
         run: XDG_DATA_HOME="$RUNNER_TEMP/test-ceremony-planner" bash tools/run_smoke.sh res://tests/ceremony_planner_smoke.gd
 
+      - name: Testar Necrópole, sprites, memorial, cripta e progressão
+        run: XDG_DATA_HOME="$RUNNER_TEMP/test-necropole" bash tools/run_smoke.sh res://tests/necropole_adventures_smoke.gd
+
       - name: Exportar versao Web sem threads
         run: |
           set -euo pipefail
@@ -223,6 +226,9 @@ jobs:
 
       - name: Empacotar sprites da Oficina da Última Viagem
         run: python3 tools/build_workshop_pack.py build/web/downloads/Asas_do_Medo_Oficina_Ultima_Viagem.zip
+
+      - name: Empacotar sprites originais da Necrópole
+        run: python3 tools/build_necropole_pack.py build/web/downloads/Asas_do_Medo_Necropole_Santa_Mortalha.zip
 
       - name: Preparar GitHub Pages
         uses: actions/upload-pages-artifact@v3

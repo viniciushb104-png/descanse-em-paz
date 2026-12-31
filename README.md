@@ -271,3 +271,19 @@ O mapa foi redesenhado para preservar a leitura visual e o enquadramento dos pre
   Preserva modelo de caixão autorizado, estoque, finanças e documentos.
 - Toque, teclado e audição opcional das três faixas instrumentais
   existentes. Sem cronômetro ou penalidade por revisão.
+
+## Produção completa 26 — Os Mistérios da Necrópole, parte I
+
+- Quatro fachadas novas e independentes: Memorial dos Esquecidos, Cripta,
+  Viveiro das Violetas e Casa da Memória. Mantêm portas, estações,
+  coordenadas e acessos. Nove sprites modulares complementares.
+- O Memorial sem Nome: três inscrições fictícias com fontes, placa visual,
+  identificação e campo sem prova. Os códigos M de placas históricas
+  não correspondem a jazigos L reserváveis.
+- O Segredo da Cripta: três labirintos táticos; caminhar e esperar
+  movimentam as sombras, lampiões são refúgios, as chaves abrem o portal
+  junto às luzes. A abóbora Asas do Medo concede quatro passos de clarão.
+- Toque (botões ou células adjacentes), teclado, efeitos voluntários,
+  checkpoints, reconhecimento e prêmios diários originais. Mantém a
+  cadeia Memorial → Cripta → Viveiro → Casa da Memória.
+- [Pacote de 13 sprites](https://viniciushb104-png.github.io/descanse-em-paz/downloads/Asas_do_Medo_Necropole_Santa_Mortalha.zip) (após publicação).
