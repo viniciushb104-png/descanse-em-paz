@@ -1,6 +1,8 @@
 extends SceneTree
 const CATALOG = preload("res://scripts/systems/activity_catalog.gd")
 const ACTIVITY = preload("res://scripts/minigames/district_activity.gd")
+const STOCK = preload("res://scripts/minigames/stock_workshop.gd")
+const ARCHIVE = preload("res://scripts/minigames/archive_desk.gd")
 func _initialize() -> void:
     call_deferred("_run")
 func _run() -> void:
@@ -8,8 +10,16 @@ func _run() -> void:
         quit(1)
         return
     for id in CATALOG.ACTIVITIES:
-        var activity = ACTIVITY.new()
-        activity.setup(id)
+        var activity: Control
+        if id=="stock":
+            activity=STOCK.new()
+            activity.setup()
+        elif id=="archive":
+            activity=ARCHIVE.new()
+            activity.setup()
+        else:
+            activity=ACTIVITY.new()
+            activity.setup(id)
         root.add_child(activity)
         await process_frame
         if activity.status==null or activity.area.get_child_count()==0:

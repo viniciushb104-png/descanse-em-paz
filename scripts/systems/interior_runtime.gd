@@ -606,8 +606,8 @@ func _reset_dialogue() -> void:
     repairs = 0
 
 func stock_menu() -> void:
-    game()._show("Gervasio Caixote - Emporio","Estoque: %d caixoes, %d urnas cinerarias. Valores ficticios de suprimentos. Comprar exige conferir procedencia, condicoes e nota fiscal." % [int(inventory["caixao"]),int(inventory["urna"])],
-        [{"text":"Organizar depósito","action":"activity_start_stock"},{"text":"Comprar caixões por modelo","action":"coffin_shop"},{"text":"Folhear revista de compras","action":"magazine_shop"},{"text":"Comprar 2 urnas: R$ 160","action":"stock_urna"},{"text":"Revista de urnas / Violeta","action":"violeta_menu"},{"text":"Voltar","action":"close"}])
+    game()._show("Gervasio Caixote - Emporio","Estoque: %d caixões, %d urnas cinerárias. Valores fictícios de suprimentos. Comprar exige conferir procedência, condições e nota fiscal.\n\n%s" % [int(inventory["caixao"]),int(inventory["urna"]),game().practice_note("stock")],
+        [{"text":"Estoque dos Mortais — organizar depósito","action":"activity_start_stock"},{"text":"Comprar caixões por modelo","action":"coffin_shop"},{"text":"Folhear revista de compras","action":"magazine_shop"},{"text":"Comprar 2 urnas: R$ 160","action":"stock_urna"},{"text":"Revista de urnas / Violeta","action":"violeta_menu"},{"text":"Voltar","action":"close"}])
 
 func purchase(kind: String) -> void:
     if not inside() or room != "fornecedor" or not inventory.has(kind):

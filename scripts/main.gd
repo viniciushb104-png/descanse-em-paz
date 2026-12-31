@@ -4,6 +4,12 @@ extends Node2D
 
 const ACTIVITY_CATALOG = preload("res://scripts/systems/activity_catalog.gd")
 const ACTIVITY_GAME = preload("res://scripts/minigames/district_activity.gd")
+const STOCK_WORKSHOP = preload("res://scripts/minigames/stock_workshop.gd")
+const ARCHIVE_DESK = preload("res://scripts/minigames/archive_desk.gd")
+const SPECIAL_PRACTICES := ["stock","archive"]
+var practice_checkpoints: Dictionary = {}
+var practice_mastery: Dictionary = {}
+var practice_commendation := false
 const CREMATION_RECORDS = preload("res://scripts/minigames/cremation_records.gd")
 var activity_layer: CanvasLayer
 const FUNERAL_MAGAZINE = preload("res://scripts/ui/funeral_magazine.gd")
@@ -247,7 +253,7 @@ func _open_journal() -> void:
     var alternative: String = "\n\nMISSÃO ALTERNATIVA — Lanternas de Celeste\n"+rooms.referral_hint() if rooms.case_index>=3 else ""
     alternative += "\n\nMISSÃO ALTERNATIVA — "+rooms.LAST_TICKET.TITLE+"\n"+rooms.LAST_TICKET.hint(rooms.ticket_step)
     alternative += "\n\nMISSÃO ALTERNATIVA — "+rooms.OPEN_DAY.TITLE+"\n"+rooms.OPEN_DAY.hint(rooms.open_day_step)
-    _show("DIARIO DE SANTA MORTALHA", "Objetivo atual:\n" + mission + "\n\nAtendimentos concluidos: %d/20." % rooms.case_index + work_note + alternative + "\n\nConsulte os atendentes e o Arquivo Legal no escritorio. Os valores sao ficticios.", [{"text":"Atividades de Santa Mortalha","action":"activities"},{"text":"Galeria de retratos (teste)","action":"portrait_gallery"},{"text":"Fechar diario","action":"close"}])
+    _show("DIARIO DE SANTA MORTALHA", "Objetivo atual:\n" + mission + "\n\nAtendimentos concluidos: %d/20." % rooms.case_index + work_note + alternative + "\n\nCADERNO DE OFÍCIOS\n"+practice_note("stock")+"\n"+practice_note("archive")+"\n"+practice_commendation_note()+"\n\nConsulte os atendentes e o Arquivo Legal no escritorio. Os valores sao ficticios.", [{"text":"Atividades de Santa Mortalha","action":"activities"},{"text":"Galeria de retratos (teste)","action":"portrait_gallery"},{"text":"Fechar diario","action":"close"}])
 func _portrait_gallery() -> void:
     _show("GALERIA DE RETRATOS","Teste visual das expressoes. O progresso e o dinheiro nao serao alterados.",[
         {"text":"Baltazar — contador fantasma","action":"portrait_select_baltazar"},
@@ -310,7 +316,7 @@ func _interact(id: String) -> void:
             elif stage == 3:
                 _show("Baltazar | Registro financeiro", "Documentos conferidos, jazigo reservado. Finalmente uma pasta sem pendências! Valores fictícios: receita R$ 720, custo operacional direto R$ 250. Vamos registrar o atendimento?", [{"text": "Registrar e emitir comprovante", "action": "register"}, {"text": "Voltar", "action": "close"}])
             else:
-                _show("Baltazar, o contador fantasma", "Bem-vindo, chefe! Saldo em caixa: R$ %d. Em vida eu fechava balanços; agora nem fechar os olhos eu consigo. Cuido das finanças, contratos e documentos. As famílias merecem respeito, e os números, conferência. Em que posso ajudar?" % money, [{"text":"Organizar as contas","action":"activity_start_finance"},{"text":"Consultar Arquivo Legal","action":"outside_biblioteca"},{"text":"Livro dos caixões","action":"coffin_ledger"},{"text":"Encaminhamentos de cremação","action":"cremation_office"},{"text":"Ver fila de atendimentos","action":"case_board"},{"text": "Ver aviso educativo", "action": "learn"}, {"text": "Fechar", "action": "close"}])
+                _show("Baltazar, o contador fantasma", "Bem-vindo, chefe! Saldo em caixa: R$ %d. Em vida eu fechava balanços; agora nem fechar os olhos eu consigo. Cuido das finanças, contratos e documentos. As famílias merecem respeito, e os números, conferência. Em que posso ajudar?" % money, [{"text":"Organizar as contas","action":"activity_start_finance"},{"text":"Treinar conferência no arquivo","action":"activity_start_archive"},{"text":"Consultar Arquivo Legal","action":"outside_biblioteca"},{"text":"Livro dos caixões","action":"coffin_ledger"},{"text":"Encaminhamentos de cremação","action":"cremation_office"},{"text":"Ver fila de atendimentos","action":"case_board"},{"text": "Ver aviso educativo", "action": "learn"}, {"text": "Fechar", "action": "close"}])
         "plot":
             if stage == 2 and not reserved_plot:
                 _show("Quadra B, jazigo B-13", "O cadastro ficticio indica que este jazigo esta disponivel. Em casos reais, conferem-se tambem titularidade, direitos de uso e regras locais.", [{"text": "Reservar jazigo", "action": "reserve"}, {"text": "Voltar", "action": "close"}])
@@ -350,11 +356,18 @@ func _interact(id: String) -> void:
             else:
                 _show("Marcela Meia-Noite, Fiscal", "O cemiterio tem impactos ambientais; setores tecnicos exigem gerenciamento de residuos. Regras locais variam.", [{"text":"Conferir documentos na mesa","action":"activity_start_archive"},{"text":"Consultar normas", "action":"legal_ambiente"}, {"text":"Voltar", "action":"close"}])
         "biblioteca":
-            _show("Arquivo Legal de Santa Mortalha", "Baltazar: Organizei o Arquivo Legal por assunto. A única coisa que pode ficar sem corpo aqui sou eu; documento precisa de identificação! Escolha a estante.", [{"text":"Conferir documentos na mesa","action":"activity_start_archive"},{"text":"Documentos e cremacao", "action":"arquivo_p1"}, {"text":"Residuos e ambiente", "action":"arquivo_p2"}, {"text":"Frota e conservacao", "action":"arquivo_p3"}, {"text":"Fechar", "action":"close"}])
+            var archive_choices: Array = [{"text":"Conferir documentos na mesa","action":"activity_start_archive"},{"text":"Documentos e cremacao", "action":"arquivo_p1"}, {"text":"Residuos e ambiente", "action":"arquivo_p2"}, {"text":"Frota e conservacao", "action":"arquivo_p3"}]
+            if rooms.room=="office" and _practice_commendation_ready():
+                archive_choices.append({"text":"Registrar o Primeiro Caderno de Ofícios","action":"practice_commendation"})
+            archive_choices.append({"text":"Fechar","action":"close"})
+            _show("Arquivo Legal de Santa Mortalha", "Baltazar: Organizei o Arquivo Legal por assunto. A única coisa que pode ficar sem corpo aqui sou eu; documento precisa de identificação! Escolha a estante.\n\n"+practice_commendation_note(),archive_choices)
         "ghost":
             _show("Baltazar, o contador fantasma", "Achou que eu só trabalhava lá dentro? Sou fantasma, economizo com portas! Caixa positivo não significa lucro: ainda temos salários, materiais, impostos, manutenção e reservas. Morri esperando uma nota fiscal e continuo conferindo todas.", [{"text":"Organizar as contas","action":"activity_start_finance"},{"text": "Cuidarei das contas", "action": "close"}])
 
 func _on_choice(action: String) -> void:
+    if action == "practice_commendation":
+        _register_practice_commendation()
+        return
     if action == "activities":
         _activity_menu()
         return
@@ -538,6 +551,9 @@ func _save_game() -> void:
     cfg.set_value("save", "schema_version",SAVE_STORE.SCHEMA_VERSION)
     cfg.set_value("save", "ghost_phase",ghost_phase)
     cfg.set_value("save", "activity_paid", activity_paid)
+    cfg.set_value("save","practice_checkpoints",practice_checkpoints)
+    cfg.set_value("save","practice_mastery",practice_mastery)
+    cfg.set_value("save","practice_commendation",practice_commendation)
     cfg.set_value("save", "expansion_done", expansion_done)
     cfg.set_value("save", "driving_completed", driving_completed)
     cfg.set_value("save", "stage", stage)
@@ -565,6 +581,11 @@ func _load_game() -> void:
         rescue_notice = "Salvamento anterior recuperado com segurança."
     ghost_phase=clampi(int(cfg.get_value("save","ghost_phase",0)),0,5)
     activity_paid = cfg.get_value("save","activity_paid",{})
+    var saved_checkpoints: Variant=cfg.get_value("save","practice_checkpoints",{})
+    practice_checkpoints=saved_checkpoints if saved_checkpoints is Dictionary else {}
+    var saved_mastery: Variant=cfg.get_value("save","practice_mastery",{})
+    practice_mastery=saved_mastery if saved_mastery is Dictionary else {}
+    practice_commendation=bool(cfg.get_value("save","practice_commendation",false))
     expansion_done = cfg.get_value("save","expansion_done",{})
     driving_completed = bool(cfg.get_value("save", "driving_completed", false))
     stage = clampi(int(cfg.get_value("save", "stage", 0)), 0, 12)
@@ -1238,9 +1259,49 @@ func _activity_menu() -> void:
     var options: Array = []
     for id in ACTIVITY_CATALOG.ACTIVITIES:
         var item: Dictionary = ACTIVITY_CATALOG.ACTIVITIES[id]
-        options.append({"text":str(item["title"])+" | "+str(item["place"]),"action":"activity_start_"+id})
+        var suffix := " — ofício treinado" if id in SPECIAL_PRACTICES and practice_mastery.has(id) else (" — retomar" if id in SPECIAL_PRACTICES and practice_checkpoints.has(id) else "")
+        options.append({"text":str(item["title"])+" | "+str(item["place"])+suffix,"action":"activity_start_"+id})
     options.append({"text":"Voltar","action":"close"})
     _show("Atividades de Santa Mortalha","Treine os desafios livremente. Uma recompensa por atividade por dia. As missões principais e a capela continuam independentes.",options)
+
+# Caderno opcional: progresso próprio, sem liberar automaticamente uma
+# autorização, comprar produto ou alterar a campanha dos atendimentos.
+func practice_note(id: String) -> String:
+    var title: String=str(ACTIVITY_CATALOG.ACTIVITIES.get(id,{}).get("title",id))
+    var record: Variant=practice_mastery.get(id)
+    if record is Dictionary:
+        return title+" — melhor qualidade %d%%. Ofício treinado." % clampi(int(record.get("best",0)),0,100)
+    if practice_checkpoints.has(id):
+        return title+" — em andamento; retome pelo atendente."
+    return title+" — disponível para treinar."
+
+func _practice_commendation_ready() -> bool:
+    return not practice_commendation and practice_mastery.has("stock") and practice_mastery.has("archive")
+
+func practice_commendation_note() -> String:
+    if practice_commendation:
+        return "Primeiro Caderno de Ofícios — reconhecido por Baltazar."
+    if _practice_commendation_ready():
+        return "Primeiro Caderno de Ofícios — visite o Arquivo Legal do escritório para receber o reconhecimento."
+    return "Primeiro Caderno de Ofícios — conclua os treinos de depósito e arquivo."
+
+func _register_practice_commendation() -> void:
+    if rooms.room!="office" or not _practice_commendation_ready():
+        return
+    practice_commendation=true
+    reputation=mini(100,reputation+2)
+    _save_game()
+    _show("Baltazar — Primeiro Caderno de Ofícios","Gervásio confirmou que o depósito está organizado, e você aprendeu a reconhecer divergências no arquivo. Uma família não deveria ter de esperar por um corredor bloqueado ou um papel perdido! Santa Mortalha agradece.\n\nReconhecimento interno: +2 de reputação. Não substitui habilitações ou autorizações.",[{"text":"Voltar ao expediente","action":"close"}])
+
+func _saved_practice(id: String) -> Dictionary:
+    var state: Variant=practice_checkpoints.get(id,{})
+    return state.duplicate(true) if state is Dictionary else {}
+
+func _practice_checkpointed(data: Dictionary, id: String) -> void:
+    if not id in SPECIAL_PRACTICES or not is_instance_valid(activity_layer):
+        return
+    practice_checkpoints[id]=data.duplicate(true)
+    _save_game()
 
 func _start_cremation_records() -> void:
     if rooms.room!="crematorio" or str(rooms.cremation_referral.get("status",""))!="reserved" or not bool(rooms.cremation_referral.get("urn_reserved",false)):
@@ -1291,6 +1352,16 @@ func _start_activity(id: String) -> void:
         activity=GHOST_ADVENTURE.new()
         activity.setup(ghost_phase)
         activity.phase_saved.connect(_ghost_phase_saved)
+    elif id=="stock":
+        activity=STOCK_WORKSHOP.new()
+        activity.name="StockWorkshop"
+        activity.setup(_saved_practice(id))
+        activity.checkpointed.connect(_practice_checkpointed.bind(id))
+    elif id=="archive":
+        activity=ARCHIVE_DESK.new()
+        activity.name="ArchiveDesk"
+        activity.setup(_saved_practice(id))
+        activity.checkpointed.connect(_practice_checkpointed.bind(id))
     else:
         activity=ACTIVITY_GAME.new()
         activity.setup(id)
@@ -1309,6 +1380,11 @@ func _activity_finished(success: bool, quality: int, id: String) -> void:
         expansion_done[id] = true
     if success and id=="ghost":
         ghost_phase=0
+    if success and id in SPECIAL_PRACTICES:
+        var old: Variant=practice_mastery.get(id,{})
+        var previous: int=int(old.get("best",0)) if old is Dictionary else 0
+        practice_mastery[id]={"best":maxi(clampi(quality,0,100),previous)}
+        practice_checkpoints.erase(id)
     var item: Dictionary=ACTIVITY_CATALOG.ACTIVITIES[id]
     var reward := 0
     if success and int(activity_paid.get(id,-1))!=day:
@@ -1317,7 +1393,10 @@ func _activity_finished(success: bool, quality: int, id: String) -> void:
         money+=reward
         reputation=mini(100,reputation+1)
     _save_game()
-    _show(str(item["title"]),("Concluído! Qualidade %d%% | R$ %d" % [quality,reward] if success else "Treino encerrado.")+"\n\n"+str(item["lesson"]),[{"text":"Voltar ao expediente","action":"close"}])
+    var summary := "Concluído! Qualidade %d%% | R$ %d" % [quality,reward] if success else ("Treino guardado. Retome pelo atendente ou diário." if id in SPECIAL_PRACTICES else "Treino encerrado.")
+    if success and id in SPECIAL_PRACTICES:
+        summary+="\nCaderno de ofícios atualizado. Nenhuma ordem de serviço foi liberada automaticamente."
+    _show(str(item["title"]),summary+"\n\n"+str(item["lesson"]),[{"text":"Voltar ao expediente","action":"close"}])
 
 func _ghost_phase_saved(next_phase: int) -> void:
     ghost_phase=next_phase

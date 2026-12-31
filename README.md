@@ -183,3 +183,13 @@ O mapa foi redesenhado para preservar a leitura visual e o enquadramento dos pre
 - 29 scripts de teste na CI, incluindo proteção do estoque, campanha,
   revista, circulação e das outras missões. Detalhes em
   `docs/PRODUCAO_COMPLETA.md`.
+
+## Produção completa 18 — Primeiro Caderno de Ofícios
+- **Estoque dos Mortais:** três tabuleiros próprios, caixa de caixões,
+  urnas e adornos, corredores livres, desfazer e retomar progresso.
+- **O Arquivo dos Esquecidos:** seis pastas fictícias de conferência,
+  marcação de divergências, carimbos e feedback didático.
+- Oito novos sprites, controles por teclado e toque, melhor qualidade
+  no diário e reconhecimento narrativo de Baltazar após os dois treinos.
+- O planejamento dos demais minigames, o estado atual e os próximos
+  lotes estão em [docs/MINIGAMES_FUNERARIOS.md](docs/MINIGAMES_FUNERARIOS.md).

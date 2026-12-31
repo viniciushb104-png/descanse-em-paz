@@ -261,3 +261,24 @@ de script, verificador de referências aprovado e `git diff --check` limpo.
   aprimorar Arquivo Legal, escritório, oficina e integração dos clientes;
   transformar projetos culturais em atividades jogáveis e continuar
   amadurecendo a versão Android.
+
+## Entrega 18 — Primeiro Caderno de Ofícios
+
+- Planejamento original recuperado em [MINIGAMES_FUNERARIOS.md](MINIGAMES_FUNERARIOS.md),
+  com distinção entre minigames dedicados, atividades iniciais e próximos lotes.
+- Estoque dos Mortais e O Arquivo dos Esquecidos substituem as antigas
+  atividades genéricas mantendo os IDs e recompensas existentes.
+- Três mapas de movimentação de caixas, seis dossiês fictícios de comparação
+  documental, oito sprites originais, controles touch/teclado, feedback,
+  checkpoints retomáveis e melhor qualidade no diário.
+- Depois dos dois treinos, Baltazar registra o Primeiro Caderno de Ofícios
+  no Arquivo Legal do escritório e concede +2 de reputação uma única vez.
+- A integração não altera estoque real do jogo, campanha, encaminhamento
+  de Celeste, O Último Bilhete ou O Dia das Portas Abertas. Simulações
+  não constituem manual profissional nem autorização de serviço.
+- Novo teste `practice_minigames_smoke.gd` na CI verifica as soluções e
+  controles, a interação pelos NPCs, a retomada, as marcas e carimbos,
+  o reconhecimento e as recompensas. Ainda falta testar visualmente
+  a versão publicada e a interação em Android.
+- Próximo lote sugerido: bancada da oficina, composição de flores e
+  manutenção física dos jardins.
