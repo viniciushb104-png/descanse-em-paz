@@ -18,7 +18,7 @@ registros fictícios; não é formação profissional nem liberação de serviç
 | Fantasma Fora do Lugar | Aventura própria de plataforma, seis fases. | Osvaldo e o fantasma; sinalização dos setores através da fantasia. |
 | Flores para a Eternidade | Entrega 22: bancada visual de composição com cinco encomendas, hastes arrastáveis, recipientes e revisão de orçamento. | Umbra, Anselmo e famílias; preferências, preços e respeito à recusa. |
 | Plantão da Meia-Noite | Entrega 19: três arenas de ação no sonho de Baltazar; inimigos, esquiva, clarão, refúgios e checkpoints. | Sonho de Baltazar; observar luzes, riscos e caminhos. |
-| Oficina do Osvaldo | Triagem simples da frota; criar bancada de diagnóstico com pistas e peças próprias. | Garagem; reconhecer sintomas fictícios e encaminhar manutenção sem improvisos. |
+| Oficina da Última Viagem | Entrega 24: quatro veículos, 24 pontos, ferramentas, medidor lúdico, registro e decisão de encaminhar. | Arquimedes e Osvaldo; observação preventiva, registro e revisão sem improvisação. |
 | O Arquivo dos Esquecidos | Entrega 18: seis dossiês de treinamento, comparação de campos, dois carimbos e retomada. | Baltazar/Marcela; detectar inconsistências sem inventar dados nem autorizações. |
 | Memórias de Osvaldo | Jogo de pares inicial; ampliar memória visual e história de cada jazigo. | Osvaldo; rastreabilidade e memória respeitosa. |
 
@@ -195,3 +195,28 @@ Sem cronômetro, punição por revisar ou gasto de estoque do jogo.
 Teclado, botões, dicas, carimbos, retratos expressivos e retomada.
 Concluir quatro turnos registra Mestre do Caixa Sombrio e rende até
 R$ 50 fictícios, +1 reputação uma vez por dia, pelo caderno de ofícios.
+
+## Entrega 24 — Oficina da Última Viagem
+
+| Veículo de treino | Pontos | Pendências do cenário |
+| --- | ---: | ---: |
+| Limousine da Última Viagem | 6 | 0 |
+| Vigia Verde | 6 | 2 |
+| Noite Azul | 6 | 3 |
+| Aurora Vinho | 6 | 0 |
+
+Inspecione os quatro pontos no carro e dois na bancada, com lanterna,
+medidor, scanner de fantasia e prancheta. Os pontos de rodas e painel
+têm uma janela de precisão no medidor lúdico, que diminui por fase;
+o modo assistido torna a captura imediata. Não existe dano, perda de
+dinheiro, cronômetro de missão nem instrução de reparo real. Perda de
+foco interrompe uma leitura manual sem perder as pistas registradas.
+
+O jogador registra cada observação como conferida ou encaminhada à
+revisão, de acordo com a ficha simulada, e só fecha após os seis pontos.
+A existência de uma pendência exige retenção no exercício; o resultado
+nunca autoriza um veículo real ou muda uma ordem do jogo. O progresso
+guarda veículo, ferramenta, pontos observados, registro, assistência
+e fechamento. A recompensa diária permanece R$ 45 fictícios e +1
+reputação, com título Guardião da Frota. Após a conclusão há um botão
+explícito para iniciar o treino gratuito de Translado já existente.

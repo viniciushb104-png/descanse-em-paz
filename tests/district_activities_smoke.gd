@@ -3,6 +3,7 @@ const CATALOG = preload("res://scripts/systems/activity_catalog.gd")
 const ACTIVITY = preload("res://scripts/minigames/district_activity.gd")
 const STOCK = preload("res://scripts/minigames/stock_workshop.gd")
 const ARCHIVE = preload("res://scripts/minigames/archive_desk.gd")
+const FLEET=preload("res://scripts/minigames/fleet_workshop.gd")
 const FINANCE=preload("res://scripts/minigames/baltazar_ledger.gd")
 const FLORIST=preload("res://scripts/minigames/florist_workshop.gd")
 const GARDEN=preload("res://scripts/minigames/garden_keepers.gd")
@@ -26,6 +27,9 @@ func _run() -> void:
             activity.setup()
         elif id=="finance":
             activity=FINANCE.new()
+            activity.setup()
+        elif id=="workshop":
+            activity=FLEET.new()
             activity.setup()
         elif id=="stock":
             activity=STOCK.new()

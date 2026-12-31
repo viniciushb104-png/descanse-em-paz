@@ -396,3 +396,29 @@ de script, verificador de referências aprovado e `git diff --check` limpo.
   preservação da campanha e prêmio único.
 - Exportação Web empacota os nove PNGs para reuso. A avaliação visual
   e manual em dispositivos reais continua requisito da versão comercial.
+
+## Entrega 24 — Oficina da Última Viagem
+
+- Substituição do modo genérico do ID `workshop` por bancada de
+  inspeção de quatro modelos de carro funerário em seis pontos cada.
+  Observações, ferramenta correta, medidor lúdico, registro e decisão
+  final condicionada às pendências simuladas. Não ensina reparo nem
+  confere habilitação técnica.
+- Nova arte: Vigia Verde, Noite Azul, Aurora Vinho, lanterna, medidor,
+  scanner mágico, prancheta e duas etiquetas. Preserva a limousine
+  aprovada e o sprite traseiro do Translado. Mascote alado reaparece
+  como detalhe animado da bancada, sem interferir no jogo.
+- Marcadores selecionáveis sobre a arte, botões com nomes, teclado,
+  captura manual sem penalidade e modo assistido sem exigência de
+  precisão temporal. Marcadores e controles validados dentro do
+  viewport; foco perdido cancela somente a leitura em andamento.
+- Retomada parcial e de fechamento, reconhecimento Guardião da Frota
+  e recompensa diária existente. Ligação narrativa com Osvaldo e
+  Arquimedes e botão de treino gratuito do Translado. Sem colocar
+  veículo inadequado em circulação, alterar campanha, estoque,
+  conformidade de ordens ou conclusão do treino de direção.
+- Teste `fleet_workshop_smoke.gd` resolve os 24 pontos, medidor manual
+  e assistido, opções incorretas, integridade dos saves, resultado,
+  prêmio único e link ao translado. O ZIP dos nove sprites é publicado
+  com a Web. Avaliação manual e auditiva em PC e Android permanece
+  requisito de release.

@@ -10,7 +10,8 @@ const NIGHT_PATROL = preload("res://scripts/minigames/night_patrol.gd")
 const GARDEN_KEEPERS = preload("res://scripts/minigames/garden_keepers.gd")
 const FLORIST_WORKSHOP = preload("res://scripts/minigames/florist_workshop.gd")
 const BALTAZAR_LEDGER = preload("res://scripts/minigames/baltazar_ledger.gd")
-const SPECIAL_PRACTICES := ["stock","archive","patrol","garden","flowers","finance"]
+const FLEET_WORKSHOP = preload("res://scripts/minigames/fleet_workshop.gd")
+const SPECIAL_PRACTICES := ["stock","archive","patrol","garden","flowers","finance","workshop"]
 var practice_checkpoints: Dictionary = {}
 var practice_mastery: Dictionary = {}
 var practice_commendation := false
@@ -257,7 +258,7 @@ func _open_journal() -> void:
     var alternative: String = "\n\nMISSÃO ALTERNATIVA — Lanternas de Celeste\n"+rooms.referral_hint() if rooms.case_index>=3 else ""
     alternative += "\n\nMISSÃO ALTERNATIVA — "+rooms.LAST_TICKET.TITLE+"\n"+rooms.LAST_TICKET.hint(rooms.ticket_step)
     alternative += "\n\nMISSÃO ALTERNATIVA — "+rooms.OPEN_DAY.TITLE+"\n"+rooms.OPEN_DAY.hint(rooms.open_day_step)
-    _show("DIARIO DE SANTA MORTALHA", "Objetivo atual:\n" + mission + "\n\nAtendimentos concluidos: %d/20." % rooms.case_index + work_note + alternative + "\n\nCADERNO DE OFÍCIOS\n"+practice_note("stock")+"\n"+practice_note("archive")+"\n"+practice_note("patrol")+"\n"+practice_note("garden")+"\n"+practice_note("flowers")+"\n"+practice_note("finance")+"\n"+practice_commendation_note()+"\n\nConsulte os atendentes e o Arquivo Legal no escritorio. Os valores sao ficticios.", [{"text":"Atividades de Santa Mortalha","action":"activities"},{"text":"Galeria de retratos (teste)","action":"portrait_gallery"},{"text":"Fechar diario","action":"close"}])
+    _show("DIARIO DE SANTA MORTALHA", "Objetivo atual:\n" + mission + "\n\nAtendimentos concluidos: %d/20." % rooms.case_index + work_note + alternative + "\n\nCADERNO DE OFÍCIOS\n"+practice_note("stock")+"\n"+practice_note("archive")+"\n"+practice_note("patrol")+"\n"+practice_note("garden")+"\n"+practice_note("flowers")+"\n"+practice_note("finance")+"\n"+practice_note("workshop")+"\n"+practice_commendation_note()+"\n\nConsulte os atendentes e o Arquivo Legal no escritorio. Os valores sao ficticios.", [{"text":"Atividades de Santa Mortalha","action":"activities"},{"text":"Galeria de retratos (teste)","action":"portrait_gallery"},{"text":"Fechar diario","action":"close"}])
 func _portrait_gallery() -> void:
     _show("GALERIA DE RETRATOS","Teste visual das expressoes. O progresso e o dinheiro nao serao alterados.",[
         {"text":"Baltazar — contador fantasma","action":"portrait_select_baltazar"},
@@ -331,7 +332,7 @@ func _interact(id: String) -> void:
             if stage == 4:
                 _show("Manutencao preventiva", "Revisar caminhos, vegetacao e drenagem reduz riscos. Investimento didatico: R$ 160. Deseja autorizar?", [{"text": "Autorizar R$ 160", "action": "maintain"}, {"text": "Deixar para depois", "action": "close"}])
             else:
-                _show("Area de manutencao", "Visitas e trabalho seguros exigem caminhos, drenagem, sinalizacao e vegetacao bem cuidados.", [{"text":"Cuidar do jardim","action":"activity_start_garden"},{"text": "Fechar", "action": "close"}])
+                _show("Area de manutencao", "Visitas e trabalho seguros exigem caminhos, drenagem, sinalizacao e vegetacao bem cuidados.", [{"text":"Cuidar do jardim","action":"activity_start_garden"},{"text":"Treinar inspeção da frota","action":"activity_start_workshop"},{"text": "Fechar", "action": "close"}])
         "hospital":
             if stage == 5:
                 _show("Dra. Penelope Alvorada", "A familia precisa entender o que o hospital pode emitir. Eu sou medica, nao cartorio, apesar da minha pilha de papeis parecer um!", [{"text":"Conferir a Declaracao de Obito", "action":"hospital_certo"}, {"text":"Pedir ao hospital que invente certidao", "action":"distrito_erro"}, {"text":"Voltar", "action":"close"}])
@@ -341,7 +342,7 @@ func _interact(id: String) -> void:
             if stage == 7:
                 _show("Arquimedes Ossario", "A limousine preta esta pronta. Mas antes: registro de rota, condicoes do veiculo, documentacao e normas de transporte. Fantasma sem carteira nao dirige!", [{"text":"Inspecionar frota (R$ 80)", "action":"garagem_certo"}, {"text":"Ignorar os requisitos", "action":"distrito_erro"}, {"text":"Voltar", "action":"close"}])
             else:
-                _show("Garagem da Ultima Viagem", "Frota com carros funerarios, limpeza, manutencao e rotas. A normativa de transporte depende da jurisdicao.", [{"text":"Oficina interativa","action":"activity_start_workshop"},{"text":"Treinar direção", "action":"drive_training"}, {"text":"Ler norma de translado", "action":"legal_transporte"}, {"text":"Voltar", "action":"close"}])
+                _show("Garagem da Ultima Viagem", "Frota com carros funerarios, limpeza, manutencao e rotas. A normativa de transporte depende da jurisdicao.", [{"text":"Oficina da Última Viagem","action":"activity_start_workshop"},{"text":"Treinar direção", "action":"drive_training"}, {"text":"Ler norma de translado", "action":"legal_transporte"}, {"text":"Voltar", "action":"close"}])
         "carro":
             _show("Seu Osvaldo", "Ô chefe! Este é o carro da Última Viagem. Use W ou seta para cima para acelerar, A/D para virar e S ou espaço para frear. Desvie dos carros e chegue ao destino. E não transforme translado em recrutamento!", [{"text":"Treinar sem custos", "action":"drive_training"}, {"text":"Aceitar translado remunerado", "action":"drive_job"}, {"text":"Sobre o translado", "action":"legal_transporte"}, {"text":"Voltar", "action":"close"}])
         "preparo":
@@ -1274,7 +1275,7 @@ func practice_note(id: String) -> String:
     var title: String=str(ACTIVITY_CATALOG.ACTIVITIES.get(id,{}).get("title",id))
     var record: Variant=practice_mastery.get(id)
     if record is Dictionary:
-        var badge_text: String="Guardião das Lanternas." if id=="patrol" else ("Guardião dos Jardins." if id=="garden" else ("Florista das Memórias." if id=="flowers" else ("Mestre do Caixa Sombrio." if id=="finance" else "Ofício treinado.")))
+        var badge_text: String="Guardião das Lanternas." if id=="patrol" else ("Guardião dos Jardins." if id=="garden" else ("Florista das Memórias." if id=="flowers" else ("Mestre do Caixa Sombrio." if id=="finance" else ("Guardião da Frota." if id=="workshop" else "Ofício treinado."))))
         return title+" — melhor qualidade %d%%. " % clampi(int(record.get("best",0)),0,100)+badge_text
     if practice_checkpoints.has(id):
         return title+" — em andamento; retome pelo atendente."
@@ -1377,6 +1378,11 @@ func _start_activity(id: String) -> void:
         activity.name="BaltazarLedger"
         activity.setup(_saved_practice(id))
         activity.checkpointed.connect(_practice_checkpointed.bind(id))
+    elif id=="workshop":
+        activity=FLEET_WORKSHOP.new()
+        activity.name="FleetWorkshop"
+        activity.setup(_saved_practice(id))
+        activity.checkpointed.connect(_practice_checkpointed.bind(id))
     elif id=="stock":
         activity=STOCK_WORKSHOP.new()
         activity.name="StockWorkshop"
@@ -1427,9 +1433,14 @@ func _activity_finished(success: bool, quality: int, id: String) -> void:
         summary+="\nMadame Amália: Você aprendeu a cuidar das memórias, não a empurrar adornos. Santa Mortalha reconhece sua habilidade: Florista das Memórias."
     if success and id=="finance":
         summary+="\nBaltazar: Você é o Mestre do Caixa Sombrio. Nem a morte justifica pagar um boleto duas vezes! O exercício foi encerrado sem alterar contratos."
+    if success and id=="workshop":
+        summary+="\nArquimedes: Você é o Guardião da Frota! A próxima aventura pode ser a pista de treino. Nenhum veículo ou serviço real foi liberado."
     if success and id in SPECIAL_PRACTICES:
         summary+="\nCaderno de ofícios atualizado. Nenhuma ordem de serviço foi liberada automaticamente."
-    _show(str(item["title"]),summary+"\n\n"+str(item["lesson"]),[{"text":"Voltar ao expediente","action":"close"}])
+    var choices: Array=[{"text":"Voltar ao expediente","action":"close"}]
+    if success and id=="workshop":
+        choices.push_front({"text":"Treinar translado (opcional)","action":"drive_training"})
+    _show(str(item["title"]),summary+"\n\n"+str(item["lesson"]),choices)
 
 func _ghost_phase_saved(next_phase: int) -> void:
     ghost_phase=next_phase

@@ -254,7 +254,7 @@ func interact(id: String) -> void:
             open_day_menu()
         "service_vehicle":
             if room=="garagem":
-                game()._show_character("Arquimedes Ossário","O carro está descansando entre viagens. Podemos fazer um percurso de treino, sem cobrar nem alterar os serviços autorizados.", "motorista",[{"text":"Treinar direção","action":"drive_training"},{"text":"Voltar","action":"close"}])
+                game()._show_character("Arquimedes Ossário","O carro está descansando entre viagens. Podemos fazer um percurso de treino, sem cobrar nem alterar os serviços autorizados.", "motorista",[{"text":"Treinar direção","action":"drive_training"},{"text":"Oficina da Última Viagem","action":"activity_start_workshop"},{"text":"Voltar","action":"close"}])
         "service_urn_display":
             if room=="crematorio":
                 game()._show_character("Seu Cinério Brasa","O mostruário apresenta apenas modelos de memória. A escolha pertence à família; nenhum artigo pode ser reservado aqui sem a ordem conferida. Gervásio e Violeta cuidam do acervo no Empório.", "crematorio",[{"text":"Folhear os 12 modelos","action":"urn_showcase_browse"},{"text":"Consultar encaminhamentos","action":"cremation_triage"},{"text":"Voltar","action":"close"}])

@@ -244,3 +244,15 @@ O mapa foi redesenhado para preservar a leitura visual e o enquadramento dos pre
 - Checkpoints, Caderno de Ofícios e título Mestre do Caixa Sombrio.
   O exercício não efetua pagamentos nem altera contratos da campanha.
 - [Pacote de sprites do escritório](https://viniciushb104-png.github.io/descanse-em-paz/downloads/Asas_do_Medo_Baltazar_Boletos_Malditos.zip) (após publicação).
+
+## Produção completa 24 — Oficina da Última Viagem
+
+- Quatro carros de fantasia; 24 pontos interativos, quatro ferramentas,
+  pistas, captura de medidor com janela que diminui entre fases,
+  assistência sem precisão de tempo e decisão fictícia de revisão.
+- Três novos modelos: Vigia Verde, Noite Azul e Aurora Vinho; preserva
+  a limousine original. Nove PNGs novos, efeitos e mascote alado.
+- Acesso por Arquimedes, veículo estacionado, manutenção e Diário.
+  Título Guardião da Frota e opção de seguir para o treino de Translado,
+  sem pagar, comprar, liberar serviços ou alterar o sprite de corrida.
+- [Pacote de nove sprites da oficina](https://viniciushb104-png.github.io/descanse-em-paz/downloads/Asas_do_Medo_Oficina_Ultima_Viagem.zip) (após publicação).
