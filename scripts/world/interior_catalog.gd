@@ -42,7 +42,10 @@ static func points(key: String) -> Array:
     if key in ["funeraria","preparo","fiscalizacao"]:
         result.append({"id":"open_day_station","name":"Mesa do projeto cultural","p":Vector2(480,348)})
     if key=="garagem":
+        result.append({"id":"service_tools","name":"Caixa de ferramentas","p":Vector2(150,489)})
         result.append({"id":"service_vehicle","name":"Carro da Última Viagem","p":Vector2(914,520)})
+    if key=="preparo":
+        result.append({"id":"prep_inventory","name":"Acervo da exposição","p":Vector2(970,505)})
     if key=="crematorio":
         result.append({"id":"service_urn_display","name":"Mostruário de urnas","p":Vector2(920,520)})
     if key=="fornecedor":

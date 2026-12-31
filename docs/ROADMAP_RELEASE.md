@@ -55,3 +55,10 @@ estado, transparência e comportamento. Teste visual no aparelho físico,
 - [x] Conferência jogável por arraste, toque e teclado.
 - [x] Teste de regressão integrado à publicação Web.
 - [ ] Revisão visual interativa e teste de toque em aparelho Android real.
+
+### Entrega 32 — Hospital, conservação e garagem
+- [x] 18 sprites e poses originais, arte integrada.
+- [x] Atalhos físicos para oficina e treinos.
+- [x] Dois percursos de ficha e duas bancadas de organização opcionais.
+- [x] Checkpoints, acessos e isolamento da economia/campanha testados.
+- [ ] Inspeção visual interativa e multitoque em aparelho Android real.

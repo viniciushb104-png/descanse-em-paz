@@ -11,10 +11,12 @@ const FINANCE=preload("res://scripts/minigames/baltazar_ledger.gd")
 const FLORIST=preload("res://scripts/minigames/florist_workshop.gd")
 const GARDEN=preload("res://scripts/minigames/garden_keepers.gd")
 const PATROL=preload("res://scripts/minigames/night_patrol.gd")
+const HANDOFF=preload("res://scripts/minigames/hospital_handoff.gd")
+const PREP=preload("res://scripts/minigames/prep_bench.gd")
 func _initialize() -> void:
     call_deferred("_run")
 func _run() -> void:
-    if CATALOG.ACTIVITIES.size()!=14:
+    if CATALOG.ACTIVITIES.size()!=16:
         quit(1)
         return
     for id in CATALOG.ACTIVITIES:
@@ -46,6 +48,12 @@ func _run() -> void:
         elif id=="stock":
             activity=STOCK.new()
             activity.setup()
+        elif id=="handoff":
+            activity=HANDOFF.new()
+            activity.setup()
+        elif id=="prep_bench":
+            activity=PREP.new()
+            activity.setup()
         elif id=="archive":
             activity=ARCHIVE.new()
             activity.setup()
@@ -60,5 +68,5 @@ func _run() -> void:
             return
         activity.queue_free()
         await process_frame
-    print("Quatorze atividades carregadas.")
+    print("Dezesseis atividades carregadas.")
     quit(0)

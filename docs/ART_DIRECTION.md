@@ -60,3 +60,12 @@ costas mantendo as poses frontais anteriores. As urnas são recortadas pela
 atenuada e legenda textual. Na reserva real, o console recebe a urna
 exata e uma lanterna de papel, tanto na sala como no livro ilustrado.
 PNG com transparência: 8 peças de sala, 6 peças de interface.
+
+## Entrega 32 — Ofícios nos interiores técnicos
+Seis perfis de Arquimedes, Penélope e Clotilde preservam os desenhos
+frontais aprovados, com lado direito espelhado. Cadeiras, armário de fichas,
+caixa de ferramentas, estante de tecidos, armário fechado e bandejas de
+encaminhamento reutilizam os pontos de colisão anteriores. Seis ícones
+ilustram as duas maquetes. Paleta vinho/ouro na garagem; verde sálvia,
+teal e ouro envelhecido no hospital e na conservação. A oficina usa
+a mesma arquitetura da garagem, em vez de um fundo geométrico simples.

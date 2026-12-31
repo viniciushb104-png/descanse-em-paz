@@ -12,7 +12,11 @@ const EMPORIO_COUNTER=preload("res://assets/interiors/crematory/refined/emporio_
 const MEMORY_CONSOLE=preload("res://assets/interiors/crematory/refined/memory_console.png")
 const RECORD_CABINET=preload("res://assets/interiors/crematory/refined/record_cabinet.png")
 const PAPER_LANTERN=preload("res://assets/interiors/crematory/refined/paper_lantern.png")
+const SERVICE_REFINED := "res://assets/interiors/service_refined/"
 const STAFF_PROFILES={
+    "arquimedes":{"side":preload("res://assets/interiors/service_refined/arquimedes_side.png"),"back":preload("res://assets/interiors/service_refined/arquimedes_back.png")},
+    "penelope":{"side":preload("res://assets/interiors/service_refined/penelope_side.png"),"back":preload("res://assets/interiors/service_refined/penelope_back.png")},
+    "clotilde":{"side":preload("res://assets/interiors/service_refined/clotilde_side.png"),"back":preload("res://assets/interiors/service_refined/clotilde_back.png")},
     "cinerio":{"side":preload("res://assets/interiors/crematory/refined/cinerio_side.png"),"back":preload("res://assets/interiors/crematory/refined/cinerio_back.png")},
     "violeta":{"side":preload("res://assets/interiors/crematory/refined/violeta_side.png"),"back":preload("res://assets/interiors/crematory/refined/violeta_back.png")}
 }
@@ -69,8 +73,8 @@ static func props(key: String) -> Array[Dictionary]:
     if not supports(key):
         return result
     var cfg: Dictionary = CONFIG[key]
-    result.append(prop("board",DIR+"office/cabinet.png",Rect2(194,177,40,25),Vector2(56,76),"CASOS"))
-    result.append(prop("catalog",DIR+str(cfg["catalog"]),Rect2(927,213,87,25),Vector2(114,96),"ORIENTAÇÃO"))
+    result.append(prop("board",SERVICE_REFINED+"hospital_files.png" if key=="hospital" else DIR+"office/cabinet.png",Rect2(194,177,40,25),Vector2(56,76),"CASOS"))
+    result.append(prop("catalog",SERVICE_REFINED+"handoff_tray.png" if key=="hospital" else DIR+str(cfg["catalog"]),Rect2(927,213,87,25),Vector2(114,96),"ORIENTAÇÃO"))
     if key=="fornecedor":
         result.append(prop("station",REFINED+"emporio_counter.png",Rect2(190,275,180,35),Vector2(190,108),"ESTOQUE"))
     else:
@@ -85,16 +89,16 @@ static func props(key: String) -> Array[Dictionary]:
             result.append(prop("sofa",DIR+"umbra/sofa.png",Rect2(100,440,195,46),Vector2(206,150)))
             result.append(prop("roses",DIR+"chapel/flowers_vase.png",Rect2(923,446,45,24),Vector2(68,91)))
         "preparo":
-            result.append(prop("supplies",DIR+"office/cabinet.png",Rect2(101,437,46,26),Vector2(65,88),"MATERIAIS"))
-            result.append(prop("storage",DIR+"maintenance/shelves.png",Rect2(910,434,120,38),Vector2(145,110),"ACERVO"))
+            result.append(prop("supplies",SERVICE_REFINED+"prep_cupboard.png",Rect2(101,437,46,26),Vector2(65,88),"MATERIAIS"))
+            result.append(prop("storage",SERVICE_REFINED+"prep_storage.png",Rect2(910,434,120,38),Vector2(145,110),"ACERVO"))
         "fiscalizacao":
             result.append(prop("archive",DIR+"office/cabinet.png",Rect2(105,430,63,27),Vector2(80,96),"REGISTROS"))
             result.append(prop("waiting",DIR+"umbra/sofa.png",Rect2(820,442,195,46),Vector2(206,150)))
         "hospital":
             for x in [112.0,173.0]:
-                result.append(prop("chair_"+str(int(x)),DIR+"chapel/chair.png",Rect2(x-18,442,36,17),Vector2(50,63)))
+                result.append(prop("chair_"+str(int(x)),SERVICE_REFINED+"hospital_chair.png",Rect2(x-18,442,36,17),Vector2(50,63)))
         "garagem":
-            result.append(prop("tools",DIR+"maintenance/toolrack.png",Rect2(96,430,105,30),Vector2(128,94)))
+            result.append(prop("tools",SERVICE_REFINED+"garage_toolbox.png",Rect2(96,430,105,30),Vector2(128,94),"FERRAMENTAS"))
             result.append(prop("vehicle",DIR+"garage/parked_hearse.png",Rect2(805,427,218,60),Vector2(245,164),"FROTA"))
         "crematorio":
             result.append(prop("records",REFINED+"record_cabinet.png",Rect2(101,437,46,26),Vector2(65,88),"REGISTROS"))
@@ -359,8 +363,8 @@ func _animate_agent(delta: float, foot: Vector2) -> void:
             var label: Label=agent_visual["holder"].get_node("Caption")
             label.position=Vector2(area.get_center().x-110,area.position.y-21)
             last_foot=Vector2(INF,INF)
-    elif room_key=="crematorio":
-        _orient_staff(agent_visual,"cinerio",foot,AGENT_FEET)
+    elif STAFF_PROFILES.has(str(CONFIG[room_key]["agent"])):
+        _orient_staff(agent_visual,str(CONFIG[room_key]["agent"]),foot,AGENT_FEET)
     elif sprite.texture!=null:
         # Pequeno movimento de repouso, não altera a posição dos pés.
         var rise := 1.0 if fmod(elapsed,2.2)>1.1 else 0.0

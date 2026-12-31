@@ -14,7 +14,9 @@ const FLEET_WORKSHOP = preload("res://scripts/minigames/fleet_workshop.gd")
 const CEREMONY_PLANNER = preload("res://scripts/minigames/ceremony_planner.gd")
 const MEMORIAL_RESTORATION=preload("res://scripts/minigames/memorial_restoration.gd")
 const CRYPT_ADVENTURE=preload("res://scripts/minigames/crypt_adventure.gd")
-const SPECIAL_PRACTICES := ["stock","archive","patrol","garden","flowers","finance","workshop","ceremony","restore","crypt"]
+const HOSPITAL_HANDOFF=preload("res://scripts/minigames/hospital_handoff.gd")
+const PREP_BENCH=preload("res://scripts/minigames/prep_bench.gd")
+const SPECIAL_PRACTICES := ["stock","archive","patrol","garden","flowers","finance","workshop","ceremony","restore","crypt","handoff","prep_bench"]
 var practice_checkpoints: Dictionary = {}
 var practice_mastery: Dictionary = {}
 var practice_commendation := false
@@ -265,7 +267,7 @@ func _open_journal() -> void:
     var alternative: String = "\n\nMISSÃO ALTERNATIVA — Lanternas de Celeste\n"+rooms.referral_hint() if rooms.case_index>=3 else ""
     alternative += "\n\nMISSÃO ALTERNATIVA — "+rooms.LAST_TICKET.TITLE+"\n"+rooms.LAST_TICKET.hint(rooms.ticket_step)
     alternative += "\n\nMISSÃO ALTERNATIVA — "+rooms.OPEN_DAY.TITLE+"\n"+rooms.OPEN_DAY.hint(rooms.open_day_step)
-    _show("DIÁRIO DE SANTA MORTALHA", "Objetivo atual:\n" + mission + "\n\nAtendimentos concluídos: %d/20." % rooms.case_index + work_note + alternative + "\n\nCADERNO DE OFÍCIOS\n"+practice_note("stock")+"\n"+practice_note("archive")+"\n"+practice_note("patrol")+"\n"+practice_note("garden")+"\n"+osvaldo_rehearsal_note()+"\n"+practice_note("flowers")+"\n"+practice_note("finance")+"\n"+practice_note("workshop")+"\n"+driving_note()+"\n"+practice_note("ceremony")+"\n"+practice_note("restore")+"\n"+practice_note("crypt")+"\n"+practice_commendation_note()+"\n\nOS MISTÉRIOS DA NECRÓPOLE\n"+_expansion_note()+"\n\nConsulte os atendentes e o Arquivo Legal no escritorio. Os valores sao ficticios.", [{"text":"Atividades de Santa Mortalha","action":"activities"},{"text":"Galeria de retratos (teste)","action":"portrait_gallery"},{"text":"Fechar diário","action":"close"}])
+    _show("DIÁRIO DE SANTA MORTALHA", "Objetivo atual:\n" + mission + "\n\nAtendimentos concluídos: %d/20." % rooms.case_index + work_note + alternative + "\n\nCADERNO DE OFÍCIOS\n"+practice_note("stock")+"\n"+practice_note("archive")+"\n"+practice_note("patrol")+"\n"+practice_note("garden")+"\n"+osvaldo_rehearsal_note()+"\n"+practice_note("flowers")+"\n"+practice_note("finance")+"\n"+practice_note("workshop")+"\n"+practice_note("handoff")+"\n"+practice_note("prep_bench")+"\n"+driving_note()+"\n"+practice_note("ceremony")+"\n"+practice_note("restore")+"\n"+practice_note("crypt")+"\n"+practice_commendation_note()+"\n\nOS MISTÉRIOS DA NECRÓPOLE\n"+_expansion_note()+"\n\nConsulte os atendentes e o Arquivo Legal no escritorio. Os valores sao ficticios.", [{"text":"Atividades de Santa Mortalha","action":"activities"},{"text":"Galeria de retratos (teste)","action":"portrait_gallery"},{"text":"Fechar diário","action":"close"}])
 func _portrait_gallery() -> void:
     _show("GALERIA DE RETRATOS","Teste visual das expressoes. O progresso e o dinheiro nao serao alterados.",[
         {"text":"Baltazar — contador fantasma","action":"portrait_select_baltazar"},
@@ -342,21 +344,21 @@ func _interact(id: String) -> void:
                 _show("Area de manutencao", "Visitas e trabalho seguros exigem caminhos, drenagem, sinalizacao e vegetacao bem cuidados.", [{"text":"Cuidar do jardim","action":"activity_start_garden"},{"text":"Treinar inspeção da frota","action":"activity_start_workshop"},{"text": "Fechar", "action": "close"}])
         "hospital":
             if stage == 5:
-                _show("Dra. Penelope Alvorada", "A familia precisa entender o que o hospital pode emitir. Eu sou medica, nao cartorio, apesar da minha pilha de papeis parecer um!", [{"text":"Conferir a Declaracao de Obito", "action":"hospital_certo"}, {"text":"Pedir ao hospital que invente certidao", "action":"distrito_erro"}, {"text":"Voltar", "action":"close"}])
+                _show("Dra. Penelope Alvorada", "A familia precisa entender o que o hospital pode emitir. Eu sou medica, nao cartorio, apesar da minha pilha de papeis parecer um!", [{"text":"Conferir a Declaracao de Obito", "action":"hospital_certo"},{"text":"Ensaiar o caminho da ficha","action":"activity_start_handoff"}, {"text":"Pedir ao hospital que invente certidao", "action":"distrito_erro"}, {"text":"Voltar", "action":"close"}])
             else:
-                _show("Hospital Santa Ultima Hora", "O hospital presta assistencia em saude. Em contexto apropriado, a Declaracao de Obito e emitida por medico; a certidao e providenciada no Registro Civil.", [{"text":"Ler referencia", "action":"legal_registro"}, {"text":"Voltar", "action":"close"}])
+                _show("Dra. Penélope Alvorada", "O hospital presta assistencia em saude. Em contexto apropriado, a Declaracao de Obito e emitida por medico; a certidao e providenciada no Registro Civil.", [{"text":"Ensaiar o caminho da ficha","action":"activity_start_handoff"},{"text":"Ler referencia", "action":"legal_registro"}, {"text":"Voltar", "action":"close"}])
         "garagem":
             if stage == 7:
-                _show("Arquimedes Ossario", "A limousine preta esta pronta. Mas antes: registro de rota, condicoes do veiculo, documentacao e normas de transporte. Fantasma sem carteira nao dirige!", [{"text":"Inspecionar frota (R$ 80)", "action":"garagem_certo"}, {"text":"Ignorar os requisitos", "action":"distrito_erro"}, {"text":"Voltar", "action":"close"}])
+                _show("Arquimedes Ossario", "A limousine preta esta pronta. Mas antes: registro de rota, condicoes do veiculo, documentacao e normas de transporte. Fantasma sem carteira nao dirige!", [{"text":"Inspecionar frota (R$ 80)", "action":"garagem_certo"},{"text":"Treinar na Oficina da Última Viagem","action":"activity_start_workshop"}, {"text":"Ignorar os requisitos", "action":"distrito_erro"}, {"text":"Voltar", "action":"close"}])
             else:
                 _show("Garagem da Ultima Viagem", "Frota com carros funerarios, limpeza, manutencao e rotas. A normativa de transporte depende da jurisdicao.", [{"text":"Oficina da Última Viagem","action":"activity_start_workshop"},{"text":"Treinar direção", "action":"drive_training"}, {"text":"Ler norma de translado", "action":"legal_transporte"}, {"text":"Voltar", "action":"close"}])
         "carro":
             _show("Seu Osvaldo", "Ô chefe! Este é o carro da Última Viagem. Use W ou Acelerar, A/D ou Esquerda/Direita e S, espaço ou Freio. Observe o ritmo sugerido da rota, desvie dos veículos e pare no jardim. O objetivo é chegar bem, não chegar primeiro. Até meu cliente mais atrasado sabe disso!", [{"text":"Treinar sem custos", "action":"drive_training"}, {"text":"Aceitar translado remunerado", "action":"drive_job"}, {"text":"Sobre o translado", "action":"legal_transporte"}, {"text":"Voltar", "action":"close"}])
         "preparo":
             if stage == 8:
-                _show("Dona Clotilde Eternelia", "Aqui nao existe formula milagrosa! Conservacao e tanatopraxia exigem condicoes sanitarias, pessoal competente, licencas aplicaveis e residuos sob controle.", [{"text":"Conferir estrutura e equipe (R$ 90)", "action":"preparo_certo"}, {"text":"Trabalhar sem controle sanitario", "action":"distrito_erro"}, {"text":"Voltar", "action":"close"}])
+                _show("Dona Clotilde Eternelia", "Aqui nao existe formula milagrosa! Conservacao e tanatopraxia exigem condicoes sanitarias, pessoal competente, licencas aplicaveis e residuos sob controle.", [{"text":"Conferir estrutura e equipe (R$ 90)", "action":"preparo_certo"},{"text":"Organizar a bancada de exposição","action":"activity_start_prep_bench"}, {"text":"Trabalhar sem controle sanitario", "action":"distrito_erro"}, {"text":"Voltar", "action":"close"}])
             else:
-                _show("Dona Clotilde Eternélia", "Área técnica fictícia e sem procedimentos graficos. Verifique sempre vigilancia sanitaria e profissionais habilitados.", [{"text":"Ler a referencia", "action":"legal_preparo"}, {"text":"Voltar", "action":"close"}])
+                _show("Dona Clotilde Eternélia", "Área técnica fictícia e sem procedimentos graficos. Verifique sempre vigilancia sanitaria e profissionais habilitados.", [{"text":"Organizar a bancada de exposição","action":"activity_start_prep_bench"},{"text":"Ler a referencia", "action":"legal_preparo"}, {"text":"Voltar", "action":"close"}])
         "crematorio":
             if stage == 9:
                 _show("Seu Cinerio Brasa", "Cremar nao e simplesmente apertar um botao! A Lei 6.015/1973 estabelece requisitos, inclusive vontade e atestado medico especifico.", [{"text":"Validar condicoes legais", "action":"crematorio_certo"}, {"text":"Crema sem verificacao", "action":"distrito_erro"}, {"text":"Voltar", "action":"close"}])
@@ -391,6 +393,12 @@ func _on_choice(action: String) -> void:
         return
     if action == "activities":
         _activity_menu()
+        return
+    if action=="service_hospital_return" and rooms.room=="hospital":
+        _interact("hospital")
+        return
+    if action=="service_prep_return" and rooms.room=="preparo":
+        _interact("preparo")
         return
     if action.begins_with("activity_start_"):
         _start_activity(action.trim_prefix("activity_start_"))
@@ -1295,7 +1303,7 @@ func _activity_menu() -> void:
         var suffix := " — ofício treinado" if id in SPECIAL_PRACTICES and practice_mastery.has(id) else (" — retomar" if id in SPECIAL_PRACTICES and practice_checkpoints.has(id) else "")
         options.append({"text":str(item["title"])+" | "+str(item["place"])+suffix,"action":"activity_start_"+id})
     options.append({"text":"Voltar","action":"close"})
-    _show("Atividades de Santa Mortalha","Treine os desafios livremente. Uma recompensa por atividade por dia. As missões principais e a capela continuam independentes.",options)
+    _show("Atividades de Santa Mortalha","Treine os desafios livremente. Uma recompensa por atividade remunerada por dia; maquetes de hospital e conservação são gratuitas. As missões principais e a capela continuam independentes.",options)
 
 # Caderno opcional: progresso próprio, sem liberar automaticamente uma
 # autorização, comprar produto ou alterar a campanha dos atendimentos.
@@ -1469,6 +1477,16 @@ func _start_activity(id: String) -> void:
         activity.name="StockWorkshop"
         activity.setup(_saved_practice(id))
         activity.checkpointed.connect(_practice_checkpointed.bind(id))
+    elif id=="handoff":
+        activity=HOSPITAL_HANDOFF.new()
+        activity.name="HospitalHandoff"
+        activity.setup(_saved_practice(id))
+        activity.checkpointed.connect(_practice_checkpointed.bind(id))
+    elif id=="prep_bench":
+        activity=PREP_BENCH.new()
+        activity.name="PrepBench"
+        activity.setup(_saved_practice(id))
+        activity.checkpointed.connect(_practice_checkpointed.bind(id))
     elif id=="archive":
         activity=ARCHIVE_DESK.new()
         activity.name="ArchiveDesk"
@@ -1499,13 +1517,15 @@ func _activity_finished(success: bool, quality: int, id: String) -> void:
         practice_checkpoints.erase(id)
     var item: Dictionary=ACTIVITY_CATALOG.ACTIVITIES[id]
     var reward := 0
-    if success and int(activity_paid.get(id,-1))!=day:
+    if success and not bool(item.get("practice_only",false)) and int(activity_paid.get(id,-1))!=day:
         reward=int(round(float(item["reward"])*maxf(0.4,float(quality)/100.0)))
         activity_paid[id]=day
         money+=reward
         reputation=mini(100,reputation+1)
     _save_game()
     var summary := "Concluído! Qualidade %d%% | R$ %d" % [quality,reward] if success else ("Treino guardado. Retome pelo atendente ou diário." if id in SPECIAL_PRACTICES else "Treino encerrado.")
+    if success and bool(item.get("practice_only",false)):
+        summary="Treino concluído! Qualidade %d%% • sem cobrança ou recompensa financeira." % quality
     if success and id=="patrol":
         summary+="\nBaltazar: As luzes voltaram! Agora você é nosso Guardião das Lanternas. A escuridão que pague hora extra!"
     if success and id=="garden":
@@ -1525,6 +1545,10 @@ func _activity_finished(success: bool, quality: int, id: String) -> void:
     if success and id in SPECIAL_PRACTICES:
         summary+="\nCaderno de ofícios atualizado. Nenhuma ordem de serviço foi liberada automaticamente."
     var choices: Array=[{"text":"Voltar ao expediente","action":"close"}]
+    if success and id=="handoff" and rooms.room=="hospital":
+        choices.push_front({"text":"Conversar com Penélope","action":"service_hospital_return"})
+    if success and id=="prep_bench" and rooms.room=="preparo":
+        choices.push_front({"text":"Conversar com Clotilde","action":"service_prep_return"})
     if success and id=="workshop":
         choices.push_front({"text":"Treinar translado (opcional)","action":"drive_training"})
     _show(str(item["title"]),summary+"\n\n"+str(item["lesson"]),choices)

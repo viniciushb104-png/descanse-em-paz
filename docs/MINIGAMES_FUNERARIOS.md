@@ -315,3 +315,21 @@ não abre a etapa. A conclusão ainda exige ação explícita e a entrega
 continua na Umbra. Mantidos valores, condições, três registros e
 fórmula de avaliação. A lanterna conecta o ofício à lembrança de Celeste,
 sem tempo de pressão nem representação de técnicas crematórias.
+
+## Entrega 32 — Ofícios do hospital e da conservação
+- **Caminho da Ficha**: dois mapas 7×5, movimentação por setas/WASD
+  ou toque na célula vizinha. A pasta com o código da ordem deve chegar
+  ao balcão indicado. Envelope de outra ordem permanece no local;
+  portões fechados impedem passagem. A entrega exige ficha conferida.
+  Aprendizado: privacidade, identificação e encaminhamento, em maquete.
+- **A Bancada de Clotilde**: duas montagens da exposição fictícia, seis
+  objetos por montagem; arraste ou selecione e escolha um de três destinos.
+  Os objetos têm contexto e destino conferido, e a tentativa incorreta
+  recebe explicação sem penalizar a campanha. Não envolve técnicas
+  clínicas, preparação corporal, manejo real de resíduos ou dados reais.
+- **Oficina da Última Viagem**: arte do cenário, bancada, ferramentas e
+  indicador de ferramenta ativa; sem mudar os quatro carros, as seis
+  áreas de inspeção ou o sistema de captura e assistência.
+- Treinos hospitalar e cultural registrados no Caderno de Ofícios,
+  retomáveis. Nenhum deles permite concluir automaticamente as etapas
+  principais; os diálogos e autorizações fictícias permanecem.

@@ -259,6 +259,12 @@ func interact(id: String) -> void:
             ticket_menu()
         "open_day_station":
             open_day_menu()
+        "service_tools":
+            if room=="garagem":
+                game()._show_character("Arquimedes Ossário","As ferramentas estão prontas. Na maquete da oficina, confira a frota antes do treino; não fazemos reparos improvisados.","motorista",[{"text":"Oficina da Última Viagem","action":"activity_start_workshop"},{"text":"Voltar","action":"close"}])
+        "prep_inventory":
+            if room=="preparo":
+                game()._show_character("Dona Clotilde Eternélia","O acervo da mostra precisa de atenção. Ensaiamos com peças de maquete, sem qualquer preparação corporal.","tecnica",[{"text":"Organizar bancada","action":"activity_start_prep_bench"},{"text":"Voltar","action":"close"}])
         "service_vehicle":
             if room=="garagem":
                 game()._show_character("Arquimedes Ossário","O carro está descansando entre viagens. Podemos fazer um percurso de treino, sem cobrar nem alterar os serviços autorizados.", "motorista",[{"text":"Treinar direção","action":"drive_training"},{"text":"Oficina da Última Viagem","action":"activity_start_workshop"},{"text":"Voltar","action":"close"}])
@@ -291,6 +297,8 @@ func interact(id: String) -> void:
                 game()._interact("biblioteca")
             elif room == "fornecedor":
                 stock_menu()
+            elif room=="hospital":
+                game()._show_character("Dra. Penélope Alvorada","Aqui conferimos as fichas fictícias do nosso mapa de treino, sem expor dados de pessoas.","medica",[{"text":"Caminho da Ficha","action":"activity_start_handoff"},{"text":"Consultar referência","action":"legal_registro"},{"text":"Voltar","action":"close"}])
             elif room == "funeraria":
                 game()._show("Catalogo Umbra","Caixoes: %d em estoque. Urnas cinerarias: %d. Escolhas opcionais devem ser explicadas e nunca impostas." % [int(inventory["caixao"]),int(inventory["urna"])],[{"text":"Consultar modelos de caixões","action":"coffin_view"},{"text":"Montar homenagem floral","action":"activity_start_flowers"},{"text":"Consultar normas de consumo","action":"legal_valores"},{"text":"Fechar","action":"close"}])
             else:

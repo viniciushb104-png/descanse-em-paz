@@ -365,3 +365,20 @@ O mapa foi redesenhado para preservar a leitura visual e o enquadramento dos pre
   com seleção antes da validação, instrução por etapa, retomada e
   encerramento explícito. Nenhuma operação técnica de cremação é simulada.
 - [Pacote dos 14 sprites](https://viniciushb104-png.github.io/descanse-em-paz/downloads/Asas_do_Medo_Crematorio_Emporio_31.zip) (após publicação).
+
+## Produção completa 32 — Hospital, garagem e sala de conservação
+- 18 PNGs originais: perfis e costas de Arquimedes, Penélope e Clotilde,
+  seis móveis e seis objetos ilustrados. Bases sólidas preservadas.
+- Garagem: cenário arquitetônico original na Oficina da Última Viagem,
+  bancada ilustrada, caixa de ferramentas e ferramenta ativa junto ao
+  ponto de inspeção. Mesmos quatro veículos, 24 pontos e avaliação.
+- Caminho da Ficha: dois percursos de treinamento no Hospital Santa
+  Última Hora. Movimente o personagem, reconheça a ficha fictícia certa,
+  respeite as áreas inacessíveis e leve-a ao destino indicado.
+- A Bancada de Clotilde: duas montagens da maquete do Dia das Portas
+  Abertas, com seis objetos por montagem. Organize exposição pública,
+  armário de amostras e mesa de conferência por arraste ou toque.
+- Acesso pelos atendentes, mobiliário e diário. Treinos opcionais sem
+  recompensa financeira, reputação ou alteração de campanha, ordem,
+  estoque ou missões culturais. Progresso salvo no Caderno de Ofícios.
+- [Pacote de 18 sprites](https://viniciushb104-png.github.io/descanse-em-paz/downloads/Asas_do_Medo_Servicos_32.zip) (após publicação).

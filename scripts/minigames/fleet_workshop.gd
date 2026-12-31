@@ -19,6 +19,9 @@ const ART := {
     "tag_ok":preload("res://assets/minigames/workshop/tag_ok.png"),
     "tag_hold":preload("res://assets/minigames/workshop/tag_hold.png")
 }
+const BAY=preload("res://assets/interiors/garage/architecture.webp")
+const BENCH=preload("res://assets/interiors/garage/workbench.png")
+const TOOLBOX=preload("res://assets/interiors/service_refined/garage_toolbox.png")
 const SOUNDS := {
     "scan":preload("res://assets/audio/sfx/patrol/pulse.wav"),
     "ok":preload("res://assets/audio/sfx/patrol/lantern.wav"),
@@ -458,13 +461,9 @@ func _layout_marks() -> void:
 func _paint() -> void:
     var sz:=board.size
     if sz.x<2 or sz.y<2: return
-    board.draw_rect(Rect2(Vector2.ZERO,sz),Color("#20182b"))
-    board.draw_rect(Rect2(Vector2(4,4),sz-Vector2(8,8)),Color("#8e715e"),false,2)
-    var floor_y:=sz.y*0.65
-    board.draw_rect(Rect2(8,floor_y,sz.x-16,sz.y-floor_y-8),Color("#463b45"))
-    for i in range(6):
-        var x:=sz.x*(float(i)+0.5)/6.0
-        board.draw_line(Vector2(x,12),Vector2(x,floor_y),Color("#3f3047"),2)
+    board.draw_texture_rect(BAY,Rect2(Vector2.ZERO,sz),false)
+    board.draw_rect(Rect2(Vector2.ZERO,sz),Color(0.08,0.04,0.13,0.18))
+    board.draw_rect(Rect2(Vector2(3,3),sz-Vector2(6,6)),Color("#bc9b71"),false,2)
     var r:=_vehicle_rect()
     var foot:=Vector2(r.get_center().x,r.end.y-4)
     board.draw_set_transform(foot,0,Vector2(1,0.15))
@@ -472,14 +471,21 @@ func _paint() -> void:
     board.draw_set_transform(Vector2.ZERO)
     board.draw_texture_rect(ART[item()["art"]],r,false)
     var bench:=Rect2(Vector2(15,sz.y*0.8),Vector2(sz.x-30,sz.y*0.16))
-    board.draw_rect(bench,Color("#523846"))
-    board.draw_rect(bench,Color("#a07a62"),false,2)
-    var clipboard_box:=Rect2(Vector2(sz.x*0.1,bench.position.y+3),Vector2(42,bench.size.y-7))
+    board.draw_texture_rect(BENCH,bench,false)
+    var clipboard_box:=Rect2(Vector2(sz.x*0.10,bench.position.y+3),Vector2(42,bench.size.y-7))
     board.draw_texture_rect(ART["clipboard"],clipboard_box,false)
-    var lamp_box:=Rect2(Vector2(sz.x*0.59,bench.position.y+8),Vector2(43,bench.size.y-16))
+    var toolkit_box:=Rect2(Vector2(sz.x*0.49,bench.position.y-5),Vector2(58,bench.size.y+5))
+    board.draw_texture_rect(TOOLBOX,toolkit_box,false)
+    var lamp_box:=Rect2(Vector2(sz.x*0.62,bench.position.y+8),Vector2(43,bench.size.y-16))
     board.draw_texture_rect(ART["lamp"],lamp_box,false)
-    # Mascote original da Asas do Medo observa a bancada ocasionalmente.
+    # Mascote original da Asas do Medo.
     PUMPKIN.draw_at(board,"asas_do_medo",Vector2(sz.x*0.9,bench.position.y+2),34,"voo",clock)
+    if not accepted:
+        var point:=_mark_center(zone)
+        var tool_tex: Texture2D=ART[tool]
+        var tool_size:=tool_tex.get_size()*minf(38.0/tool_tex.get_width(),38.0/tool_tex.get_height())
+        var tool_pos:=Vector2(clampf(point.x+28,2,sz.x-tool_size.x-2),clampf(point.y-40,2,sz.y-tool_size.y-2))
+        board.draw_texture_rect(tool_tex,Rect2(tool_pos,tool_size),false)
     if accepted:
         var id: String="tag_hold" if DATA.needs_review(level) else "tag_ok"
         var tex: Texture2D=ART[id]
