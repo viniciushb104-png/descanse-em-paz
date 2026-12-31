@@ -258,3 +258,20 @@ fictícios por dia (qualidade da cripta reduz com sustos, sem perder o
 progresso) e reconhecimento no Caderno. A progressão existente não é
 apagada em saves anteriores. A especialização do Viveiro, Casa da
 Memória e Memórias de Osvaldo continua como próximo lote.
+
+## Entrega 28 — lapidar as atividades existentes
+A rota do Translado passa por seis regiões com ritmos sugeridos fictícios,
+avisos de tráfego e redução para a chegada. O jogador precisa soltar o
+acelerador ou frear e parar; a passagem na linha sem parar não encerra.
+A avaliação mede a distância em ritmo cuidadoso (não o tempo parado),
+impactos e a aproximação final. O treino não cobra nem premia dinheiro;
+o serviço remunerado mantém a economia anterior. Pausa e perda de foco
+limpam comandos mantidos, e deslizamento de toque não prende o pedal.
+
+O Ofício de Osvaldo, implementado anteriormente mas sem entrada jogável,
+retorna como ensaio opcional na maquete: ferramentas, cuidado do entorno,
+terra animada, despedida simbólica e organização da memória. Cada etapa
+tem um motivo pedagógico. O progresso e a melhor avaliação persistem
+separadamente da fila. A escavação no mapa, com autorização e velório,
+continua sendo a execução do serviço, jamais substituída pelo ensaio.
+Não se adicionam regiões ou novas missões à campanha.

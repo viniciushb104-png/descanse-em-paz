@@ -303,3 +303,21 @@ O mapa foi redesenhado para preservar a leitura visual e o enquadramento dos pre
   aproximada; não é GPS ou rota livre de obstáculos. O diário explica
   a finalidade pedagógica sem alterar a avaliação nem antecipar respostas.
 - [Pacote de 15 sprites](https://viniciushb104-png.github.io/descanse-em-paz/downloads/Asas_do_Medo_Santa_Mortalha_Acabamento_27.zip) (após publicação).
+
+## Produção completa 28 — Translado e Ofício de Osvaldo refinados
+- Translado preserva os seis panoramas, 13 veículos/obstáculos e o HUD
+  artístico. Novo ritmo recomendado por região (parâmetros do arcade,
+  não normas de trânsito), aviso de veículo adiante, registro de saída
+  da pista uma vez por incursão, e chegada que exige parar na linha.
+  Botões com seis sprites, multitoque e pausa/encerramento explícitos.
+- Relatório do percurso, ritmo cuidadoso medido por distância, chegada
+  controlada, impactos e combustível. Treino sem custos; regras de
+  recompensa/cancelamento do serviço remunerado preservadas. Melhor
+  resultado no Diário, compatível com saves anteriores.
+- Recuperado o Ofício de Osvaldo de cinco etapas como ensaio opcional
+  com o próprio NPC. Seis sprites originais de ferramentas, folhas e
+  placa, reaproveitamento das covas e dos cinco frames animados. Maquete
+  simbólica, sem procedimentos técnicos. Checkpoint próprio; não altera
+  ordem, velório, jazigo, inventário, campanha ou caixa. O trabalho de
+  campo no mapa continua exatamente condicionado à ordem e ao velório.
+- [Pacote de 12 sprites](https://viniciushb104-png.github.io/descanse-em-paz/downloads/Asas_do_Medo_Oficios_Refinados_28.zip) (após publicação).

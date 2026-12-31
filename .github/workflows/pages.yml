@@ -201,6 +201,12 @@ jobs:
       - name: Testar acabamento, orientação e HUD do expediente
         run: XDG_DATA_HOME="$RUNNER_TEMP/test-shift-polish" bash tools/run_smoke.sh res://tests/shift_polish_smoke.gd
 
+      - name: Testar translado refinado, parada, multitoque, avaliação e save
+        run: XDG_DATA_HOME="$RUNNER_TEMP/test-translado-refined" bash tools/run_smoke.sh res://tests/translado_refined_smoke.gd
+
+      - name: Testar maquete de Osvaldo, cinco etapas e isolamento da fila
+        run: XDG_DATA_HOME="$RUNNER_TEMP/test-osvaldo-rehearsal" bash tools/run_smoke.sh res://tests/osvaldo_rehearsal_smoke.gd
+
       - name: Exportar versao Web sem threads
         run: |
           set -euo pipefail
@@ -235,6 +241,9 @@ jobs:
 
       - name: Empacotar sprites originais de acabamento
         run: python3 tools/build_polish_pack.py build/web/downloads/Asas_do_Medo_Santa_Mortalha_Acabamento_27.zip
+
+      - name: Empacotar sprites de translado e ofício refinados
+        run: python3 tools/build_action_polish_pack.py build/web/downloads/Asas_do_Medo_Oficios_Refinados_28.zip
 
       - name: Preparar GitHub Pages
         uses: actions/upload-pages-artifact@v3

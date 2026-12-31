@@ -5,13 +5,13 @@ mais atividades. Cada entrega mantém o jogo existente e os saves,
 tem propósito narrativo e termina com testes. Atingir estes critérios
 não é o mesmo que possuir uma demo funcional.
 
-| Frente | Estado na entrega 27 | Critério de conclusão |
+| Frente | Estado na entrega 28 | Critério de conclusão |
 | --- | --- | --- |
 | Campanha principal | 20 atendimentos, serviços e sistemas já integrados | Playthrough integral, clareza de progressão, finais e revisão de todos os diálogos |
 | Santa Mortalha | Lobby, quatro quadrantes, interiores, moradores e alternativas | Roteiros de exploração, colisões, legibilidade e ligação das histórias |
-| Ação | Translado, escavação, Fantasma Fora do Lugar, Plantão, Jardim e Cripta | Variedade real, dificuldade graduada, controles e feedback em sessões humanas |
+| Ação | Translado refinado com parada e avaliação, escavação, maquete de Osvaldo, Fantasma, Plantão, Jardim e Cripta | Variedade real, dificuldade graduada, controles e feedback em sessões humanas |
 | Ofícios | Depósito, arquivo, floricultura, caixa, oficina e velório visual próprios | Refinar os desafios existentes, feedback, curva de aprendizagem e conexão com atendimentos |
-| Arte | Cenários, fachadas, retratos, revistas, sprites originais; mascote animado; 15 PNGs de acabamento/HUD | Inventário de assets, consistência de escala/paleta e acabamento de todos os ambientes |
+| Arte | Cenários, fachadas, retratos, revistas, sprites originais; mascote animado; 15 PNGs de acabamento/HUD; 12 PNGs de controles e ofício | Inventário de assets, consistência de escala/paleta e acabamento de todos os ambientes |
 | Som | Música e efeitos em diferentes sistemas | Mixagem, volume, continuidade e revisão de direitos dos assets |
 | Acessibilidade | Teclado, controles móveis, pausas em atividades recentes | Ajustes de volume, contraste, leitura, facilidade de uso e navegação no telefone |
 | Qualidade | CI, testes headless e exportação Web | Testes automatizados + playtest humano em PC e Android, correção de bugs e desempenho |

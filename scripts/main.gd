@@ -113,10 +113,16 @@ var dialog_portrait_frame_art: TextureRect
 var options_box: VBoxContainer
 var mobile_hud: Control
 var driving_layer: CanvasLayer
+var driving_activity: Control
+var driving_best_pace: int=-1
+var driving_controlled_arrival: bool=false
 var driving_completed: bool = false
 var driving_job: bool = false
 var burial_queue = BURIAL_QUEUE.new()
 var burial_layer: CanvasLayer
+var osvaldo_rehearsal: Control
+var osvaldo_rehearsal_progress: Dictionary={}
+var osvaldo_rehearsal_best: int=-1
 var burial_marker: Node2D
 var cemetery_cat: Node2D
 var lobby_music: AudioStreamPlayer
@@ -259,7 +265,7 @@ func _open_journal() -> void:
     var alternative: String = "\n\nMISSÃO ALTERNATIVA — Lanternas de Celeste\n"+rooms.referral_hint() if rooms.case_index>=3 else ""
     alternative += "\n\nMISSÃO ALTERNATIVA — "+rooms.LAST_TICKET.TITLE+"\n"+rooms.LAST_TICKET.hint(rooms.ticket_step)
     alternative += "\n\nMISSÃO ALTERNATIVA — "+rooms.OPEN_DAY.TITLE+"\n"+rooms.OPEN_DAY.hint(rooms.open_day_step)
-    _show("DIÁRIO DE SANTA MORTALHA", "Objetivo atual:\n" + mission + "\n\nAtendimentos concluídos: %d/20." % rooms.case_index + work_note + alternative + "\n\nCADERNO DE OFÍCIOS\n"+practice_note("stock")+"\n"+practice_note("archive")+"\n"+practice_note("patrol")+"\n"+practice_note("garden")+"\n"+practice_note("flowers")+"\n"+practice_note("finance")+"\n"+practice_note("workshop")+"\n"+practice_note("ceremony")+"\n"+practice_note("restore")+"\n"+practice_note("crypt")+"\n"+practice_commendation_note()+"\n\nOS MISTÉRIOS DA NECRÓPOLE\n"+_expansion_note()+"\n\nConsulte os atendentes e o Arquivo Legal no escritorio. Os valores sao ficticios.", [{"text":"Atividades de Santa Mortalha","action":"activities"},{"text":"Galeria de retratos (teste)","action":"portrait_gallery"},{"text":"Fechar diário","action":"close"}])
+    _show("DIÁRIO DE SANTA MORTALHA", "Objetivo atual:\n" + mission + "\n\nAtendimentos concluídos: %d/20." % rooms.case_index + work_note + alternative + "\n\nCADERNO DE OFÍCIOS\n"+practice_note("stock")+"\n"+practice_note("archive")+"\n"+practice_note("patrol")+"\n"+practice_note("garden")+"\n"+osvaldo_rehearsal_note()+"\n"+practice_note("flowers")+"\n"+practice_note("finance")+"\n"+practice_note("workshop")+"\n"+driving_note()+"\n"+practice_note("ceremony")+"\n"+practice_note("restore")+"\n"+practice_note("crypt")+"\n"+practice_commendation_note()+"\n\nOS MISTÉRIOS DA NECRÓPOLE\n"+_expansion_note()+"\n\nConsulte os atendentes e o Arquivo Legal no escritorio. Os valores sao ficticios.", [{"text":"Atividades de Santa Mortalha","action":"activities"},{"text":"Galeria de retratos (teste)","action":"portrait_gallery"},{"text":"Fechar diário","action":"close"}])
 func _portrait_gallery() -> void:
     _show("GALERIA DE RETRATOS","Teste visual das expressoes. O progresso e o dinheiro nao serao alterados.",[
         {"text":"Baltazar — contador fantasma","action":"portrait_select_baltazar"},
@@ -307,11 +313,11 @@ func _interact(id: String) -> void:
             if burial_queue.has_pending():
                 _start_osvaldo_work()
             elif is_b13_buried():
-                _show("Seu Osvaldo","Sem ordens autorizadas agora. O escritorio manda os proximos clientes. Ate o alem tem expediente!",[{"text":"Consultar novas ordens de sepultamento","action":"field_offer"},{"text":"Memórias de Osvaldo","action":"activity_start_memory"},{"text":"Fantasma fora do lugar","action":"activity_start_ghost"},{"text":"Plantão da Meia-Noite — aventura","action":"activity_start_patrol"},{"text":"Guardiões do Jardim","action":"activity_start_garden"},{"text":"Voltar","action":"close"}])
+                _show("Seu Osvaldo","Sem ordens autorizadas agora. O escritorio manda os proximos clientes. Ate o alem tem expediente!",[{"text":"Consultar novas ordens de sepultamento","action":"field_offer"},_osvaldo_rehearsal_option(),{"text":"Memórias de Osvaldo","action":"activity_start_memory"},{"text":"Fantasma fora do lugar","action":"activity_start_ghost"},{"text":"Plantão da Meia-Noite — aventura","action":"activity_start_patrol"},{"text":"Guardiões do Jardim","action":"activity_start_garden"},{"text":"Voltar","action":"close"}])
             elif stage == 0:
                 _show("Seu Osvaldo, o coveiro", "Opa, chefe! Antes de um sepultamento, precisamos conferir documentos, disponibilidade de jazigo e registros. O balcao fica no escritorio. E nada de atalhos!", [{"text": "Entendido!", "action": "talk"}])
             else:
-                _show("Seu Osvaldo", "O cemiterio nao se administra sozinho! Olhe o estado dos caminhos, os registros e o treinamento da equipe. E nao pise nas flores!", [{"text":"Guardiões do Jardim","action":"activity_start_garden"},{"text": "Ate mais", "action": "close"}])
+                _show("Seu Osvaldo", "O cemiterio nao se administra sozinho! Olhe o estado dos caminhos, os registros e o treinamento da equipe. E nao pise nas flores!", [_osvaldo_rehearsal_option(),{"text":"Guardiões do Jardim","action":"activity_start_garden"},{"text": "Ate mais", "action": "close"}])
         "office":
             if stage == 1:
                 _show("Baltazar | Documentação", "Chefe, eu atravesso paredes, mas não atravesso exigências legais! Uma família chegou apenas com a Declaração de Óbito. Como devemos orientá-la?", [{"text": "Conferir os requisitos e orientar a familia", "action": "docs_ok"}, {"text": "Ignorar o problema e prosseguir", "action": "docs_bad"}, {"text": "Voltar", "action": "close"}])
@@ -345,7 +351,7 @@ func _interact(id: String) -> void:
             else:
                 _show("Garagem da Ultima Viagem", "Frota com carros funerarios, limpeza, manutencao e rotas. A normativa de transporte depende da jurisdicao.", [{"text":"Oficina da Última Viagem","action":"activity_start_workshop"},{"text":"Treinar direção", "action":"drive_training"}, {"text":"Ler norma de translado", "action":"legal_transporte"}, {"text":"Voltar", "action":"close"}])
         "carro":
-            _show("Seu Osvaldo", "Ô chefe! Este é o carro da Última Viagem. Use W ou seta para cima para acelerar, A/D para virar e S ou espaço para frear. Desvie dos carros e chegue ao destino. E não transforme translado em recrutamento!", [{"text":"Treinar sem custos", "action":"drive_training"}, {"text":"Aceitar translado remunerado", "action":"drive_job"}, {"text":"Sobre o translado", "action":"legal_transporte"}, {"text":"Voltar", "action":"close"}])
+            _show("Seu Osvaldo", "Ô chefe! Este é o carro da Última Viagem. Use W ou Acelerar, A/D ou Esquerda/Direita e S, espaço ou Freio. Observe o ritmo sugerido da rota, desvie dos veículos e pare no jardim. O objetivo é chegar bem, não chegar primeiro. Até meu cliente mais atrasado sabe disso!", [{"text":"Treinar sem custos", "action":"drive_training"}, {"text":"Aceitar translado remunerado", "action":"drive_job"}, {"text":"Sobre o translado", "action":"legal_transporte"}, {"text":"Voltar", "action":"close"}])
         "preparo":
             if stage == 8:
                 _show("Dona Clotilde Eternelia", "Aqui nao existe formula milagrosa! Conservacao e tanatopraxia exigem condicoes sanitarias, pessoal competente, licencas aplicaveis e residuos sob controle.", [{"text":"Conferir estrutura e equipe (R$ 90)", "action":"preparo_certo"}, {"text":"Trabalhar sem controle sanitario", "action":"distrito_erro"}, {"text":"Voltar", "action":"close"}])
@@ -373,6 +379,9 @@ func _interact(id: String) -> void:
 func _on_choice(action: String) -> void:
     if action=="rescue":
         _rescue_player()
+        return
+    if action=="osvaldo_rehearsal":
+        _start_osvaldo_rehearsal()
         return
     if action == "practice_commendation":
         _register_practice_commendation()
@@ -568,6 +577,10 @@ func _save_game() -> void:
     cfg.set_value("save","practice_commendation",practice_commendation)
     cfg.set_value("save", "expansion_done", expansion_done)
     cfg.set_value("save", "driving_completed", driving_completed)
+    cfg.set_value("save","driving_best_pace",driving_best_pace)
+    cfg.set_value("save","driving_controlled_arrival",driving_controlled_arrival)
+    cfg.set_value("save","osvaldo_rehearsal_progress",osvaldo_rehearsal_progress)
+    cfg.set_value("save","osvaldo_rehearsal_best",osvaldo_rehearsal_best)
     cfg.set_value("save", "stage", stage)
     cfg.set_value("save", "day", day)
     cfg.set_value("save", "money", money)
@@ -600,6 +613,11 @@ func _load_game() -> void:
     practice_commendation=bool(cfg.get_value("save","practice_commendation",false))
     expansion_done = cfg.get_value("save","expansion_done",{})
     driving_completed = bool(cfg.get_value("save", "driving_completed", false))
+    driving_best_pace=clampi(int(cfg.get_value("save","driving_best_pace",-1)),-1,100)
+    driving_controlled_arrival=bool(cfg.get_value("save","driving_controlled_arrival",false))
+    var saved_rehearsal: Variant=cfg.get_value("save","osvaldo_rehearsal_progress",{})
+    osvaldo_rehearsal_progress=saved_rehearsal if saved_rehearsal is Dictionary else {}
+    osvaldo_rehearsal_best=clampi(int(cfg.get_value("save","osvaldo_rehearsal_best",-1)),-1,100)
     stage = clampi(int(cfg.get_value("save", "stage", 0)), 0, 12)
     day = maxi(1, int(cfg.get_value("save", "day", 1)))
     money = int(cfg.get_value("save", "money", 3500))
@@ -1084,9 +1102,63 @@ func _start_osvaldo_work() -> void:
     if service.is_empty() or rooms.inside():
         return
     if not WAKE.done(service):
-        _show("Seu Osvaldo","Primeiro o ultimo adeus. A capela fica atras do escritorio e da oficina, pelo portao norte.",[{"text":"Entendi","action":"close"}])
+        _show("Seu Osvaldo","Primeiro o ultimo adeus. A capela fica atras do escritorio e da oficina, pelo portao norte.",[{"text":"Entendi","action":"close"},_osvaldo_rehearsal_option()])
         return
-    _show("Seu Osvaldo","Chefe, nada de telinha! Pegue a pa e siga ao jazigo %s. Seis pazadas e um servico digno. O defunto nao tem pressa, mas o Baltazar tem planilha." % str(service["plot"]),[{"text":"Pegar a pa e trabalhar","action":"field_begin"},{"text":"Depois","action":"close"}])
+    _show("Seu Osvaldo","Chefe, nada de telinha! Pegue a pa e siga ao jazigo %s. Seis pazadas e um servico digno. O defunto nao tem pressa, mas o Baltazar tem planilha." % str(service["plot"]),[{"text":"Pegar a pa e trabalhar","action":"field_begin"},_osvaldo_rehearsal_option(),{"text":"Depois","action":"close"}])
+
+func _osvaldo_rehearsal_option() -> Dictionary:
+    return {"text":"Ofício de Osvaldo — "+("retomar ensaio" if not osvaldo_rehearsal_progress.is_empty() else "ensaiar na maquete"),"action":"osvaldo_rehearsal"}
+
+func osvaldo_rehearsal_note() -> String:
+    if osvaldo_rehearsal_best>=0:
+        return "Ofício de Osvaldo: melhor ensaio %d%%." % osvaldo_rehearsal_best
+    if not osvaldo_rehearsal_progress.is_empty():
+        return "Ofício de Osvaldo: ensaio guardado."
+    return "Ofício de Osvaldo: maquete de treinamento disponível com o coveiro."
+
+func _start_osvaldo_rehearsal() -> void:
+    if stage<1 or rooms.inside() or rooms.changing or is_instance_valid(activity_layer) or is_instance_valid(driving_layer) or is_instance_valid(burial_layer) or burial_field.elapsed>=0.0:
+        return
+    _close()
+    dialogue_open=true
+    player.virtual_direction=Vector2.ZERO
+    player.velocity=Vector2.ZERO
+    player.set_physics_process(false)
+    burial_layer=CanvasLayer.new()
+    burial_layer.layer=100
+    add_child(burial_layer)
+    osvaldo_rehearsal=BURIAL_MINIGAME.new()
+    # Uma ordem fictícia isolada. Não entra na fila de sepultamentos.
+    osvaldo_rehearsal.configure({"id":"rehearsal_osvaldo","plot":"MAQUETE","rehearsal":true,"progress":osvaldo_rehearsal_progress})
+    burial_layer.add_child(osvaldo_rehearsal)
+    osvaldo_rehearsal.progress_changed.connect(_save_osvaldo_rehearsal)
+    osvaldo_rehearsal.finished.connect(_finish_osvaldo_rehearsal)
+    _refresh_ui()
+
+func _save_osvaldo_rehearsal(progress: Dictionary) -> void:
+    osvaldo_rehearsal_progress=progress.duplicate(true)
+    _save_game()
+
+func _finish_osvaldo_rehearsal(success: bool,quality: int) -> void:
+    if not is_instance_valid(osvaldo_rehearsal) or not is_instance_valid(burial_layer): return
+    if success:
+        osvaldo_rehearsal_best=maxi(osvaldo_rehearsal_best,clampi(quality,0,100))
+        osvaldo_rehearsal_progress.clear()
+    else:
+        osvaldo_rehearsal_progress=osvaldo_rehearsal.snapshot()
+    burial_layer.queue_free()
+    burial_layer=null
+    osvaldo_rehearsal=null
+    player.set_physics_process(true)
+    player.virtual_direction=Vector2.ZERO
+    player.velocity=Vector2.ZERO
+    _save_game()
+    var note: String="Ensaio guardado. A maquete estará pronta quando você voltar."
+    if success:
+        note="Ofício ensaiado: %d%%. Muito bem, chefe! Preparação, cuidado com o espaço e respeito à memória andam juntos." % quality
+    note+="\n\nÉ uma representação simbólica do ofício, não um procedimento profissional. Nenhum jazigo, ordem, caixa ou atendimento foi alterado."
+    _show("Seu Osvaldo",note,[_osvaldo_rehearsal_option(),{"text":"Voltar ao expediente","action":"close"}])
+    _refresh_ui()
 
 func _offer_field_job() -> void:
     if burial_queue.has_pending() or not is_b13_buried():
@@ -1145,6 +1217,8 @@ func _start_driving() -> void:
     _close()
     dialogue_open = true
     player.set_physics_process(false)
+    player.virtual_direction=Vector2.ZERO
+    player.velocity=Vector2.ZERO
     driving_layer = CanvasLayer.new()
     driving_layer.layer = 100
     add_child(driving_layer)
@@ -1152,14 +1226,23 @@ func _start_driving() -> void:
     backdrop.color = NIGHT
     driving_layer.add_child(backdrop)
     backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    var activity = preload("res://scripts/minigames/translado.gd").new()
-    backdrop.add_child(activity)
-    activity.finished.connect(_driving_finished)
+    driving_activity=preload("res://scripts/minigames/translado.gd").new()
+    driving_activity.service_mode=driving_job
+    backdrop.add_child(driving_activity)
+    driving_activity.finished.connect(_driving_finished)
 
 func _driving_finished(success: bool, bumps: int) -> void:
+    if not is_instance_valid(driving_layer): return
+    var report: Dictionary=driving_activity.report(success) if is_instance_valid(driving_activity) else {}
     driving_layer.queue_free()
-    driving_layer = null
+    driving_layer=null
+    driving_activity=null
     player.set_physics_process(true)
+    player.virtual_direction=Vector2.ZERO
+    player.velocity=Vector2.ZERO
+    if success and bool(report.get("arrived",false)):
+        driving_best_pace=maxi(driving_best_pace,int(report.get("pace_percent",0)))
+        driving_controlled_arrival=driving_controlled_arrival or bool(report.get("controlled_arrival",false))
     var balance: int = 0
     var trust: int = 0
     var comment: String = "Treino encerrado. Até o fantasma precisa praticar!"
@@ -1172,8 +1255,21 @@ func _driving_finished(success: bool, bumps: int) -> void:
     elif success:
         driving_completed = true
         comment = "Muito bem! O para-lama agradece. Agora tente um serviço de verdade."
+    var evaluation: String=""
+    if not report.is_empty():
+        evaluation="\n\nPercurso: %d%% · ritmo cuidadoso: %d%%\nCombustível restante: %d%%" % [int(report["distance_percent"]),int(report["pace_percent"]),int(report["fuel"])]
+        if success and bool(report["arrived"]):
+            evaluation+="\nChegada: "+("controlada." if bool(report["controlled_arrival"]) else "reduza a velocidade antes da linha na próxima viagem.")
+        evaluation+="\n\nAprendizado: atenção à rota e uma chegada tranquila ajudam a respeitar o serviço e a família. Os ritmos são parâmetros fictícios do arcade, não limites legais."
     _save_game()
-    _show("Seu Osvaldo",comment+"\nImpactos: %d | Caixa: R$ %d | Confiança: %+d" % [bumps,balance,trust],[{"text":"Voltar ao expediente","action":"close"}])
+    var choices: Array=[{"text":"Voltar ao expediente","action":"close"}]
+    if not driving_job: choices.push_front({"text":"Repetir treino sem custos","action":"drive_training"})
+    _show("Seu Osvaldo",comment+"\nImpactos: %d | Caixa: R$ %d | Confiança: %+d" % [bumps,balance,trust]+evaluation,choices)
+
+func driving_note() -> String:
+    if driving_best_pace < 0: return "Translado do Além: "+("treino anterior registrado." if driving_completed else "treine na garagem para conhecer a rota.")
+    return "Translado do Além: melhor ritmo cuidadoso %d%% · chegada controlada %s." % [driving_best_pace,"registrada" if driving_controlled_arrival else "a praticar"]
+
 
 func _expansion_note() -> String:
     for i in range(EXPANSION.ORDER.size()):

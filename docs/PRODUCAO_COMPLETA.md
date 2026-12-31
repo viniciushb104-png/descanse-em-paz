@@ -475,3 +475,11 @@ de cada passo do expediente, sem modificar o estado do serviço, e a
 orientação respeita a sequência velório → sepultamento. A direção é
 somente aproximada. A visualização humana em todas as telas e o playtest
 em Android permanecem critérios de release, não presumidos concluídos.
+
+## Entrega 28 — refinamento das atividades de Translado e Osvaldo
+Consolidação de dois sistemas prévios em vez de crescimento de escopo.
+São doze PNGs originais em dois lotes; as artes aprovadas permanecem.
+A entrega inclui avaliação e registro no diário, testes de percurso
+integral e de preservação de filas/saves, acessibilidade touch e pausa.
+Testes humanos visuais em Android/PC e revisão de dificuldade permanecem
+critérios necessários de release.

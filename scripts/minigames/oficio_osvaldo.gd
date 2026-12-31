@@ -11,13 +11,31 @@ const PAPER := Color("#f5e8d0")
 const GOLD := Color("#e4b875")
 const CYAN := Color("#90d8df")
 const OSVALDO: Texture2D = preload("res://assets/art/characters.png")
-const TITLES := ["SEPARAR FERRAMENTAS", "LIMPAR O JAZIGO", "PREPARAR O TERRENO", "POSICIONAR O CAIXAO", "CONCLUIR E ORGANIZAR"]
+const TITLES := ["SEPARAR FERRAMENTAS", "CUIDAR DO ENTORNO", "PREPARAR O TERRENO", "SIMULAR A DESPEDIDA", "CONCLUIR E ORGANIZAR"]
+const LESSONS := [
+    "Organização e sinalização ajudam a proteger a equipe e o local.",
+    "Um jardim bem cuidado acolhe quem vem recordar.",
+    "O código do jazigo e o registro vêm antes de qualquer serviço.",
+    "A despedida requer respeito, serenidade e equipe habilitada.",
+    "Identificar e cuidar da memória são partes do ofício."
+]
+const PROPS=preload("res://scripts/world/municipal_props.gd")
+const TRAINING_ART: Dictionary={
+    "gloves":preload("res://assets/minigames/osvaldo/gloves.png"),
+    "shovel":preload("res://assets/minigames/osvaldo/shovel.png"),
+    "sign":preload("res://assets/minigames/osvaldo/sign.png"),
+    "leaves":preload("res://assets/minigames/osvaldo/leaves.png"),
+    "rake":preload("res://assets/minigames/osvaldo/rake.png"),
+    "plaque":preload("res://assets/minigames/osvaldo/plaque.png"),
+    "flowers":preload("res://assets/minigames/florist/wreath.png")
+}
+const CLOSED_COFFIN=preload("res://assets/sprites/coffins/ultimo_suspiro/tampa.png")
 const TIPS := [
-    "Toque em luvas, pa e sinalizacao para organizar o carrinho.",
-    "Recolha os cinco montinhos de folhas, um por um.",
-    "Toque em um trecho de terra. Osvaldo caminha ate ele e cava.",
-    "Arraste o controle dourado ate o fim, com calma.",
-    "Finalize: nivelar, conferir a placa e acomodar flores."
+    "Toque nas três ferramentas ou pressione 1–3.",
+    "Recolha as cinco pilhas de folhas ou pressione 1–5.",
+    "Escolha um trecho de terra (1–6); aguarde a animação.",
+    "Mova o controle da maquete com calma ou use as setas.",
+    "Escolha na ordem: organizar, conferir a placa, colocar flores."
 ]
 const COUNTS := [3, 5, 6, 1, 3]
 var order: Dictionary = {}
@@ -27,7 +45,7 @@ var lowering: float = 0.0
 var mistakes: int = 0
 var dragging: bool = false
 var ended: bool = false
-var feedback: String = "Prepare o local com cuidado. Osvaldo esta supervisionando."
+var feedback: String = "Prepare o local com cuidado. Osvaldo está supervisionando."
 var last_action_at: int = -1000
 var last_slider_save_at: int = -1000
 var leave_button: Button
@@ -57,7 +75,10 @@ func configure(job: Dictionary) -> void:
         if batches is Array:
             for idx in range(mini(5, batches.size())):
                 if batches[idx] is Array:
-                    completed[idx] = batches[idx].duplicate()
+                    var valid: Array=[]
+                    for value in batches[idx]:
+                        if value is int and value>=0 and value<COUNTS[idx] and not valid.has(value): valid.append(value)
+                    completed[idx]=valid
     queue_redraw()
 
 func snapshot() -> Dictionary:
@@ -177,15 +198,14 @@ func _press(p: Vector2) -> void:
         else:
             _request_target(idx)
         return
-    feedback = "Clique nas ferramentas ou areas destacadas."
-    mistakes += 1
-    _progress()
+    feedback = "Toque em um objeto destacado para continuar."
+    queue_redraw()
 
 func _move_slider(p: Vector2) -> void:
     if phase != 3:
         return
     lowering = clampf((p.x - 240.0) / 483.0, 0.0, 1.0)
-    feedback = "Descida controlada: %d%%" % int(lowering * 100.0)
+    feedback = "Maquete: %d%%" % int(lowering * 100.0)
     # Evita escrita em disco a cada pixel arrastado no Android/Web.
     var now: int = Time.get_ticks_msec()
     if now - last_slider_save_at >= 200:
@@ -201,7 +221,7 @@ func _release() -> void:
     if phase == 3 and lowering >= 0.98:
         _advance()
     elif phase == 3:
-        feedback = "Continue movendo o controle ate o ponto dourado."
+        feedback = "Continue movendo o controle até o ponto dourado."
         _progress()
 
 func _load_dig_frames() -> void:
@@ -225,12 +245,16 @@ func _request_target(idx: int) -> void:
     if phase != 2:
         activate_target(idx)
         return
-    if idx < 0 or idx >= COUNTS[2] or completed[2].has(idx):
+    if idx < 0 or idx >= COUNTS[2]:
+        return
+    if completed[2].has(idx):
+        feedback="Esse trecho já está pronto. Escolha outro."
+        queue_redraw()
         return
     dig_target = idx
     dig_committed = false
     dig_clock = 0.0
-    feedback = "Osvaldo: Esta terra nao vai se aposentar sozinha!"
+    feedback = "Osvaldo: Esta terra não vai se aposentar sozinha!"
     queue_redraw()
 
 func _process(delta: float) -> void:
@@ -299,7 +323,7 @@ func activate_target(idx: int) -> void:
         return
     done.append(idx)
     completed[phase] = done
-    feedback = ["Ferramenta separada!", "Area limpa!", "Solo preparado!", "", "Boa finalizacao!"][phase]
+    feedback = ["Ferramenta separada!", "Área limpa!", "Solo preparado!", "", "Boa finalização!"][phase]
     _progress()
     if done.size() == COUNTS[phase]:
         _advance()
@@ -313,7 +337,7 @@ func _advance() -> void:
         ended = true
         finished.emit(true, clampi(100 - mistakes * 4, 60, 100))
         return
-    feedback = "Etapa concluida. Vamos para a proxima!"
+    feedback = "Etapa concluída. Vamos para a próxima!"
     _progress()
 
 func _progress() -> void:
@@ -331,20 +355,13 @@ func _leave() -> void:
 func _text(p: Vector2, message: String, font_px: int, color: Color = PAPER) -> void:
     draw_string(ThemeDB.fallback_font, p, message, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px, color)
 
-func _paint_coffin(p: Vector2, scale_factor: float = 1.0) -> void:
-    var poly := PackedVector2Array([
-        p + Vector2(-64,-22) * scale_factor,
-        p + Vector2(39,-22) * scale_factor,
-        p + Vector2(68,-7) * scale_factor,
-        p + Vector2(51,25) * scale_factor,
-        p + Vector2(-51,25) * scale_factor,
-        p + Vector2(-68,-7) * scale_factor
-    ])
-    draw_colored_polygon(poly, Color("#67432f"))
-    var line := poly.duplicate()
-    line.append(poly[0])
-    draw_polyline(line, GOLD, 3.0, false)
-    draw_line(p + Vector2(-42,0) * scale_factor, p + Vector2(42,0) * scale_factor, GOLD, 2.0, false)
+func _paint_coffin(p: Vector2) -> void:
+    # A maquete usa a arte aprovada da revista, sem homenageado nem instrução
+    # operacional. O controle é uma representação abstrata da despedida.
+    var base:=Rect2(p-Vector2(80,44),Vector2(160,105))
+    draw_texture_rect(GRAVE_STAGES[3],PROPS.fit(GRAVE_STAGES[3],base),false)
+    var box:=Rect2(p+Vector2(-36,-52+lowering*18),Vector2(72,96))
+    draw_texture_rect(CLOSED_COFFIN,PROPS.fit(CLOSED_COFFIN,box),false,Color(1,1,1,1.0-lowering*0.26))
 
 func _draw() -> void:
     # A conclusao pode emitir finished e ainda receber um ultimo redraw.
@@ -368,37 +385,43 @@ func _draw() -> void:
         var x: float = float((idx * 59 + 17) % 920)
         draw_line(Vector2(x,425),Vector2(x+4,415),Color("#76825e"),2.0)
     draw_rect(Rect2(0,0,960,92),Color("#1b1628e8"))
-    _text(Vector2(28,34),"O OFICIO DE OSVALDO",27,GOLD)
-    _text(Vector2(30,65),"JARDIM DO ULTIMO SUSPIRO  |  %s" % str(order.get("plot","B-13")),16,PAPER)
+    _text(Vector2(28,34),"O OFÍCIO DE OSVALDO",27,GOLD)
+    _text(Vector2(30,65),"JARDIM DO ÚLTIMO SUSPIRO  |  "+("ENSAIO NA MAQUETE" if bool(order.get("rehearsal",false)) else str(order.get("plot","B-13"))),16,PAPER)
 
     # Painel jogavel independente do resto do mapa.
     draw_rect(Rect2(74,103,812,349),Color("#211b2bdc"))
     draw_rect(Rect2(74,103,812,349),GOLD,false,2.0)
     _text(Vector2(105,139),"ETAPA %d/5  —  %s" % [phase + 1,TITLES[phase]],20,GOLD)
     _text(Vector2(105,170),TIPS[phase],16,PAPER)
+    _text(Vector2(105,194),LESSONS[phase],15,Color("#cbb8d0"))
     if phase != 2:
         draw_texture_rect_region(OSVALDO,Rect2(89,219,84,105),Rect2(3,92,52,65))
     if phase != 2:
         _text(Vector2(82,348),"OSVALDO",14,CYAN)
-    else:
-        _text(Vector2(105,194),"ESCAVACAO  |  %d/5 artes HD" % dig_hd_count,14,CYAN)
+
     draw_rect(Rect2(102,413,750,12),Color("#352b3e"))
-    draw_rect(Rect2(102,413,(float(phase) + float(completed[phase].size()) / float(COUNTS[phase])) / 5.0 * 750.0,12),GOLD)
+    var phase_progress: float=lowering if phase==3 else float(completed[phase].size())/float(COUNTS[phase])
+    draw_rect(Rect2(102,413,(float(phase)+phase_progress)/5.0*750.0,12),GOLD)
 
     var zones := _zones()
     var labels: Array = []
+    var art_keys: Array=[]
     match phase:
-        0: labels = ["LUVAS", "PA", "SINALIZACAO"]
+        0:
+            labels=["LUVAS","PÁ","SINAL"]
+            art_keys=["gloves","shovel","sign"]
         1: labels = ["FOLHAS", "FOLHAS", "FOLHAS", "FOLHAS", "FOLHAS"]
         2: labels = ["TERRA","TERRA","TERRA","TERRA","TERRA","TERRA"]
-        4: labels = ["NIVELAR", "IDENTIFICAR", "FLORES"]
+        4:
+            labels=["ORGANIZAR","PLACA","FLORES"]
+            art_keys=["rake","plaque","flowers"]
     if phase == 3:
         draw_rect(Rect2(224,315,514,68),Color("#50394a"))
         draw_rect(Rect2(235,345,495,12),Color("#15101d"))
         draw_rect(Rect2(240,345,483.0*lowering,12),GOLD)
         draw_circle(Vector2(240+483.0*lowering,351),21,CYAN)
-        _paint_coffin(Vector2(480,254),0.84)
-        _text(Vector2(276,399),"ARRASTE OU USE A SETA DIREITA",16,PAPER)
+        _paint_coffin(Vector2(480,249))
+        _text(Vector2(276,399),"ARRASTE OU USE AS SETAS",16,PAPER)
     else:
         for idx in range(zones.size()):
             var area: Rect2 = zones[idx]
@@ -406,21 +429,28 @@ func _draw() -> void:
             var tone := Color("#3a5948") if done else Color("#55405c")
             draw_rect(area,tone)
             draw_rect(area,GOLD if not done else CYAN,false,2.0)
-            if phase == 1 and not done:
-                draw_circle(area.get_center()+Vector2(-11,2),12,Color("#b78952"))
-                draw_circle(area.get_center()+Vector2(11,1),9,Color("#df9953"))
+            if phase == 1:
+                if not done:
+                    var leaves: Texture2D=TRAINING_ART["leaves"]
+                    draw_texture_rect(leaves,PROPS.fit(leaves,area.grow(-5)),false)
+
             elif phase == 2:
                 draw_rect(area.grow(-3),Color("#48513a"))
                 var stage := 3 if done else 0
                 if dig_clock >= 0.0 and idx == dig_target and not done:
                     stage = 1 if dig_clock < 0.36 else 2
-                draw_texture_rect(GRAVE_STAGES[stage],area.grow(-5),false)
+                draw_texture_rect(GRAVE_STAGES[stage],PROPS.fit(GRAVE_STAGES[stage],area.grow(-5)),false)
                 if not done:
                     draw_rect(area,GOLD,false,2.0)
             else:
-                _text(area.position+Vector2(14,32),str(labels[idx]),16,PAPER)
+                var tex: Texture2D=TRAINING_ART[art_keys[idx]]
+                var sprite_area:=Rect2(area.position+Vector2(9,10),Vector2(66,area.size.y-20))
+                draw_texture_rect(tex,PROPS.fit(tex,sprite_area),false,Color(1,1,1,0.58 if done else 1.0))
+                _text(area.position+Vector2(82,38),str(labels[idx]),14,PAPER)
             if done:
-                _text(area.position+Vector2(14,area.size.y-14),"FEITO",14,CYAN)
+                _text(area.position+Vector2(82,area.size.y-13) if phase in [0,4] else area.position+Vector2(8,area.size.y-12),"FEITO",13,CYAN)
+            else:
+                _text(area.position+Vector2(6,16),str(idx+1),13,GOLD)
 
     if phase == 2:
         _paint_digger()
