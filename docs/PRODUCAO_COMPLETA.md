@@ -350,3 +350,26 @@ de script, verificador de referências aprovado e `git diff --check` limpo.
   frames. A publicação Web empacota também os nove frames para reuso.
 - A inspeção visual em navegador e Android, áudio e playtest humano
   continuam requisitos de release; ver `ROADMAP_RELEASE.md`.
+
+## Entrega 22 — Flores para a Eternidade
+
+- Substitui o roteamento genérico apenas para `flowers`, mantendo o ID
+  e a recompensa diária anterior. Cinco pedidos de treinamento:
+  Artur, Rosa, Augusto, memorial comunitário e recusa de flores.
+- Nove PNGs modulares próprios (quatro flores, folhagem, laço, vaso,
+  taça e coroa). Pivô das hastes por encaixe; composição em tempo real,
+  camada do recipiente, espaços selecionáveis e coroa radial.
+- Posicionamento por toque/clique, teclado e arraste; troca de hastes,
+  remoção e desfazer. Conferência de variedade/quantidade pedidas,
+  posição central, simetria quando solicitada, autorização de laço e
+  orçamento. Não há punição por revisar ou tempo limite.
+- Acesso por Madame Amália, catálogo, Anselmo e Diário. Checkpoint
+  parcial e de encomenda aprovada. Reconhecimento Florista das Memórias.
+  As histórias foram adaptadas como simulações sem sobrescrever
+  nenhuma ordem real. A Capela mantém suas escolhas florais existentes.
+- Teste `florist_workshop_smoke.gd` resolve as cinco encomendas,
+  verifica paleta, layout, teclado, arraste, recusa, orçamento,
+  persistência, ordem real intacta, recompensa única e artes.
+- O ZIP modular será disponibilizado na publicação Web. Ainda requer
+  inspeção visual e manual em navegador e Android; sem alegar release
+  comercial concluído.

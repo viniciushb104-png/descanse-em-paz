@@ -220,3 +220,14 @@ O mapa foi redesenhado para preservar a leitura visual e o enquadramento dos pre
   expressões e magia no lobby e no jardim.
 - [Pacote de animações](https://viniciushb104-png.github.io/descanse-em-paz/downloads/Asas_do_Medo_Abobora_Animada_Lote01.zip) (disponível após publicação).
 - [Critérios para a versão completa](docs/ROADMAP_RELEASE.md).
+
+## Produção completa 22 — Flores para a Eternidade
+
+- Bancada floral visual, cinco encomendas fictícias ligadas às histórias
+  da cidade e ao aprendizado sobre respeito à recusa de adornos.
+- Monte em cinco espaços, toque/clique ou arraste hastes, troque
+  recipiente, confira orçamento, remova e desfaça. Sem cronômetro ou
+  multas por tentar, sem cobrar itens reais.
+- Acesso por Madame Amália, catálogo da Funerária, Anselmo na Capela
+  e Diário. Checkpoint, melhor qualidade e título Florista das Memórias.
+- [Pacote de 9 sprites modulares da floricultura](https://viniciushb104-png.github.io/descanse-em-paz/downloads/Asas_do_Medo_Flores_para_a_Eternidade.zip) (após publicação).

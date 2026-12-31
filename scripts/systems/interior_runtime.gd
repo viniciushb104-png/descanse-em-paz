@@ -262,7 +262,7 @@ func interact(id: String) -> void:
             if room == "fornecedor":
                 stock_menu()
             elif room == "funeraria":
-                game()._show_character("Madame Amália Umbra","O cliente decide, nós orientamos. O único empurrão permitido aqui é no carrinho de arquivos.","diretora",[{"text":"Ver fila de atendimentos","action":"case_board"},{"text":"Direitos do consumidor","action":"legal_valores"},{"text":"Conheça Madame Amália na revista","action":"magazine_amalia"},{"text":"Como escolher um caixão?","action":"coffin_advice"},{"text":"Atendimento sobre cremação","action":"cremation_referral_menu"},{"text":"Fechar","action":"close"}],"ironico")
+                game()._show_character("Madame Amália Umbra","O cliente decide, nós orientamos. O único empurrão permitido aqui é no carrinho de arquivos.","diretora",[{"text":"Ver fila de atendimentos","action":"case_board"},{"text":"Direitos do consumidor","action":"legal_valores"},{"text":"Flores para a Eternidade — bancada","action":"activity_start_flowers"},{"text":"Conheça Madame Amália na revista","action":"magazine_amalia"},{"text":"Como escolher um caixão?","action":"coffin_advice"},{"text":"Atendimento sobre cremação","action":"cremation_referral_menu"},{"text":"Fechar","action":"close"}],"ironico")
             else:
                 game()._interact(room)
         "magazine_table":
@@ -1390,7 +1390,7 @@ func chapel_attendant() -> void:
             message = "A despedida terminou. Osvaldo aguarda para o jazigo "+str(order["plot"])+"."
         else:
             message = "Temos uma cerimônia organizada com "+str(order["customer"])+". O modelo autorizado já está registrado. Vamos preservar a vontade da família.\n"+WAKE.requests(order)+"\nPreparativos: %d/5." % WAKE.matches(order)
-    game()._show("Sr. Anselmo Velario",message,[{"text":"Como organizar uma cerimonia?","action":"chapel_guide"},{"text":"Ate logo","action":"close"}])
+    game()._show("Sr. Anselmo Velario",message,[{"text":"Como organizar uma cerimonia?","action":"chapel_guide"},{"text":"Treinar montagem floral","action":"activity_start_flowers"},{"text":"Ate logo","action":"close"}])
 
 func chapel_visitor() -> void:
     var lines := ["Meu Astolfo sempre dizia que descansaria quando morresse. Conhecendo aquele homem, deve estar dormindo ate agora.","Se encontrar um fantasma de gravata xadrez, diga que ainda estou esperando meus vinte reais.","Trouxe crisantemos para Astolfo. O jovem Anselmo tem muito bom gosto, so precisa aprender a sorrir."]

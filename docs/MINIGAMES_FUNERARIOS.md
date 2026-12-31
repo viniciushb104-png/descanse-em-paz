@@ -16,7 +16,7 @@ registros fictícios; não é formação profissional nem liberação de serviç
 | Baltazar e os Boletos Malditos | Triagem inicial de documentos via atividade genérica; reformular em mesa de caixa. | Distinguir entradas, saídas, reservas e pendências. |
 | Guardiões do Jardim | Entrega 21: três quadras, movimento contínuo, ferramentas, fonte e criaturas com caminhos próprios. | Manutenção e Osvaldo; conservação e acesso seguro. |
 | Fantasma Fora do Lugar | Aventura própria de plataforma, seis fases. | Osvaldo e o fantasma; sinalização dos setores através da fantasia. |
-| Flores para a Eternidade | Escolhas iniciais de arranjos no modo genérico; desenvolver composição visual interativa. | Umbra e famílias; preferências, cores, orçamento e escuta. |
+| Flores para a Eternidade | Entrega 22: bancada visual de composição com cinco encomendas, hastes arrastáveis, recipientes e revisão de orçamento. | Umbra, Anselmo e famílias; preferências, preços e respeito à recusa. |
 | Plantão da Meia-Noite | Entrega 19: três arenas de ação no sonho de Baltazar; inimigos, esquiva, clarão, refúgios e checkpoints. | Sonho de Baltazar; observar luzes, riscos e caminhos. |
 | Oficina do Osvaldo | Triagem simples da frota; criar bancada de diagnóstico com pistas e peças próprias. | Garagem; reconhecer sintomas fictícios e encaminhar manutenção sem improvisos. |
 | O Arquivo dos Esquecidos | Entrega 18: seis dossiês de treinamento, comparação de campos, dois carimbos e retomada. | Baltazar/Marcela; detectar inconsistências sem inventar dados nem autorizações. |
@@ -150,3 +150,23 @@ feedback visual e sonoro. Salvamento guarda folhas, flores, criaturas
 já devolvidas, água, ferramenta, posição e quadra. Uma criatura a caminho
 volta a passear se a partida for interrompida antes de chegar ao canteiro.
 Concluir rende até R$ 35 fictícios e +1 reputação uma vez por dia.
+
+## Entrega 22 — Flores para a Eternidade
+
+| Encomenda | Mecânica | Aprendizado |
+| --- | --- | --- |
+| Lírios de Artur | Três hastes, vaso e destaque central | Simplicidade e memória de Artur |
+| As cartas de Rosa | Cinco hastes, taça, equilíbrio, limite R$ 35 | Honrar a lembrança sem ostentação |
+| A melodia de Augusto | Simetria, rosas, laço autorizado | Acabamento e consentimento, orçamento R$ 55 |
+| Vigília das Violetas | Coroa, quatro tipos de hastes, laço opcional | Homenagem comunitária, respeito cultural |
+| A escolha de não encomendar | Sem composição nem adornos | Respeitar uma recusa, sem venda ou cobrança |
+
+A bancada usa cinco espaços selecionáveis, nove sprites modulares,
+recipiente, laço, total simulado e feedback sobre a primeira divergência.
+Arraste da paleta ou entre espaços, toque/clique, teclado, retirar e desfazer.
+O jogador pode revisar quantas vezes quiser; a atividade não cobra
+flores, não altera o arranjo real de um velório e não libera sepultamentos.
+A aprovação só é possível quando o pedido e o orçamento conferem.
+O progresso (encomenda, hastes, base, laço, seleção, aprovação) é salvo
+pelo Caderno de Ofícios; conclusão rende R$ 40 fictícios e +1 reputação
+uma vez ao dia, com título Florista das Memórias.

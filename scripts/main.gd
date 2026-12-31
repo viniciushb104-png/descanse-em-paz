@@ -8,7 +8,8 @@ const STOCK_WORKSHOP = preload("res://scripts/minigames/stock_workshop.gd")
 const ARCHIVE_DESK = preload("res://scripts/minigames/archive_desk.gd")
 const NIGHT_PATROL = preload("res://scripts/minigames/night_patrol.gd")
 const GARDEN_KEEPERS = preload("res://scripts/minigames/garden_keepers.gd")
-const SPECIAL_PRACTICES := ["stock","archive","patrol","garden"]
+const FLORIST_WORKSHOP = preload("res://scripts/minigames/florist_workshop.gd")
+const SPECIAL_PRACTICES := ["stock","archive","patrol","garden","flowers"]
 var practice_checkpoints: Dictionary = {}
 var practice_mastery: Dictionary = {}
 var practice_commendation := false
@@ -255,7 +256,7 @@ func _open_journal() -> void:
     var alternative: String = "\n\nMISSÃO ALTERNATIVA — Lanternas de Celeste\n"+rooms.referral_hint() if rooms.case_index>=3 else ""
     alternative += "\n\nMISSÃO ALTERNATIVA — "+rooms.LAST_TICKET.TITLE+"\n"+rooms.LAST_TICKET.hint(rooms.ticket_step)
     alternative += "\n\nMISSÃO ALTERNATIVA — "+rooms.OPEN_DAY.TITLE+"\n"+rooms.OPEN_DAY.hint(rooms.open_day_step)
-    _show("DIARIO DE SANTA MORTALHA", "Objetivo atual:\n" + mission + "\n\nAtendimentos concluidos: %d/20." % rooms.case_index + work_note + alternative + "\n\nCADERNO DE OFÍCIOS\n"+practice_note("stock")+"\n"+practice_note("archive")+"\n"+practice_note("patrol")+"\n"+practice_note("garden")+"\n"+practice_commendation_note()+"\n\nConsulte os atendentes e o Arquivo Legal no escritorio. Os valores sao ficticios.", [{"text":"Atividades de Santa Mortalha","action":"activities"},{"text":"Galeria de retratos (teste)","action":"portrait_gallery"},{"text":"Fechar diario","action":"close"}])
+    _show("DIARIO DE SANTA MORTALHA", "Objetivo atual:\n" + mission + "\n\nAtendimentos concluidos: %d/20." % rooms.case_index + work_note + alternative + "\n\nCADERNO DE OFÍCIOS\n"+practice_note("stock")+"\n"+practice_note("archive")+"\n"+practice_note("patrol")+"\n"+practice_note("garden")+"\n"+practice_note("flowers")+"\n"+practice_commendation_note()+"\n\nConsulte os atendentes e o Arquivo Legal no escritorio. Os valores sao ficticios.", [{"text":"Atividades de Santa Mortalha","action":"activities"},{"text":"Galeria de retratos (teste)","action":"portrait_gallery"},{"text":"Fechar diario","action":"close"}])
 func _portrait_gallery() -> void:
     _show("GALERIA DE RETRATOS","Teste visual das expressoes. O progresso e o dinheiro nao serao alterados.",[
         {"text":"Baltazar — contador fantasma","action":"portrait_select_baltazar"},
@@ -1272,7 +1273,7 @@ func practice_note(id: String) -> String:
     var title: String=str(ACTIVITY_CATALOG.ACTIVITIES.get(id,{}).get("title",id))
     var record: Variant=practice_mastery.get(id)
     if record is Dictionary:
-        var badge_text: String="Guardião das Lanternas." if id=="patrol" else ("Guardião dos Jardins." if id=="garden" else "Ofício treinado.")
+        var badge_text: String="Guardião das Lanternas." if id=="patrol" else ("Guardião dos Jardins." if id=="garden" else ("Florista das Memórias." if id=="flowers" else "Ofício treinado."))
         return title+" — melhor qualidade %d%%. " % clampi(int(record.get("best",0)),0,100)+badge_text
     if practice_checkpoints.has(id):
         return title+" — em andamento; retome pelo atendente."
@@ -1365,6 +1366,11 @@ func _start_activity(id: String) -> void:
         activity.name="GardenKeepers"
         activity.setup(_saved_practice(id))
         activity.checkpointed.connect(_practice_checkpointed.bind(id))
+    elif id=="flowers":
+        activity=FLORIST_WORKSHOP.new()
+        activity.name="FloristWorkshop"
+        activity.setup(_saved_practice(id))
+        activity.checkpointed.connect(_practice_checkpointed.bind(id))
     elif id=="stock":
         activity=STOCK_WORKSHOP.new()
         activity.name="StockWorkshop"
@@ -1411,6 +1417,8 @@ func _activity_finished(success: bool, quality: int, id: String) -> void:
         summary+="\nBaltazar: As luzes voltaram! Agora você é nosso Guardião das Lanternas. A escuridão que pague hora extra!"
     if success and id=="garden":
         summary+="\nOsvaldo: Caminhos livres, flores vivas e abóboras em casa. Você é nosso Guardião dos Jardins! Até o Baltazar veio admirar."
+    if success and id=="flowers":
+        summary+="\nMadame Amália: Você aprendeu a cuidar das memórias, não a empurrar adornos. Santa Mortalha reconhece sua habilidade: Florista das Memórias."
     if success and id in SPECIAL_PRACTICES:
         summary+="\nCaderno de ofícios atualizado. Nenhuma ordem de serviço foi liberada automaticamente."
     _show(str(item["title"]),summary+"\n\n"+str(item["lesson"]),[{"text":"Voltar ao expediente","action":"close"}])

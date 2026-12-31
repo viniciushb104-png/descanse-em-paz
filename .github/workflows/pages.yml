@@ -183,6 +183,9 @@ jobs:
       - name: Testar jardim, ferramentas, abóboras animadas e checkpoints
         run: XDG_DATA_HOME="$RUNNER_TEMP/test-garden-keepers" bash tools/run_smoke.sh res://tests/garden_keepers_smoke.gd
 
+      - name: Testar floricultura, montagem, pedidos e integridade do velório
+        run: XDG_DATA_HOME="$RUNNER_TEMP/test-florist-workshop" bash tools/run_smoke.sh res://tests/florist_workshop_smoke.gd
+
       - name: Exportar versao Web sem threads
         run: |
           set -euo pipefail
@@ -202,6 +205,9 @@ jobs:
 
       - name: Empacotar nove poses da abóbora alada
         run: python3 tools/build_pumpkin_animation_pack.py build/web/downloads/Asas_do_Medo_Abobora_Animada_Lote01.zip
+
+      - name: Empacotar sprites modulares da floricultura
+        run: python3 tools/build_florist_pack.py build/web/downloads/Asas_do_Medo_Flores_para_a_Eternidade.zip
 
       - name: Preparar GitHub Pages
         uses: actions/upload-pages-artifact@v3
