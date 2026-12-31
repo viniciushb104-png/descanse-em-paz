@@ -40,3 +40,10 @@ as novas artes, salto, pausa, roteamento, seletores e retomada;
 os testes anteriores continuam verificando campanha e recompensas.
 A validação visual em dispositivo físico e a exportação Android permanecem
 etapas de lançamento, não concluídas por este lote.
+
+### Entrega 30 — refinamento da capela
+12 novos sprites; iluminação difusa, composições dos arranjos, orientação
+dos NPCs e ampliação da maquete. Novo teste chapel_refined_smoke verifica
+as 40 combinações de categoria, ensaio/ordem e perfil, além de arte,
+estado, transparência e comportamento. Teste visual no aparelho físico,
+áudio perceptual e exportação Android continuam pendentes.

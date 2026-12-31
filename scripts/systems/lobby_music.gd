@@ -44,9 +44,14 @@ func update_context(outside: bool, dialogue: bool, minigame: bool, delta: float)
     requested_volume_db = MUTED_VOLUME_DB
     if outside and not minigame:
         requested_volume_db = DIALOGUE_VOLUME_DB if dialogue else BASE_VOLUME_DB
-    if outside and not minigame and not playing:
+    if outside and not minigame and not playing and DisplayServer.get_name()!="headless":
         play()
     volume_db = move_toward(volume_db,requested_volume_db,FADE_SPEED_DB * delta)
     # Interromper somente apos o fade, evitando musica no interior ou minigame.
     if (not outside or minigame) and playing and volume_db <= MUTED_VOLUME_DB + 0.1:
         stop()
+
+func _exit_tree() -> void:
+    stop()
+    stream=null
+    audio_ready=false

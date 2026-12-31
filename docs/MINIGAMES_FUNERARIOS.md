@@ -295,3 +295,12 @@ função que executa a interação. As folhas, canteiros, fonte e abóboras
 representam cuidado do espaço; a magia permanece simbólica. Saves
 anteriores continuam válidos; novos saves preservam abóboras a caminho
 do abrigo. Não há alteração econômica ou de progressão da campanha.
+
+## Entrega 30 — O Último Adeus e a capela
+O mesmo planejador visual mantém os quatro ensaios e a edição de ordens.
+Visão geral e ampliação contextual (Z ou botão) são modos de apresentação:
+não mudam o save, o rascunho, estoque ou avaliação. Os três diagramas
+mostram os assentos reais; dicas relacionam cada escolha ao cuidado e à
+preferência da família. A indicação de etapa é derivada da ordem:
+preparação, sala pronta, recepção, despedida e encerramento. O fluxo
+previsto de autorização, velório e sepultamento continua intacto.

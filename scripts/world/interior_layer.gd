@@ -4,6 +4,7 @@ const COFFIN_ART = preload("res://scripts/world/chapel_coffin_art.gd")
 const CHAPEL_DEPTH = preload("res://scripts/world/chapel_depth.gd")
 const OCCLUSION = preload("res://scripts/world/chapel_occlusion.gd")
 var chapel_depth: Node2D
+var chapel_elapsed:=0.0
 const CHAPEL_DECOR = preload("res://scripts/world/chapel_decor.gd")
 const SERVICE_ART = preload("res://scripts/world/service_room_art.gd")
 const CATALOG = preload("res://scripts/world/interior_catalog.gd")
@@ -38,6 +39,7 @@ func set_room(key: String) -> void:
         chapel_depth.queue_free()
         chapel_depth = null
     if key == "chapel":
+        chapel_elapsed=0.0
         chapel_depth = CHAPEL_DEPTH.new()
         chapel_depth.name = "ChapelDepth"
         add_child(chapel_depth)
@@ -277,10 +279,10 @@ func _paint_chapel() -> void:
     texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
     CHAPEL_DECOR.paint_architecture(self)
     var lighting := int(choices.get("light",-1))
-    CHAPEL_DECOR.paint_ambient(self,lighting)
+    CHAPEL_DECOR.paint_ambient(self,lighting,chapel_elapsed)
     _chapel_plaque("CAPELA DO",Vector2(155,58),21,GOLD)
     _chapel_plaque("ÚLTIMO ADEUS",Vector2(155,84),21,GOLD)
-    var status := "Aguardando família" if order.is_empty() else ("Despedida concluída" if WAKE.done(order) else "Preparativos: %d/5" % WAKE.matches(order))
+    var status:=WAKE.stage_label(order)
     draw_rect(Rect2(892,32,218,40),Color("#2d1d36"))
     draw_rect(Rect2(892,32,218,40),Color("#a27a4d"),false,1.0)
     _chapel_plaque(status,Vector2(1001,58),17,PAPER)
@@ -315,7 +317,7 @@ func _paint_chapel_objects(ctx: Node2D, order: Dictionary, foot: Vector2, foregr
     var choices: Dictionary = state["choices"]
     COFFIN_ART.paint(ctx,order,foot,foreground)
     CHAPEL_DECOR.paint_flowers(ctx,int(choices.get("flowers",-1)),foot,foreground)
-    CHAPEL_DECOR.paint_lights(ctx,int(choices.get("light",-1)),foot,foreground)
+    CHAPEL_DECOR.paint_lights(ctx,int(choices.get("light",-1)),foot,foreground,chapel_elapsed)
     CHAPEL_DECOR.paint_chairs(ctx,int(choices.get("chairs",0)),foot,foreground)
     CHAPEL_DECOR.paint_music(ctx,int(choices.get("music",-1)),foot,foreground)
     CHAPEL_DECOR.paint_memorial(ctx,order,int(choices.get("tribute",-1)),foot,foreground)
@@ -330,15 +332,18 @@ var anselmo_cache: Dictionary = {}
 func _chapel_npc(ctx: Node2D, id: String, feet: Vector2, label: String, foot: Vector2, foreground: bool) -> void:
     var p := feet-Vector2(0,46)
     var direction := "front"
+    var tex: Texture2D
     if id=="anselmo":
-        var delta: Vector2 = foot-feet
-        if delta.length()<160.0:
-            # Preserva os sprites aprovados; ainda não há laterais definitivas.
-            direction = "back" if absf(delta.y)>=absf(delta.x) and delta.y<0.0 else "front"
-    var path := "res://assets/sprites/chapel_npcs/"+id+"_"+direction+".png"
-    if not anselmo_cache.has(path):
-        anselmo_cache[path] = load(path) if ResourceLoader.exists(path,"Texture2D") else null
-    var tex := anselmo_cache[path] as Texture2D
+        direction=CHAPEL_DECOR.anselmo_direction(foot-feet)
+        tex=CHAPEL_DECOR.ANSELMO_PROFILES.get(direction)
+    elif CHAPEL_DECOR.GUEST_BACKS.has(id):
+        # Os convidados estão voltados ao altar, não à câmera.
+        tex=CHAPEL_DECOR.GUEST_BACKS[id]
+    if tex==null:
+        var path := "res://assets/sprites/chapel_npcs/"+id+"_"+direction+".png"
+        if not anselmo_cache.has(path):
+            anselmo_cache[path]=load(path) if ResourceLoader.exists(path,"Texture2D") else null
+        tex=anselmo_cache[path] as Texture2D
     var area := Rect2(feet-Vector2(27,78),Vector2(54,78))
     if tex != null:
         var h := 78.0
@@ -382,6 +387,7 @@ func _process(delta: float) -> void:
         amalia_elapsed += delta
         queue_redraw()
     elif room == "chapel":
+        chapel_elapsed=fmod(chapel_elapsed+delta,3600.0)
         queue_redraw()
         if is_instance_valid(chapel_depth):
             chapel_depth.queue_redraw()

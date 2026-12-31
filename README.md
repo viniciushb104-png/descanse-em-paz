@@ -336,3 +336,18 @@ O mapa foi redesenhado para preservar a leitura visual e o enquadramento dos pre
 - Lições ao concluir as rondas e quadras; preservadas economia, campanha,
   recompensas, personagens e os mapas existentes.
 - [Pacote das 15 artes](https://viniciushb104-png.github.io/descanse-em-paz/downloads/Asas_do_Medo_Aventuras_29.zip) (após publicação).
+
+## Produção completa 30 — Capela do Último Adeus
+- Quatro novos arranjos florais baixos e quatro luminárias complementares,
+  preservando os vasos, luminárias de estação, móveis, vitrais e retratos
+  aprovados. Luz difusa e oscilação discreta em vez de círculos rígidos;
+  iluminação natural sem oscilação.
+- Dois perfis laterais verdadeiros de Anselmo e dois convidados voltados
+  para o altar. Os pés, colisões, personagens e ordem continuam os mesmos.
+- O Último Adeus: três diagramas dos assentos derivados das posições
+  reais; ampliação contextual da maquete por toque ou tecla Z, sem alterar
+  o rascunho. Pedidos conferidos, orientação por categoria e estado real
+  da recepção, despedida e encerramento.
+- Áudio do menu, ambiente e capela liberam o stream ao sair da árvore; testes
+  headless não iniciam reprodução física, mas conferem escolha e volume.
+- [Pacote de 12 sprites](https://viniciushb104-png.github.io/descanse-em-paz/downloads/Asas_do_Medo_Capela_30.zip) (após publicação).

@@ -16,6 +16,29 @@ const LIGHT_ART := [
     preload("res://assets/interiors/chapel/light_soft.png"),
     preload("res://assets/interiors/chapel/light_natural.png")
 ]
+const ALTAR_LIGHTS := [
+    preload("res://assets/interiors/chapel/refined/altar_candles.png"),
+    preload("res://assets/interiors/chapel/refined/altar_amber.png"),
+    preload("res://assets/interiors/chapel/refined/altar_soft.png"),
+    preload("res://assets/interiors/chapel/refined/altar_natural.png")
+]
+const ALTAR_FLOWERS := [
+    preload("res://assets/interiors/chapel/refined/bowl_lily.png"),
+    preload("res://assets/interiors/chapel/refined/bowl_rose.png"),
+    preload("res://assets/interiors/chapel/refined/bowl_daisy.png"),
+    preload("res://assets/interiors/chapel/refined/bowl_violet.png")
+]
+const ANSELMO_PROFILES := {
+    "left":preload("res://assets/interiors/chapel/refined/anselmo_profile_left.png"),
+    "right":preload("res://assets/interiors/chapel/refined/anselmo_profile_right.png")
+}
+const GUEST_BACKS := {
+    "guest_woman":preload("res://assets/interiors/chapel/refined/guest_woman_back.png"),
+    "guest_man":preload("res://assets/interiors/chapel/refined/guest_man_back.png")
+}
+static var glow_texture: GradientTexture2D
+static var seating_icons: Dictionary={}
+
 const MUSIC_NEUTRAL = preload("res://assets/interiors/chapel/music_neutral.png")
 const MUSIC_ART := [
     preload("res://assets/interiors/chapel/music_piano.png"),
@@ -118,12 +141,34 @@ static func chair_orientation(p: Vector2, arrangement: int) -> int:
 static func chair_texture(arrangement: int) -> Texture2D:
     return CHAIR_BACK_ANGLE if arrangement==1 else CHAIR_BACK
 
+## O ícone representa as posições reais do salão, não um modelo de cadeira.
+static func seating_icon(arrangement: int) -> Texture2D:
+    var value:=clampi(arrangement,0,2)
+    if seating_icons.has(value): return seating_icons[value]
+    var image:=Image.create(96,76,false,Image.FORMAT_RGBA8)
+    image.fill(Color.TRANSPARENT)
+    image.fill_rect(Rect2i(35,3,26,7),Color("#d8b882"))
+    image.fill_rect(Rect2i(46,15,4,57),Color("#6c475e"))
+    for p in chairs(value):
+        var x:=clampi(roundi((p.x-230.0)/690.0*86.0)+5,4,88)
+        var y:=clampi(roundi((p.y-300.0)/240.0*56.0)+14,14,67)
+        image.fill_rect(Rect2i(x-3,y-3,7,9),Color("#d6ac77"))
+        image.fill_rect(Rect2i(x-2,y-2,5,7),Color("#8f3e60"))
+    var texture:=ImageTexture.create_from_image(image)
+    seating_icons[value]=texture
+    return texture
+
+static func anselmo_direction(delta: Vector2) -> String:
+    if delta.length()>=160.0: return "front"
+    if absf(delta.x)>absf(delta.y): return "left" if delta.x<0.0 else "right"
+    return "back" if delta.y<0.0 else "front"
+
 static func paint_chairs(ctx: Node2D, arrangement: int, foot: Vector2 = Vector2(INF,INF), foreground: bool = false) -> void:
     var tex := chair_texture(arrangement)
     for p in chairs(arrangement):
         var area := Rect2(p-Vector2(23,52),Vector2(46,62))
         if not foreground:
-            ctx.draw_rect(chair_base(p),Color(0.12,0.06,0.13,0.28))
+            paint_pool(ctx,Rect2(p-Vector2(23,9),Vector2(46,22)),Color(0.08,0.035,0.09,0.42))
         if not OCCLUSION.draws_in_pass(area,chair_base(p).end.y,foot,foreground):
             continue
         if chair_orientation(p,arrangement)==-1:
@@ -137,35 +182,67 @@ static func paint_chairs(ctx: Node2D, arrangement: int, foot: Vector2 = Vector2(
 static func light_texture(choice: int) -> Texture2D:
     return LIGHT_ART[choice] if choice>=0 and choice<LIGHT_ART.size() else LIGHT_ART[3]
 
-static func paint_ambient(ctx: Node2D, choice: int) -> void:
-    # Iluminação de piso antes do caixão e móveis: não encobre os sprites.
-    if choice==3:
-        for x in [432.0,575.0,713.0]:
-            ctx.draw_colored_polygon(PackedVector2Array([
-                Vector2(x-18,164),Vector2(x+18,164),
-                Vector2(x+87,340),Vector2(x-43,340)
-            ]),Color(0.92,0.84,1.0,0.10))
-            ctx.draw_colored_polygon(PackedVector2Array([
-                Vector2(x-10,164),Vector2(x+10,164),
-                Vector2(x+47,314),Vector2(x-25,314)
-            ]),Color(1.0,0.91,0.82,0.06))
-    elif choice>=0 and choice<3:
-        var tone: Color = [Color(1.0,0.81,0.46,0.09),Color(1.0,0.55,0.23,0.10),Color(0.77,0.65,1.0,0.10)][choice]
-        var radius: float = [44.0,56.0,48.0][choice]
-        for p in LIGHTS:
-            for ring in range(3):
-                ctx.draw_circle(p+Vector2(0,12),radius-float(ring)*12.0,tone)
+## Gradiente reutilizado em vez de círculos concêntricos ou sombras retangulares.
+static func gradient() -> GradientTexture2D:
+    if glow_texture==null:
+        var colors:=Gradient.new()
+        colors.offsets=PackedFloat32Array([0.0,0.35,0.72,1.0])
+        colors.colors=PackedColorArray([Color(1,1,1,0.95),Color(1,1,1,0.60),Color(1,1,1,0.15),Color(1,1,1,0)])
+        glow_texture=GradientTexture2D.new()
+        glow_texture.width=128
+        glow_texture.height=128
+        glow_texture.gradient=colors
+        glow_texture.fill=GradientTexture2D.FILL_RADIAL
+        glow_texture.fill_from=Vector2(0.5,0.5)
+        glow_texture.fill_to=Vector2(1,0.5)
+    return glow_texture
 
-static func paint_lights(ctx: Node2D, choice: int, foot: Vector2 = Vector2(INF,INF), foreground: bool = false) -> void:
-    var tex := light_texture(choice)
-    for p in LIGHTS:
-        var base := Rect2(p+Vector2(-7,12),Vector2(14,16))
+static func paint_pool(ctx: Node2D, rect: Rect2, tint: Color) -> void:
+    ctx.draw_texture_rect(gradient(),rect,false,tint)
+
+static func light_tone(choice: int) -> Color:
+    return [Color("#ffdb93"),Color("#ffb05f"),Color("#c3a8fa")][clampi(choice,0,2)]
+
+static func flicker(choice: int, elapsed: float, index: int=0) -> float:
+    if choice!=0 and choice!=1: return 1.0
+    return 0.92+0.055*sin(elapsed*3.5+index*1.4)+0.025*sin(elapsed*6.7+index*0.7)
+
+static func paint_ambient(ctx: Node2D, choice: int, elapsed: float=0.0) -> void:
+    if choice==3:
+        # A claridade acompanha os três vitrais, sem polígonos opacos sobre o piso.
+        for i in range(3):
+            var x: float=[432.0,575.0,713.0][i]
+            ctx.draw_set_transform(Vector2(x+30,255),-0.27,Vector2.ONE)
+            paint_pool(ctx,Rect2(-75,-100,150,200),Color(0.94,0.80,1.0,0.23))
+            ctx.draw_set_transform(Vector2.ZERO)
+    elif choice>=0 and choice<3:
+        for i in range(LIGHTS.size()):
+            var p: Vector2=LIGHTS[i]
+            var radius: float=[75.0,92.0,80.0][choice]
+            var tint:=light_tone(choice)
+            tint.a=0.27*flicker(choice,elapsed,i)
+            paint_pool(ctx,Rect2(p-Vector2(radius,18),Vector2(radius*2,84)),tint)
+
+static func fixture_texture(choice: int, index: int) -> Texture2D:
+    if index==0: return light_texture(choice)
+    return ALTAR_LIGHTS[choice] if choice>=0 and choice<ALTAR_LIGHTS.size() else ALTAR_LIGHTS[3]
+
+static func paint_lights(ctx: Node2D, choice: int, foot: Vector2=Vector2(INF,INF), foreground: bool=false, elapsed: float=0.0) -> void:
+    for i in range(LIGHTS.size()):
+        var p: Vector2=LIGHTS[i]
+        var tex:=fixture_texture(choice,i)
+        var base:=Rect2(p+Vector2(-7,12),Vector2(14,16))
         if not foreground:
-            ctx.draw_rect(base,Color(0.12,0.06,0.13,0.20))
-        var area := Rect2(p-Vector2(25,45),Vector2(50,73))
-        var fitted := COFFIN.fit(tex,area)
+            paint_pool(ctx,Rect2(p+Vector2(-16,16),Vector2(32,18)),Color(0.08,0.035,0.09,0.50))
+        var height:=73.0 if i==0 else 49.0
+        var area:=Rect2(p.x-25,p.y+28-height,50,height)
+        var fitted:=COFFIN.fit(tex,area)
         fitted.position.y=area.end.y-fitted.size.y
         if OCCLUSION.draws_in_pass(fitted,base.end.y,foot,foreground):
+            if choice>=0 and choice<3:
+                var glow:=light_tone(choice)
+                glow.a=0.30*flicker(choice,elapsed,i)
+                paint_pool(ctx,Rect2(fitted.get_center().x-34,fitted.position.y-23,68,66),glow)
             ctx.draw_texture_rect(tex,fitted,false)
 
 
@@ -180,7 +257,7 @@ static func paint_music(ctx: Node2D, choice: int, foot: Vector2 = Vector2(INF,IN
     var fitted := COFFIN.fit(tex,area)
     fitted.position.y=area.end.y-fitted.size.y
     if not foreground:
-        ctx.draw_rect(MUSIC_BASE,Color(0.12,0.06,0.13,0.20))
+        paint_pool(ctx,MUSIC_BASE.grow(8),Color(0.08,0.035,0.09,0.42))
     if OCCLUSION.draws_in_pass(fitted,MUSIC_BASE.end.y,foot,foreground):
         ctx.draw_texture_rect(tex,fitted,false)
 
@@ -188,15 +265,20 @@ static func paint_music(ctx: Node2D, choice: int, foot: Vector2 = Vector2(INF,IN
 static func flower_texture(choice: int) -> Texture2D:
     return FLOWER_ART[choice] if choice>=0 and choice<FLOWER_ART.size() else FLOWER_NEUTRAL
 
+static func arrangement_texture(choice: int,index: int) -> Texture2D:
+    if index==0 or choice<0 or choice>=ALTAR_FLOWERS.size(): return flower_texture(choice)
+    return ALTAR_FLOWERS[choice]
+
 static func paint_flowers(ctx: Node2D, choice: int, foot: Vector2 = Vector2(INF,INF), foreground: bool = false) -> void:
-    var tex := flower_texture(choice)
-    for p in FLOWERS:
+    for i in range(FLOWERS.size()):
+        var p: Vector2=FLOWERS[i]
+        var tex:=arrangement_texture(choice,i)
         var base := Rect2(p+Vector2(-11,12),Vector2(22,15))
         if not foreground:
-            ctx.draw_rect(base,Color(0.12,0.06,0.13,0.20))
+            paint_pool(ctx,base.grow(5),Color(0.08,0.035,0.09,0.42))
         # O vaso neutro mantém a altura da parte inferior do arranjo,
         # sem aumentar de tamanho artificialmente quando não há flores.
-        var height := 38.0 if tex==FLOWER_NEUTRAL else 70.0
+        var height := 38.0 if tex==FLOWER_NEUTRAL else (70.0 if i==0 else 52.0)
         var area := Rect2(p.x-30,p.y+27-height,60,height)
         var fitted := COFFIN.fit(tex,area)
         fitted.position.y=area.end.y-fitted.size.y

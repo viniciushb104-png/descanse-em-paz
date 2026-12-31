@@ -42,11 +42,16 @@ func update_context(choice: int, dialogue: bool, delta: float) -> void:
         track.loop = true
         stream = track
         volume_db = MUTED_VOLUME_DB
-        play()
+        if DisplayServer.get_name()!="headless": play()
     if active_choice<0:
         requested_volume_db=MUTED_VOLUME_DB
         return
-    if not playing:
+    if not playing and DisplayServer.get_name()!="headless":
         play()
     requested_volume_db=DIALOGUE_VOLUME_DB if dialogue else BASE_VOLUME_DB
     volume_db=move_toward(volume_db,requested_volume_db,FADE_SPEED_DB*delta)
+
+func _exit_tree() -> void:
+    stop()
+    stream=null
+    active_choice=-1

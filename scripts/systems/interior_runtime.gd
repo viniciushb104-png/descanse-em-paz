@@ -1397,8 +1397,12 @@ func wake_choice(action: String) -> bool:
     game()._close()
     if bool(state["done"]):
         game()._notify("Velorio concluido. Sepultamento liberado com Osvaldo.",4.0)
+    elif action=="wake_receive":
+        game()._notify("Família recebida. Respeite o momento da despedida.",3.0)
+    elif action=="wake_farewell":
+        game()._notify("Despedida respeitada. Encerre a cerimônia quando estiver pronta.",3.0)
     else:
-        game()._notify("Preparacao registrada.",1.7)
+        game()._notify("Preparação registrada.",1.7)
     return true
 
 func chapel_attendant() -> void:

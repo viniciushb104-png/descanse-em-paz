@@ -42,6 +42,16 @@ static func ready(order: Dictionary) -> bool:
 static func done(order: Dictionary) -> bool:
     return bool(state(order).get("done",false))
 
+## Estado de apresentação derivado da ordem existente; sem campo novo no save.
+static func stage_label(order: Dictionary) -> String:
+    if order.is_empty(): return "Aguardando família"
+    var current:=state(order)
+    if bool(current["done"]): return "Cerimônia concluída"
+    if bool(current["farewell"]): return "Despedida respeitada"
+    if bool(current["received"]): return "Família recebida"
+    if ready(order): return "Sala preparada"
+    return "Preparativos: %d/5"%matches(order)
+
 static func requests(order: Dictionary) -> String:
     var p := profile(str(order.get("id","")))
     var lines: Array[String] = []

@@ -27,6 +27,16 @@ var category:=0
 var accepted:=false
 var ended:=false
 var audition_on:=false
+var zoomed:=false
+var zoom_button: Button
+const FOCUS_POINTS := [Vector2(575,263),Vector2(700,230),Vector2(960,350),Vector2(575,420),Vector2(575,187)]
+const CATEGORY_TIPS := [
+    "Respeite a preferência floral da família, não o preço do arranjo.",
+    "A luz deve combinar com o ambiente solicitado e preservar a circulação.",
+    "Música ou silêncio: a preferência da família orienta a escolha.",
+    "Mantenha a circulação livre e os assentos voltados à despedida.",
+    "A homenagem representa a história da pessoa, não uma obrigação."
+]
 var area: HBoxContainer
 var status: Label
 var title_label: Label
@@ -207,8 +217,16 @@ func _ready() -> void:
     center.size_flags_horizontal=Control.SIZE_EXPAND_FILL
     center.add_theme_constant_override("separation",7)
     area.add_child(center)
-    var caption:=UI.label("Maquete do salão • preparativos, antes da chegada da família",15,UI.MUTED)
-    center.add_child(caption)
+    var header:=HBoxContainer.new()
+    center.add_child(header)
+    var caption:=UI.label("Maquete do salão",15,UI.MUTED)
+    caption.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+    header.add_child(caption)
+    zoom_button=UI.button("Ampliar · Z",14,40)
+    zoom_button.size_flags_horizontal=Control.SIZE_SHRINK_END
+    zoom_button.custom_minimum_size.x=152
+    zoom_button.pressed.connect(toggle_zoom)
+    header.add_child(zoom_button)
     board=Control.new()
     board.custom_minimum_size=Vector2(0,280)
     board.size_flags_vertical=Control.SIZE_EXPAND_FILL
@@ -247,7 +265,7 @@ func _ready() -> void:
     area.add_child(side)
     var actions:=_column(side)
     actions.add_child(UI.label("Anselmo Velário",20,UI.GOLD))
-    actions.add_child(UI.picture(preload("res://assets/portraits/anselmo.png"),Vector2(0,72)))
+    actions.add_child(UI.picture(preload("res://assets/portraits/anselmo.png"),Vector2(0,60)))
     progress_label=UI.label("",18,UI.GREEN)
     actions.add_child(progress_label)
     status=UI.label("",16)
@@ -268,7 +286,7 @@ func _ready() -> void:
     exit_button=UI.button("Sair sem salvar",16)
     exit_button.pressed.connect(cancel)
     actions.add_child(exit_button)
-    layout.add_child(UI.label("Toque para escolher • 1–5: categoria • Q/W/E/R: opções • Enter: conferir • Esc: voltar",15,UI.MUTED))
+    layout.add_child(UI.label("Toque para escolher • 1–5: categoria • Q/W/E/R: opções • Z: ampliar • Enter: conferir • Esc: voltar",14,UI.MUTED))
     audio=AudioStreamPlayer.new()
     audio.volume_db=-15.0
     add_child(audio)
@@ -287,18 +305,32 @@ func _column(panel: PanelContainer) -> VBoxContainer:
     panel.add_child(box)
     return box
 
+func toggle_zoom() -> void:
+    if ended: return
+    zoomed=not zoomed
+    _fit_preview()
+
 func _fit_preview() -> void:
     if not is_instance_valid(preview): return
     var factor:=minf(board.size.x/1152.0,board.size.y/648.0)
+    if zoomed:
+        factor*=1.65
+        var extent:=Vector2(1152,648)*factor
+        var position: Vector2=board.size*0.5-FOCUS_POINTS[category]*factor
+        position.x=clampf(position.x,minf(0.0,board.size.x-extent.x),maxf(0.0,(board.size.x-extent.x)*0.5))
+        position.y=clampf(position.y,minf(0.0,board.size.y-extent.y),maxf(0.0,(board.size.y-extent.y)*0.5))
+        preview.position=position
+    else:
+        preview.position=(board.size-Vector2(1152,648)*factor)*0.5
     preview.scale=Vector2.ONE*factor
-    preview.position=(board.size-Vector2(1152,648)*factor)*0.5
+    zoom_button.text="Visão geral · Z" if zoomed else "Ampliar · Z"
 
 func _icon(key: String,index: int) -> Texture2D:
     match key:
         "flowers": return DECOR.flower_texture(index)
         "light": return DECOR.light_texture(index)
         "music": return DECOR.music_texture(index)
-        "chairs": return DECOR.chair_texture(index)
+        "chairs": return DECOR.seating_icon(index)
         "tribute":
             var tex:=DECOR.memorial_item_texture(order,index)
             return tex if tex!=null else DECOR.TRIBUTE_TABLE
@@ -316,7 +348,7 @@ func _refresh() -> void:
         var key: String=WAKE.KEYS[i]
         var actual:=int(choices.get(key,-1))
         request_labels[i].text=LABELS[i]+": "+str(NAMES[key][wanted[i]])+"\n"+("Escolhido: "+str(NAMES[key][actual]) if actual>=0 else "A escolher")
-        request_labels[i].add_theme_color_override("font_color",UI.PAPER if actual>=0 else UI.MUTED)
+        request_labels[i].add_theme_color_override("font_color",UI.GREEN if actual==wanted[i] else (UI.GOLD if actual>=0 else UI.MUTED))
         tabs[i].set_pressed_no_signal(i==category)
     var selected_key: String=WAKE.KEYS[category]
     for i in range(option_buttons.size()):
@@ -328,10 +360,11 @@ func _refresh() -> void:
         b.disabled=accepted
         b.set_pressed_no_signal(choices.get(selected_key,-1)==i)
     preview.setup(order,choices)
+    _fit_preview()
     progress_label.text="%d/5 escolhas" % choices.size()
     status.add_theme_color_override("font_color",UI.PAPER)
     status.text="Confira as preferências. A maquete só altera o salão após o registro." if not accepted else "Pedidos atendidos. "+WAKE.farewell_text(order)
-    if practice and not accepted: status.text="Monte os cinco pedidos. O ensaio não consome produtos e não altera atendimentos."
+    if not accepted: status.text=CATEGORY_TIPS[category]+("\nEnsaio sem custos." if practice else "\nRegistre para aplicar.")
     review_button.text=("Concluir ensaios" if level==DATA.REHEARSALS.size()-1 else "Próximo ensaio") if accepted else ("Conferir" if practice else "Conferir e registrar")
     save_button.text="Guardar e sair" if practice else "Guardar rascunho"
     exit_button.visible=not practice
@@ -347,6 +380,7 @@ func _input(event: InputEvent) -> void:
     var k: int=event.physical_keycode if event.physical_keycode!=0 else event.keycode
     if k>=KEY_1 and k<=KEY_5: select_category(k-KEY_1)
     elif k in [KEY_Q,KEY_W,KEY_E,KEY_R]: select_option([KEY_Q,KEY_W,KEY_E,KEY_R].find(k))
+    elif k==KEY_Z: toggle_zoom()
     elif k==KEY_ENTER or k==KEY_KP_ENTER: review()
     elif k==KEY_ESCAPE: cancel()
     else: return

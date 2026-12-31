@@ -174,12 +174,12 @@ func _install_menu_music() -> void:
 
     # Navegadores podem bloquear autoplay. Um toque/clique no botao
     # inicia a musica sem depender de permissao de reproducao automatica.
-    if not OS.has_feature("web"):
+    if not OS.has_feature("web") and DisplayServer.get_name()!="headless":
         menu_music.play()
         music_button.text = "SILENCIAR MÚSICA"
 
 func _toggle_menu_music() -> void:
-    if not is_instance_valid(menu_music):
+    if not is_instance_valid(menu_music) or DisplayServer.get_name()=="headless":
         return
     if menu_music.playing:
         menu_music.stop()
@@ -409,3 +409,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and modal_overlay.visible:
         _close_modal()
         get_viewport().set_input_as_handled()
+
+func _exit_tree() -> void:
+    if is_instance_valid(menu_music):
+        menu_music.stop()
+        menu_music.stream=null

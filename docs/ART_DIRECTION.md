@@ -40,3 +40,13 @@ canteiro seco, vassoura, regador e pingente mágico reforçam a leitura.
 PNGs transparentes e WEBPs recortados individualmente, sem textos
 embutidos. Os sprites de personagens e as abóboras Asas do Medo já
 aprovados são preservados.
+
+## Entrega 30 — Capela do Último Adeus
+O conjunto vinho, dourado e violeta dos vitrais e mobiliário foi preservado.
+Quatro novos vasos baixos e quatro luminárias mais baixas ladeiam o caixão,
+diferenciando as estações altas laterais. Sombras suaves se ancoram nos pés
+dos móveis; a luminosidade radial e a oscilação sutil não obscurecem o
+jogador. As vistas laterais de Anselmo substituem o uso da frente quando
+ele olha para os lados; os visitantes anônimos voltam-se ao altar na
+cerimônia. Arte original em 12 PNGs transparentes. As texturas aprovadas
+de instrumentos, personagens frontais, caixões e retratos permanecem.
