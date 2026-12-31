@@ -293,7 +293,7 @@ func go(next: int) -> void:
     var full_spread := _asset(str(item.get("spread","")))
     if full_spread==null and index==0 and not urn_book:
         full_spread = _asset(ASSET_DIR+"duplas/capa_fechada.webp",path)
-    elif full_spread==null and bool(item.get("editorial",false)) and not bool(item.get("preview",true)):
+    elif full_spread==null and bool(item.get("editorial",false)) and not bool(item.get("preview",true)) and not bool(item.get("native_layout",false)):
         full_spread = _asset(path)
     spread.texture = full_spread
     spread.visible = full_spread!=null
@@ -326,15 +326,15 @@ func _toggle_back() -> void:
     section.text = "CONTRACAPA"
     details.text = "Santa Mortalha\nToda memória merece respeito.\nCatálogo de produtos e serviços funerários. Valores fictícios."
     art.texture = null
-    # Cada publicação possui identidade própria. O Empório continua com
-    # a arte neutra enquanto a sua contracapa definitiva não estiver instalada.
+    # Cada publicação possui identidade própria, com uma contracapa nativa
+    # caso não exista uma dupla editorial externa.
     var back_path := ASSET_DIR+"duplas/contracapa_urnas.webp" if urn_book else ASSET_DIR+"duplas/contracapa.webp"
     spread.texture = _asset(back_path) if urn_book else _asset(back_path,ASSET_DIR+"contracapa_fallback.svg")
     spread.visible = spread.texture!=null
     paper.visible = not spread.visible
     body.visible = not spread.visible
     if urn_book and not spread.visible:
-        art.texture = _asset(ASSET_DIR+"urn_cover.svg")
+        art.texture = _asset(ASSET_DIR+"urn_editorial/contracapa.png",ASSET_DIR+"urn_cover.svg")
         details.text = "Empório das Últimas Coisas • Santa Mortalha\n\nCada lembrança tem a sua história.\n\nConheça as opções com calma, respeite a vontade de cada família e consulte os serviços em separado. Valores fictícios."
     transaction.visible = false
     notice.text = ""

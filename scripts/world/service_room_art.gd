@@ -4,7 +4,9 @@ extends Node2D
 ## permanecem no InteriorCatalog e ficam à frente dos objetos.
 const OCCLUSION = preload("res://scripts/world/chapel_occlusion.gd")
 const COFFIN_ART = preload("res://scripts/world/chapel_coffin_art.gd")
+const URNS = preload("res://scripts/systems/urn_catalog.gd")
 const CONFIG := {
+    "fornecedor":{"folder":"emporio","agent":"gervasio","label":"GERVÁSIO","catalog":"office/bookshelf.png","wall_top":0.30},
     "hospital":{"folder":"hospital","station":"reception.png","agent":"penelope","label":"DRA. PENÉLOPE","catalog":"office/bookshelf.png","wall_top":0.34},
     "garagem":{"folder":"garage","station":"workbench.png","agent":"arquimedes","label":"ARQUIMEDES","catalog":"maintenance/toolrack.png","wall_top":0.40},
     "crematorio":{"folder":"crematory","station":"control_desk.png","agent":"cinerio","label":"SEU CINÉRIO","catalog":"office/bookshelf.png","wall_top":0.295},
@@ -20,6 +22,7 @@ var textures: Dictionary = {}
 var customer_label: Label
 var customer_sprite: Sprite2D
 var customer_area: Rect2
+var violeta_holder: Node2D
 var last_foot := Vector2(INF,INF)
 
 static func supports(key: String) -> bool:
@@ -41,7 +44,10 @@ static func props(key: String) -> Array[Dictionary]:
     var cfg: Dictionary = CONFIG[key]
     result.append(prop("board",DIR+"office/cabinet.png",Rect2(194,177,40,25),Vector2(56,76),"CASOS"))
     result.append(prop("catalog",DIR+str(cfg["catalog"]),Rect2(927,213,87,25),Vector2(114,96),"ORIENTAÇÃO"))
-    result.append(prop("station",DIR+str(cfg["folder"])+"/"+str(cfg["station"]),Rect2(390,270,180,48),Vector2(200,112),"RECADOS"))
+    if key=="fornecedor":
+        result.append(prop("station",DIR+"office/desk.png",Rect2(190,275,180,35),Vector2(190,108),"ESTOQUE"))
+    else:
+        result.append(prop("station",DIR+str(cfg["folder"])+"/"+str(cfg["station"]),Rect2(390,270,180,48),Vector2(200,112),"RECADOS"))
     # Acervo aprovado: bancos na recepção, caixa de ferramentas na garagem,
     # armário de registros no crematório. Só as bases impedem a circulação.
     match key:
@@ -53,7 +59,13 @@ static func props(key: String) -> Array[Dictionary]:
             result.append(prop("vehicle",DIR+"garage/parked_hearse.png",Rect2(805,427,218,60),Vector2(245,164),"FROTA"))
         "crematorio":
             result.append(prop("records",DIR+"office/cabinet.png",Rect2(101,437,46,26),Vector2(65,88)))
-            result.append(prop("urn_display",DIR+"crematory/urn_display.png",Rect2(830,444,180,44),Vector2(202,132),"MOSTRUÁRIO"))
+            result.append(showcase("urn_display",Rect2(830,444,180,44),Vector2(202,178),"MOSTRUÁRIO",0))
+        "fornecedor":
+            result.append(showcase("urn_display",Rect2(380,262,150,34),Vector2(155,163),"COLEÇÃO I",0))
+            result.append(showcase("urn_display_2",Rect2(615,262,150,34),Vector2(155,163),"COLEÇÃO II",6))
+            var violet := prop("violeta",STAFF+"violeta/front.png",npc_base(Vector2(570,305)),Vector2(79,108),"SRA. VIOLETA")
+            violet["bottom"]=305.0
+            result.append(violet)
     var agent := prop("agent",STAFF+str(cfg["agent"])+"/front.png",npc_base(AGENT_FEET),Vector2(89,104),str(cfg["label"]))
     agent["bottom"]=AGENT_FEET.y
     result.append(agent)
@@ -63,9 +75,16 @@ static func props(key: String) -> Array[Dictionary]:
     result.sort_custom(func(a:Dictionary,b:Dictionary) -> bool: return float(a["bottom"])<float(b["bottom"]))
     return result
 
-static func solid_rects(key: String) -> Array[Rect2]:
+static func showcase(id: String, base: Rect2, size: Vector2, caption: String, first: int) -> Dictionary:
+    var spec := prop(id,DIR+"emporio/urn_cabinet.png",base,size,caption)
+    spec["urn_first"]=first
+    return spec
+
+static func solid_rects(key: String, violeta_available: bool = false) -> Array[Rect2]:
     var result: Array[Rect2] = []
     for spec in props(key):
+        if spec["id"]=="violeta" and not violeta_available:
+            continue
         result.append(spec["base"])
     return result
 
@@ -89,6 +108,11 @@ func _ready() -> void:
         image.name="Sprite"
         holder.add_child(image)
         var area := _fit_sprite(image,spec,str(spec["path"]))
+        if spec.has("urn_first"):
+            _fill_showcase(holder,area,int(spec["urn_first"]))
+        if spec["id"]=="violeta":
+            violeta_holder=holder
+            holder.visible=false
         var caption := str(spec["caption"])
         if not caption.is_empty():
             var label := Label.new()
@@ -111,6 +135,28 @@ func _ready() -> void:
             customer_area=area
         visuals.append({"holder":holder,"sprite":image,"spec":spec,"area":area})
     _update_depth(Vector2(INF,INF))
+
+# Três modelos por prateleira, usando a mesma textura dos produtos da revista.
+# As posições normalizadas acompanham o encaixe do gabinete.
+func _fill_showcase(holder: Node2D, area: Rect2, first: int) -> void:
+    for i in range(6):
+        var id: String = str(URNS.URNS[first+i]["id"])
+        var tex := _texture(URNS.product_art(id))
+        if tex==null:
+            continue
+        var urn := Sprite2D.new()
+        urn.name="Urn_"+id
+        urn.texture=tex
+        var x := 0.26+0.24*float(i%3)
+        var y := 0.37 if i<3 else 0.70
+        var side := minf(area.size.x*0.24,area.size.y*0.28)
+        urn.scale=Vector2.ONE*side/tex.get_size().x
+        urn.position=area.position+area.size*Vector2(x,y)
+        holder.add_child(urn)
+
+func set_violeta_available(available: bool) -> void:
+    if is_instance_valid(violeta_holder):
+        violeta_holder.visible=available
 
 func _texture(path: String) -> Texture2D:
     if not textures.has(path):

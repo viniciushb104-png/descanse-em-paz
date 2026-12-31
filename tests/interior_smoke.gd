@@ -115,7 +115,7 @@ func _run() -> void:
             if action=="magazine_read_urns" and not ResourceLoader.exists(expected_back,"Texture2D"):
                 # Sem a arte dupla final, o Empório tem contracapa nativa
                 # própria, e nunca reutiliza a contracapa da Umbra.
-                back_ok = not game.magazine_view.spread.visible and game.magazine_view.paper.visible and game.magazine_view.body.visible and game.magazine_view.heading.text=="Empório das Últimas Coisas" and game.magazine_view.art.texture!=null and game.magazine_view.art.texture.resource_path.ends_with("/urn_cover.svg")
+                back_ok = not game.magazine_view.spread.visible and game.magazine_view.paper.visible and game.magazine_view.body.visible and game.magazine_view.heading.text=="Empório das Últimas Coisas" and game.magazine_view.art.texture!=null and game.magazine_view.art.texture.resource_path.ends_with("/urn_editorial/contracapa.png")
             if not game.magazine_view.back_visible or not back_ok or game.magazine_view.select_button.visible or game.magazine_view.transaction.visible:
                 push_error("Contracapa incorreta ou transacional: "+action)
                 quit(121)

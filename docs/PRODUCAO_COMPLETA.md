@@ -182,3 +182,40 @@ o último bilhete de Teodoro. Não reiniciar a produção já integrada.
 Validação final local: **28/28** scripts de teste aprovados (incluindo
 `urn_magazine_smoke.gd`), sem falhas, com XDG_DATA_HOME isolado por teste.
 A importação e `tools/check_resources.py` também passaram.
+
+## Entrega 16 — Empório das Últimas Coisas e identidade editorial
+
+- Nove imagens novas: arquitetura 1152×648 (WebP), gabinete vazio,
+  dois sprites de atendentes, dois retratos e três ilustrações editoriais.
+  São recursos originais, com transparência nos elementos móveis; os
+  quatro recortes dos personagens correspondem à mesma prancha de arte.
+- O Empório recebe um interior próprio de madeira, ouro, violeta e
+  verde-petróleo. Dois gabinetes expõem as 12 urnas a partir dos sprites
+  do catálogo (sem cópias de produtos e sem consumo de estoque).
+  O crematório mostra seis amostras e permite consultar todos os modelos
+  em modo somente leitura, diretamente com Cinério.
+- Os pontos antigos, a mesa de revistas, as missões, os preços e os saves
+  não foram substituídos. A base de Violeta só ocupa espaço quando ela passa
+  a trabalhar no Empório (case_index >= 3); caso o jogador esteja ali,
+  ele é recolocado em posição caminhável. Antes disso Gervásio atende.
+- Violeta e Gervásio têm retratos nos diálogos. Violeta usa os traços
+  documentados (óculos, vestido violeta e motivo de abóbora), em nova
+  interpretação visual a validar pelo autor. A referência gráfica e a
+  capa aprovadas anteriormente não estavam disponíveis; a capa provisória
+  e o caminho para instalar sua dupla original permanecem intactos.
+- Apresentação de Violeta, entrega, orçamento e contracapa ganham arte
+  própria. Textos continuam nativos, inclusive na ampliação editorial;
+  apenas os produtos possuem operações de compra e oferta.
+- Testes existentes ampliados: inspeção dos 12 sprites no Empório,
+  acessibilidade, promoção de Violeta e seu retrato, consulta livre
+  sem alteração de estado e editoriais da revista. Não há alteração de
+  preços, contabilidade, estados de Celeste, arquitetura de saves ou
+  regras da revista de caixões.
+- A validação automatizada não substitui a inspeção visual do Web/Android.
+  Próximo lote: instalar a capa de origem quando disponível, completar
+  a animação dos atendentes e polir Casa Funerária Umbra, Sala de
+  Conservação e Posto de Fiscalização antes de avançar outros interiores.
+
+Validação local: **28/28** testes aprovados em Godot 4.8, com dados isolados,
+incluindo recursos do gato extraídos tal como na CI. Importação sem erros
+de script, verificador de referências aprovado e `git diff --check` limpo.

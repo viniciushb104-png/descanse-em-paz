@@ -3,6 +3,7 @@ const MAIN=preload("res://scenes/main.tscn")
 const ART=preload("res://scripts/world/service_room_art.gd")
 const CATALOG=preload("res://scripts/world/interior_catalog.gd")
 const STORY=preload("res://scripts/systems/last_ticket.gd")
+const URNS=preload("res://scripts/systems/urn_catalog.gd")
 const STORE=preload("res://scripts/systems/save_store.gd")
 
 func _initialize() -> void:
@@ -122,6 +123,59 @@ func _run() -> void:
         if not game.rooms.service_solids.is_empty() or game.has_node("InteriorLayer/RoomArtwork"):
             _fail("Arte ou colisões permaneceram fora da sala.")
             return
+    # Empório: dois gabinetes contendo os 12 modelos reais, sem duplicatas.
+    _visit(game,"fornecedor")
+    await process_frame
+    var emporio: Node2D=game.get_node("InteriorLayer/RoomArtwork")
+    if emporio.architecture()==null or emporio.architecture().get_size()!=Vector2(1152,648) or not _accessible(game,"fornecedor"):
+        _fail("Arquitetura ou circulação do Empório inválida.")
+        return
+    var displayed: Dictionary={}
+    for cabinet in ["urn_display","urn_display_2"]:
+        for child in emporio.get_node(cabinet).get_children():
+            if not str(child.name).begins_with("Urn_"):
+                continue
+            var id: String=str(child.name).trim_prefix("Urn_")
+            if displayed.has(id) or child.texture==null or child.texture.resource_path!=URNS.product_art(id):
+                _fail("Urna duplicada ou incorreta no mostruário: "+id)
+                return
+            displayed[id]=true
+    if displayed.size()!=12 or emporio.violeta_holder.visible or game.rooms.service_solids!=ART.solid_rects("fornecedor",false):
+        _fail("Exposição incompleta ou Violeta antecipada na campanha.")
+        return
+    _click_point(game,"violeta")
+    if game.dialog_portrait.identity.get("id","")!="gervasio" or game.dialog_portrait.portrait_texture==null:
+        _fail("Balcão inicial não usa retrato de Gervásio.")
+        return
+    game.rooms.case_index=3
+    game.rooms.update_client()
+    if not emporio.violeta_holder.visible or game.rooms.service_solids!=ART.solid_rects("fornecedor",true) or not _accessible(game,"fornecedor"):
+        _fail("Promoção ou circulação de Violeta inconsistente.")
+        return
+    _click_point(game,"violeta")
+    if game.dialog_portrait.identity.get("id","")!="client_03" or game.dialog_portrait.portrait_texture==null:
+        _fail("Retrato da Violeta ausente.")
+        return
+    _click_point(game,"magazine_table")
+    if not game.dialogue_open:
+        _fail("Mesa de revistas inacessível.")
+        return
+    game.rooms.case_index=campaign
+    game._close()
+    game.rooms.leave()
+    _visit(game,"crematorio")
+    var urns_before: Dictionary=game.rooms.urn_stock.duplicate(true)
+    _click_point(game,"service_urn_display")
+    game._on_choice("urn_showcase_browse")
+    if game.magazine_view==null or not game.magazine_view.urn_book or game.magazine_view.mode!="browse" or game.magazine_view.index!=2 or game.magazine_view.select_button.visible:
+        _fail("Consulta do crematório deixou de ser somente leitura.")
+        return
+    game.magazine_view.go(13)
+    if game.magazine_view.select_button.visible or game.rooms.urn_stock!=urns_before or game.rooms.inventory!=stock or game.money!=cash or game.rooms.cremation_referral!=cremation:
+        _fail("Consulta do crematório alterou estoque, caixa ou missão.")
+        return
+    game._close()
+    game.rooms.leave()
     # A missão é opcional e tem ordem de locais, escolhas e recompensa única.
     _visit(game,"garagem")
     _click_point(game,"service_note")
@@ -190,5 +244,5 @@ func _run() -> void:
     game.queue_free()
     await process_frame
     STORE.clear()
-    print("SERVICE ROOMS OK: três cenários, colisões, acessos e missão opcional com persistência e recompensa única.")
+    print("SERVICE ROOMS OK: quatro cenários, 12 urnas, colisões, acessos e missão opcional com persistência e recompensa única.")
     quit(0)

@@ -71,9 +71,19 @@ func _run() -> void:
     if view==null or not view.urn_book or view.index!=0:
         _fail("Revista do Empório não abriu pela capa.")
         return
+    for idx in [1,14,15]:
+        view.go(idx)
+        if view.art.texture==null or not view.body.visible or view.spread.visible or not view.editorial_button.visible or view.select_button.visible:
+            _fail("Editorial sem arte, texto nativo ou ampliação.")
+            return
+        view._open_editorial()
+        if not is_instance_valid(view.editorial_overlay):
+            _fail("Ampliação editorial não abriu.")
+            return
+        view._close_editorial()
     view.go(1)
     view._toggle_back()
-    if not view.back_visible or view.select_button.visible:
+    if not view.back_visible or view.select_button.visible or view.art.texture==null or not view.art.texture.resource_path.ends_with("/urn_editorial/contracapa.png"):
         _fail("Contracapa não é leitura independente.")
         return
     view._toggle_back()

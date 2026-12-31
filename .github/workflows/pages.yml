@@ -165,7 +165,7 @@ jobs:
       - name: Validar revista de urnas, estoque, orçamento e 12 sprites
         run: XDG_DATA_HOME="$RUNNER_TEMP/test-urn-magazine" bash tools/run_smoke.sh res://tests/urn_magazine_smoke.gd
 
-      - name: Testar hospital, garagem, crematório e missão O Último Bilhete
+      - name: Testar hospital, garagem, crematório, Empório e missão O Último Bilhete
         run: XDG_DATA_HOME="$RUNNER_TEMP/test-service-rooms" bash tools/run_smoke.sh res://tests/service_rooms_smoke.gd
 
       - name: Exportar versao Web sem threads

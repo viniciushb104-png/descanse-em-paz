@@ -138,6 +138,13 @@ func apply_room() -> void:
 func update_client() -> void:
     if not inside():
         return
+    if room=="fornecedor":
+        var art: Node2D = game().get_node("InteriorLayer").room_art
+        if is_instance_valid(art) and art.has_method("set_violeta_available"):
+            art.set_violeta_available(case_index>=3)
+        service_solids=SERVICE_ART.solid_rects(room,case_index>=3)
+        if not game().can_player_stand(game().player.global_position):
+            game().player.global_position=game().nearest_safe_position(game().player.global_position)
     var next: Dictionary = CASES.active(case_index)
     if next.is_empty() or str(next["room"]) != room:
         game().get_node("InteriorLayer").set_customer("VISITANTE","calmo")
@@ -243,7 +250,7 @@ func interact(id: String) -> void:
                 game()._show_character("Arquimedes Ossário","O carro está descansando entre viagens. Podemos fazer um percurso de treino, sem cobrar nem alterar os serviços autorizados.", "motorista",[{"text":"Treinar direção","action":"drive_training"},{"text":"Voltar","action":"close"}])
         "service_urn_display":
             if room=="crematorio":
-                game()._show_character("Seu Cinério Brasa","O mostruário apresenta apenas modelos de memória. A escolha pertence à família; nenhum artigo pode ser reservado aqui sem a ordem conferida. Gervásio e Violeta cuidam do acervo no Empório.", "crematorio",[{"text":"Consultar encaminhamentos","action":"cremation_triage"},{"text":"Voltar","action":"close"}])
+                game()._show_character("Seu Cinério Brasa","O mostruário apresenta apenas modelos de memória. A escolha pertence à família; nenhum artigo pode ser reservado aqui sem a ordem conferida. Gervásio e Violeta cuidam do acervo no Empório.", "crematorio",[{"text":"Folhear os 12 modelos","action":"urn_showcase_browse"},{"text":"Consultar encaminhamentos","action":"cremation_triage"},{"text":"Voltar","action":"close"}])
         "agent":
             if room == "fornecedor":
                 stock_menu()
@@ -1053,6 +1060,11 @@ func handle_choice(action: String) -> bool:
             return true
         "violeta_menu":
             violet_menu()
+            return true
+        "urn_showcase_browse":
+            if room=="crematorio":
+                var stock := URNS.normalize(urn_stock,int(inventory.get("urna",0)))
+                game().open_magazine(MAGAZINE.urn_pages(stock),"Cinzas & Cia • Consulta livre","browse",2)
             return true
         "urn_browse":
             open_urn_magazine()
