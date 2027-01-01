@@ -2,7 +2,7 @@ name: Compilar Godot e publicar no GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, "validacao/**"]
   workflow_dispatch:
 
 permissions:
@@ -11,7 +11,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: godot-pages
+  group: godot-pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -222,6 +222,12 @@ jobs:
       - name: Testar atlas e sinalização municipal
         run: XDG_DATA_HOME="$RUNNER_TEMP/test-town-map" bash tools/run_smoke.sh res://tests/town_map_smoke.gd
 
+      - name: Testar o modelo e a interface do Caderno de Ofícios
+        run: XDG_DATA_HOME="$RUNNER_TEMP/test-merits-model" bash tools/run_smoke.sh res://tests/merits_model_smoke.gd
+
+      - name: Testar a integração dos medalhões ao expediente
+        run: XDG_DATA_HOME="$RUNNER_TEMP/test-merits-integration" bash tools/run_smoke.sh res://tests/merits_integration_smoke.gd
+
       - name: Exportar versao Web sem threads
         run: |
           set -euo pipefail
@@ -275,12 +281,16 @@ jobs:
       - name: Empacotar sprites do atlas e sinalização
         run: python3 tools/build_town_map_pack.py build/web/downloads/Asas_do_Medo_Atlas_Santa_Mortalha_33.zip
 
+      - name: Empacotar os medalhões de Santa Mortalha
+        run: python3 tools/build_merits_pack.py build/web/downloads/Asas_do_Medo_Medalhoes_Santa_Mortalha_34.zip
+
       - name: Preparar GitHub Pages
         uses: actions/upload-pages-artifact@v3
         with:
           path: build/web
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     name: Publicar demo
     environment:
       name: github-pages

@@ -70,3 +70,10 @@ estado, transparência e comportamento. Teste visual no aparelho físico,
 - [x] Verificação dos destinos, layout, pausa, marca e preservação de estado.
 - [ ] Playtest visual interativo e multitoque em Android físico; ajustar
   legibilidade e sinalização conforme a experiência real do jogador.
+
+### Entrega 34 — reconhecimento visual e progressão dos ofícios
+- [x] Seis medalhões, 19 registros e leitura compatível com o save legado.
+- [x] Caderno ilustrado, integração com atlas, diário e resultados.
+- [x] Feedback visual breve em três minigames sem alterar regras.
+- [x] Testes de modelo, layout e integração incluídos na CI.
+- [ ] Teste visual e multitoque em Android físico.

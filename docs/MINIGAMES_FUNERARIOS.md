@@ -340,3 +340,19 @@ Hospital/Caminho da Ficha, garagem/frota, Clotilde/maquete cultural, capela,
 crematório, fiscalização, Empório, Escritório e as aventuras dos memoriais.
 Consultar e marcar não equivale a iniciar o serviço ou completar a missão.
 A disponibilidade e os requisitos continuam nos NPCs e sistemas originais.
+
+### Caderno ilustrado — Entrega 34
+| Núcleo | Atividades registradas |
+| --- | --- |
+| Registros | Estoque, arquivo, finanças |
+| Jardim | Memórias, Guardiões do Jardim, maquete de Osvaldo |
+| Última viagem | Oficina da Última Viagem, translado |
+| Último adeus | Caminho da Ficha, flores, ensaio da capela |
+| Lembranças | Bancada de Clotilde, memorial, viveiro, livro dos ausentes e conferência da jornada de Celeste |
+| Meia-noite | Fantasma Fora do Lugar, Plantão da Meia-Noite, cripta |
+
+Completar um conjunto dá um medalhão simbólico. Nenhum medalhão altera a
+economia, os casos ou as autorizações. O progresso real dos exercícios
+continua a determinar os acessos. Os 19 registros observam resultados
+existentes, inclusive as melhores notas já salvas, sem atribuir notas
+retrospectivas aos registros legados quando não existe nota.

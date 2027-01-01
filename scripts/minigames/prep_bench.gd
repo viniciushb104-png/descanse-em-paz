@@ -56,12 +56,14 @@ func place(bin: int) -> bool:
     if ended or selected<0 or placed.has(selected) or bin<0 or bin>=3: return false
     if items()[selected]["bin"]!=bin:
         _message("Este objeto não pertence a esse destino. "+str(DATA.RULES[bin]),true)
+        if bin<bins.size(): UI.pulse(bins[bin],false)
         return false
     placed[selected]=bin
     selected=-1
     checkpointed.emit(snapshot())
     _refresh()
     _message("Destino correto. "+("Bancada conferida!" if placed.size()==items().size() else "Continue organizando a maquete."))
+    if bin<bins.size(): UI.pulse(bins[bin])
     return true
 
 func _message(words: String, warning:=false) -> void:

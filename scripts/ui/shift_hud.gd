@@ -28,6 +28,7 @@ var compliance_label: Label
 var navigation_card: Panel
 var navigation_label: Label
 signal map_requested
+signal caderno_requested
 signal navigation_clear_requested
 signal diary_requested
 signal menu_requested
@@ -129,6 +130,7 @@ func _ready() -> void:
     _button("Menu",137,90,menu_requested)
     _button("Resgatar · R",235,134,rescue_requested)
     _button("Atlas · M",377,112,map_requested,"map")
+    _button("Caderno · C",497,142,caderno_requested,"diary")
     navigation_card=_panel(Rect2(12,158,370,48),"DestinoMarcado")
     _icon(navigation_card,"map",Rect2(6,9,30,30))
     navigation_label=_text(navigation_card,Rect2(42,5,278,38),15,Color("#bdebd8"),true)

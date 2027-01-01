@@ -67,12 +67,14 @@ func stamp(hold: bool) -> bool:
     if not _marks_match() or hold!=(not expected.is_empty()):
         mistakes+=1
         _message("Ainda não confere. Marque somente os campos divergentes e use o carimbo correspondente. Tente novamente.")
+        UI.pulse(hold_button if hold else ok_button,false)
         if is_instance_valid(count):
             count.text=_counter()
         return false
     resolved=true
     _refresh_marks()
     _message(str(DATA.CASES[dossier]["lesson"]))
+    UI.pulse(hold_button if hold else ok_button)
     return true
 
 func next_dossier() -> void:

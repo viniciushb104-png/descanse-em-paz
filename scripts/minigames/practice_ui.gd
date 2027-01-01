@@ -68,3 +68,24 @@ static func layout(parent: Control) -> VBoxContainer:
     box.add_theme_constant_override("separation",7)
     margins.add_child(box)
     return box
+
+## Confirmação visual curta, sem alterar layout/estado ou capturar o toque.
+## O texto continua sendo a fonte do diagnóstico, não apenas a cor.
+static func pulse(target: Control,accepted: bool=true)->void:
+    if not is_instance_valid(target) or not target.is_inside_tree(): return
+    var prior:=target.get_node_or_null("PracticePulse")
+    if is_instance_valid(prior):
+        target.remove_child(prior)
+        prior.queue_free()
+    var accent:=GREEN if accepted else Color("#e8ad79")
+    var ring:=Panel.new()
+    ring.name="PracticePulse"
+    ring.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    var frame:=style(Color(accent,0.08),accent,0)
+    frame.set_border_width_all(3)
+    ring.add_theme_stylebox_override("panel",frame)
+    target.add_child(ring)
+    ring.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    var fade:=ring.create_tween()
+    fade.tween_property(ring,"modulate:a",0.0,0.52).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+    fade.tween_callback(ring.queue_free)

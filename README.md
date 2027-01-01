@@ -396,3 +396,22 @@ O mapa foi redesenhado para preservar a leitura visual e o enquadramento dos pre
 - Porta gótica indica destino da transição. A consulta pausa o relógio e
   o personagem, conserva posição, ordens e economia; marca só na sessão.
 - [Pacote dos 12 sprites](https://viniciushb104-png.github.io/descanse-em-paz/downloads/Asas_do_Medo_Atlas_Santa_Mortalha_33.zip) (após publicação).
+
+## Produção completa 34 — O Caderno de Ofícios ilustrado
+- Seis medalhões originais em PNG RGBA (256 × 256), distribuídos em seis
+  núcleos: registros, jardim, frota, acolhimento, memória e fantasia.
+- A coleção de 19 registros reúne as 16 atividades do catálogo, a maquete
+  de Osvaldo, o translado e a conferência documental de Lanternas de Celeste.
+  Cada medalhão exige a conclusão dos respectivos ofícios, sem nova moeda,
+  recompensa, autorização ou certificação. Repetições podem melhorar
+  o registro, mas não duplicam o reconhecimento.
+- Caderno acessível por C, botão desktop, Diário, menu e resultados de treino.
+  O botão Localizar abre o Atlas com a entrada já selecionada; não inicia
+  nem desbloqueia atividades. O relógio e o personagem ficam pausados.
+- Respeita saves existentes: quando só há prova de conclusão passada,
+  exibe registro anterior sem inventar uma nota; permanece o reconhecimento
+  do Primeiro Caderno atribuído por Baltazar no Escritório.
+- Faixa de reconhecimento animada no resultado. Feedback verde ou âmbar,
+  com instrução textual, para recolher/entregar ficha, organizar objetos e
+  carimbar o dossiê; sem bloquear toque ou alterar as regras.
+- [Pacote dos seis medalhões](https://viniciushb104-png.github.io/descanse-em-paz/downloads/Asas_do_Medo_Medalhoes_Santa_Mortalha_34.zip) (após publicação).

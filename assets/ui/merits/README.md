@@ -1,0 +1,2 @@
+# Medalhões do Caderno de Ofícios — entrega 34
+Seis PNGs RGBA de 256 × 256 pixels, com fundo transparente. Arte original gerada com IA para Asas do Medo, direção artística Vinicius Diniz Rosa: registros (livro, pena e moedas), jardim (pás e flores), frota (carro funerário), acolhimento (lírio e vela), lembranças (urna e borboleta), fantasia (abóbora alada). O jogo colore os medalhões conquistados e indica em texto o progresso dos demais. Não são certificações reais.

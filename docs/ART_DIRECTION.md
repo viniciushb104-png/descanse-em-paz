@@ -78,3 +78,12 @@ a abóbora laranja e asas. A luz é radial e compartilhada; o efeito e as três
 abóboras animadas são limitados à vizinhança visível. Preservar fachadas,
 dimensões, rotas e NPCs já finalizados. Não confundir a marca opcional com
 a missão nem tratar o desenho esquemático como percurso de navegação.
+
+### Entrega 34 — reconhecimento de ofícios
+As seis medalhas de arte gótica (ouro envelhecido, ameixa, âmbar,
+verde-petróleo e violeta) compartilham a moldura municipal. A abóbora alada
+identifica apenas o núcleo de fantasia. Medalhões incompletos ficam
+atenuados e apresentam contagem textual; os conquistados exibem a arte
+integral. O reconhecimento utiliza uma faixa fora das escolhas de diálogo
+e sem capturar cliques. Confirmacões de ações usam um contorno breve com
+texto existente, sem piscar a tela nem exigir percepção de cor.

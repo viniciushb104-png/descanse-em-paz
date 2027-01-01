@@ -2,6 +2,13 @@ extends Node2D
 ## Vertical slice 0.1: exploracao, documentacao, finanças e manutencao.
 ## Os valores sao ficticios; requisitos reais variam conforme municipio e servico.
 
+const MERITS=preload("res://scripts/systems/practice_merits.gd")
+const CADERNO=preload("res://scripts/ui/practice_caderno.gd")
+const MERIT_FEEDBACK=preload("res://scripts/ui/merit_feedback.gd")
+var caderno_layer: CanvasLayer
+var caderno_view: Control
+var merit_feedback: Control
+var last_practice_task: String=""
 const ACTIVITY_CATALOG = preload("res://scripts/systems/activity_catalog.gd")
 const ACTIVITY_GAME = preload("res://scripts/minigames/district_activity.gd")
 const STOCK_WORKSHOP = preload("res://scripts/minigames/stock_workshop.gd")
@@ -185,7 +192,7 @@ func _process(delta: float) -> void:
     _refresh_ui()
 
 func _unhandled_key_input(event: InputEvent) -> void:
-    if is_instance_valid(map_view): return
+    if is_instance_valid(map_view) or is_instance_valid(caderno_view): return
     if is_instance_valid(magazine_view):
         if event is InputEventKey and event.pressed and not event.echo:
             magazine_view.keyboard(event.keycode)
@@ -206,6 +213,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
         return
     if dialogue_open and event.keycode in [KEY_ENTER,KEY_KP_ENTER] and options_box.get_child_count() == 1:
         (options_box.get_child(0) as Button).pressed.emit()
+        get_viewport().set_input_as_handled()
+        return
+    if event.keycode == KEY_C and not dialogue_open:
+        _open_caderno()
         get_viewport().set_input_as_handled()
         return
     if event.keycode == KEY_M and not dialogue_open:
@@ -277,7 +288,7 @@ func _open_journal() -> void:
     var alternative: String = "\n\nMISSÃO ALTERNATIVA — Lanternas de Celeste\n"+rooms.referral_hint() if rooms.case_index>=3 else ""
     alternative += "\n\nMISSÃO ALTERNATIVA — "+rooms.LAST_TICKET.TITLE+"\n"+rooms.LAST_TICKET.hint(rooms.ticket_step)
     alternative += "\n\nMISSÃO ALTERNATIVA — "+rooms.OPEN_DAY.TITLE+"\n"+rooms.OPEN_DAY.hint(rooms.open_day_step)
-    _show("DIÁRIO DE SANTA MORTALHA", "Objetivo atual:\n" + mission + "\n\nAtendimentos concluídos: %d/20." % rooms.case_index + work_note + alternative + "\n\nCADERNO DE OFÍCIOS\n"+practice_note("stock")+"\n"+practice_note("archive")+"\n"+practice_note("patrol")+"\n"+practice_note("garden")+"\n"+osvaldo_rehearsal_note()+"\n"+practice_note("flowers")+"\n"+practice_note("finance")+"\n"+practice_note("workshop")+"\n"+practice_note("handoff")+"\n"+practice_note("prep_bench")+"\n"+driving_note()+"\n"+practice_note("ceremony")+"\n"+practice_note("restore")+"\n"+practice_note("crypt")+"\n"+practice_commendation_note()+"\n\nOS MISTÉRIOS DA NECRÓPOLE\n"+_expansion_note()+"\n\nConsulte os atendentes e o Arquivo Legal no escritorio. Os valores sao ficticios.", [{"text":"Atividades de Santa Mortalha","action":"activities"},{"text":"Galeria de retratos (teste)","action":"portrait_gallery"},{"text":"Fechar diário","action":"close"}])
+    _show("DIÁRIO DE SANTA MORTALHA", "Objetivo atual:\n" + mission + "\n\nAtendimentos concluídos: %d/20." % rooms.case_index + work_note + alternative + "\n\nCADERNO DE OFÍCIOS\n"+practice_note("stock")+"\n"+practice_note("archive")+"\n"+practice_note("patrol")+"\n"+practice_note("garden")+"\n"+osvaldo_rehearsal_note()+"\n"+practice_note("flowers")+"\n"+practice_note("finance")+"\n"+practice_note("workshop")+"\n"+practice_note("handoff")+"\n"+practice_note("prep_bench")+"\n"+driving_note()+"\n"+practice_note("ceremony")+"\n"+practice_note("restore")+"\n"+practice_note("crypt")+"\n"+practice_commendation_note()+"\n\nOS MISTÉRIOS DA NECRÓPOLE\n"+_expansion_note()+"\n\nConsulte os atendentes e o Arquivo Legal no escritorio. Os valores sao ficticios.", [{"text":"Abrir Caderno de Ofícios ilustrado","action":"practice_caderno"},{"text":"Atividades de Santa Mortalha","action":"activities"},{"text":"Galeria de retratos (teste)","action":"portrait_gallery"},{"text":"Fechar diário","action":"close"}])
 func _portrait_gallery() -> void:
     _show("GALERIA DE RETRATOS","Teste visual das expressoes. O progresso e o dinheiro nao serao alterados.",[
         {"text":"Baltazar — contador fantasma","action":"portrait_select_baltazar"},
@@ -389,6 +400,10 @@ func _interact(id: String) -> void:
             _show("Baltazar, o contador fantasma", "Achou que eu só trabalhava lá dentro? Sou fantasma, economizo com portas! Caixa positivo não significa lucro: ainda temos salários, materiais, impostos, manutenção e reservas. Morri esperando uma nota fiscal e continuo conferindo todas.\n\nE por falar em assombração: no meu sonho, as sombras apagaram as lanternas do cemitério. Topa uma ronda mágica?", [{"text":"Organizar as contas","action":"activity_start_finance"},{"text":"Entrar no sonho: Plantão da Meia-Noite","action":"activity_start_patrol"},{"text": "Cuidarei das contas", "action": "close"}])
 
 func _on_choice(action: String) -> void:
+    if action=="practice_caderno":
+        _close()
+        _open_caderno()
+        return
     if action=="town_map":
         _close()
         _open_town_map()
@@ -675,6 +690,7 @@ func _open_pause_menu() -> void:
     if rooms.inside():
         menu_options.append({"text":"Sair do predio","action":"leave_room"})
     menu_options.append({"text":"Consultar atlas municipal","action":"town_map"})
+    menu_options.append({"text":"Caderno de Ofícios","action":"practice_caderno"})
     menu_options.append({"text":"Resgatar personagem","action":"rescue"})
     menu_options.append({"text":"Salvar e ir ao menu inicial","action":"menu_return"})
     _show("PAUSAR EXPEDIENTE","Os mortos podem esperar, mas Baltazar continua de olho nas contas.",menu_options)
@@ -691,6 +707,47 @@ func _rescue_player() -> void:
     _notify("Posição restaurada. Continue explorando!",2.5)
     _save_game()
     _refresh_ui()
+
+func _open_caderno()->void:
+    if dialogue_open or rooms.changing or is_instance_valid(activity_layer) or is_instance_valid(driving_layer) or is_instance_valid(burial_layer) or is_instance_valid(map_layer) or is_instance_valid(magazine_layer) or is_instance_valid(caderno_layer): return
+    if is_instance_valid(burial_field) and burial_field.elapsed>=0.0: return
+    dialogue_open=true
+    player.virtual_direction=Vector2.ZERO
+    player.velocity=Vector2.ZERO
+    player.set_physics_process(false)
+    caderno_layer=CanvasLayer.new()
+    caderno_layer.name="PracticeCadernoLayer"
+    caderno_layer.layer=91
+    add_child(caderno_layer)
+    caderno_view=CADERNO.new()
+    caderno_view.name="PracticeCaderno"
+    caderno_view.setup(MERITS.snapshot(self),practice_commendation,last_practice_task)
+    caderno_layer.add_child(caderno_view)
+    caderno_view.close_requested.connect(_close)
+    caderno_view.locate_requested.connect(_caderno_locate)
+    _refresh_ui()
+
+func _caderno_locate(station: String)->void:
+    if not is_instance_valid(caderno_view): return
+    _close()
+    _open_town_map()
+    if is_instance_valid(map_view):
+        map_view.select_station(station)
+
+func _dismiss_caderno()->void:
+    if not is_instance_valid(caderno_layer): return
+    remove_child(caderno_layer)
+    caderno_layer.queue_free()
+    caderno_layer=null
+    caderno_view=null
+    player.set_physics_process(true)
+    player.virtual_direction=Vector2.ZERO
+    player.velocity=Vector2.ZERO
+
+func _merit_result(id: String,before: Dictionary)->void:
+    last_practice_task=id
+    if is_instance_valid(merit_feedback):
+        merit_feedback.present(MERITS.notice(id,before,MERITS.snapshot(self)))
 
 func _open_town_map() -> void:
     if dialogue_open or rooms.changing or is_instance_valid(activity_layer) or is_instance_valid(driving_layer) or is_instance_valid(burial_layer) or is_instance_valid(magazine_layer) or is_instance_valid(map_layer):
@@ -771,12 +828,16 @@ func _magazine_action(action: String) -> void:
     _on_choice(action)
 
 func _close() -> void:
+    if is_instance_valid(merit_feedback): merit_feedback.reset()
+    _dismiss_caderno()
     _dismiss_town_map()
     _dismiss_magazine()
     dialogue_open = false
     dialog_panel.visible = false
 
 func _show(heading: String, body: String, choices: Array) -> void:
+    if is_instance_valid(merit_feedback): merit_feedback.reset()
+    _dismiss_caderno()
     _dismiss_town_map()
     _dismiss_magazine()
     dialogue_open = true
@@ -936,12 +997,16 @@ func _build_ui() -> void:
     shift_hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     shift_hud.diary_requested.connect(_open_journal)
     shift_hud.map_requested.connect(_open_town_map)
+    shift_hud.caderno_requested.connect(_open_caderno)
     shift_hud.navigation_clear_requested.connect(_clear_navigation)
     shift_hud.menu_requested.connect(_open_pause_menu)
     shift_hud.rescue_requested.connect(_rescue_player)
     status_label=shift_hud.status_label
     objective_label=shift_hud.objective_label
     prompt_label=shift_hud.prompt_label
+    merit_feedback=MERIT_FEEDBACK.new()
+    merit_feedback.name="MeritFeedback"
+    root.add_child(merit_feedback)
 
     # Caixa ornamental como a de Jack: retrato, placa do nome, fala e escolhas.
     # O painel fica na base da tela; a parte superior do mundo continua visivel.
@@ -1092,7 +1157,7 @@ func _refresh_ui() -> void:
     rooms.refresh_urn_display()
     var guide: Dictionary=GUIDANCE.describe(self)
     var mobile: bool=is_instance_valid(mobile_hud) and mobile_hud.touch_enabled
-    var busy: bool=rooms.changing or is_instance_valid(activity_layer) or is_instance_valid(driving_layer) or is_instance_valid(burial_layer) or is_instance_valid(magazine_layer) or is_instance_valid(map_layer)
+    var busy: bool=rooms.changing or is_instance_valid(activity_layer) or is_instance_valid(driving_layer) or is_instance_valid(burial_layer) or is_instance_valid(magazine_layer) or is_instance_valid(map_layer) or is_instance_valid(caderno_layer)
     var playable: bool=not dialogue_open and not busy and (not is_instance_valid(burial_field) or burial_field.elapsed<0.0)
     if is_instance_valid(mobile_hud): mobile_hud.set_playable(playable)
     var prompt: String=""
@@ -1223,6 +1288,7 @@ func _save_osvaldo_rehearsal(progress: Dictionary) -> void:
 
 func _finish_osvaldo_rehearsal(success: bool,quality: int) -> void:
     if not is_instance_valid(osvaldo_rehearsal) or not is_instance_valid(burial_layer): return
+    var merits_before:=MERITS.snapshot(self)
     if success:
         osvaldo_rehearsal_best=maxi(osvaldo_rehearsal_best,clampi(quality,0,100))
         osvaldo_rehearsal_progress.clear()
@@ -1239,7 +1305,10 @@ func _finish_osvaldo_rehearsal(success: bool,quality: int) -> void:
     if success:
         note="Ofício ensaiado: %d%%. Muito bem, chefe! Preparação, cuidado com o espaço e respeito à memória andam juntos." % quality
     note+="\n\nÉ uma representação simbólica do ofício, não um procedimento profissional. Nenhum jazigo, ordem, caixa ou atendimento foi alterado."
-    _show("Seu Osvaldo",note,[_osvaldo_rehearsal_option(),{"text":"Voltar ao expediente","action":"close"}])
+    var choices: Array=[_osvaldo_rehearsal_option(),{"text":"Voltar ao expediente","action":"close"}]
+    if success: choices.append({"text":"Ver Caderno de Ofícios","action":"practice_caderno"})
+    _show("Seu Osvaldo",note,choices)
+    if success: _merit_result("osvaldo_rehearsal",merits_before)
     _refresh_ui()
 
 func _offer_field_job() -> void:
@@ -1315,6 +1384,7 @@ func _start_driving() -> void:
 
 func _driving_finished(success: bool, bumps: int) -> void:
     if not is_instance_valid(driving_layer): return
+    var merits_before:=MERITS.snapshot(self)
     var report: Dictionary=driving_activity.report(success) if is_instance_valid(driving_activity) else {}
     driving_layer.queue_free()
     driving_layer=null
@@ -1346,7 +1416,9 @@ func _driving_finished(success: bool, bumps: int) -> void:
     _save_game()
     var choices: Array=[{"text":"Voltar ao expediente","action":"close"}]
     if not driving_job: choices.push_front({"text":"Repetir treino sem custos","action":"drive_training"})
+    if success: choices.append({"text":"Ver Caderno de Ofícios","action":"practice_caderno"})
     _show("Seu Osvaldo",comment+"\nImpactos: %d | Caixa: R$ %d | Confiança: %+d" % [bumps,balance,trust]+evaluation,choices)
+    if success: _merit_result("translado",merits_before)
 
 func driving_note() -> String:
     if driving_best_pace < 0: return "Translado do Além: "+("treino anterior registrado." if driving_completed else "treine na garagem para conhecer a rota.")
@@ -1373,8 +1445,10 @@ func _activity_menu() -> void:
     var options: Array = []
     for id in ACTIVITY_CATALOG.ACTIVITIES:
         var item: Dictionary = ACTIVITY_CATALOG.ACTIVITIES[id]
-        var suffix := " — ofício treinado" if id in SPECIAL_PRACTICES and practice_mastery.has(id) else (" — retomar" if id in SPECIAL_PRACTICES and practice_checkpoints.has(id) else "")
+        var recorded:=MERITS.task_status(self,id)
+        var suffix := " — ofício registrado" if bool(recorded["done"]) else (" — retomar" if bool(recorded["working"]) else "")
         options.append({"text":str(item["title"])+" | "+str(item["place"])+suffix,"action":"activity_start_"+id})
+    options.push_front({"text":"Abrir Caderno de Ofícios","action":"practice_caderno"})
     options.append({"text":"Voltar","action":"close"})
     _show("Atividades de Santa Mortalha","Treine os desafios livremente. Uma recompensa por atividade remunerada por dia; maquetes de hospital e conservação são gratuitas. As missões principais e a capela continuam independentes.",options)
 
@@ -1445,10 +1519,12 @@ func _start_cremation_records() -> void:
 func _cremation_records_finished(success: bool, quality: int) -> void:
     if not is_instance_valid(activity_layer):
         return
+    var merits_before:=MERITS.snapshot(self)
     activity_layer.queue_free()
     activity_layer=null
     player.set_physics_process(true)
     rooms.cremation_operation_finished(success,quality)
+    if success and bool(MERITS.task_status(self,"cremation_records")["done"]): _merit_result("cremation_records",merits_before)
     _refresh_ui()
 
 func _start_ceremony_plan() -> void:
@@ -1576,6 +1652,7 @@ func _start_activity(id: String) -> void:
 func _activity_finished(success: bool, quality: int, id: String) -> void:
     if not is_instance_valid(activity_layer):
         return
+    var merits_before:=MERITS.snapshot(self)
     activity_layer.queue_free()
     activity_layer=null
     player.set_physics_process(true)
@@ -1583,11 +1660,10 @@ func _activity_finished(success: bool, quality: int, id: String) -> void:
         expansion_done[id] = true
     if success and id=="ghost":
         ghost_phase=0
-    if success and id in SPECIAL_PRACTICES:
-        var old: Variant=practice_mastery.get(id,{})
-        var previous: int=int(old.get("best",0)) if old is Dictionary else 0
+    if success:
+        var previous:=MERITS.quality_saved(practice_mastery.get(id,{}))
         practice_mastery[id]={"best":maxi(clampi(quality,0,100),previous)}
-        practice_checkpoints.erase(id)
+        if id in SPECIAL_PRACTICES: practice_checkpoints.erase(id)
     var item: Dictionary=ACTIVITY_CATALOG.ACTIVITIES[id]
     var reward := 0
     if success and not bool(item.get("practice_only",false)) and int(activity_paid.get(id,-1))!=day:
@@ -1615,7 +1691,7 @@ func _activity_finished(success: bool, quality: int, id: String) -> void:
         summary+="\nEudóxia: As lanternas revelaram a pista das violetas. Siga para o Viveiro, no jardim sudeste. Você é nosso Explorador da Necrópole!"
     if success and id=="ceremony":
         summary+="\nAnselmo: Guardião das Memórias! O carinho está em ouvir cada família. Nenhum atendimento foi alterado."
-    if success and id in SPECIAL_PRACTICES:
+    if success:
         summary+="\nCaderno de ofícios atualizado. Nenhuma ordem de serviço foi liberada automaticamente."
     var choices: Array=[{"text":"Voltar ao expediente","action":"close"}]
     if success and id=="handoff" and rooms.room=="hospital":
@@ -1624,7 +1700,9 @@ func _activity_finished(success: bool, quality: int, id: String) -> void:
         choices.push_front({"text":"Conversar com Clotilde","action":"service_prep_return"})
     if success and id=="workshop":
         choices.push_front({"text":"Treinar translado (opcional)","action":"drive_training"})
+    if success: choices.append({"text":"Ver Caderno de Ofícios","action":"practice_caderno"})
     _show(str(item["title"]),summary+"\n\n"+str(item["lesson"]),choices)
+    if success: _merit_result(id,merits_before)
 
 func _ghost_phase_saved(next_phase: int) -> void:
     ghost_phase=next_phase

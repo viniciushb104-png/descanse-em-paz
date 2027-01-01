@@ -871,7 +871,7 @@ func cremation_operation_finished(success: bool, quality: int) -> void:
         cremation_referral["status"]="ready_delivery"
         cremation_referral["quality"]=quality
         game()._save_game()
-        game()._show("Seu Cinério Brasa","Registros completos. A lembrança está pronta para a entrega à Isadora na Umbra. Qualidade: %d%%. Nada foi cobrado antes do fechamento." % quality,[{"text":"Voltar ao expediente","action":"close"}])
+        game()._show("Seu Cinério Brasa","Registros completos. A lembrança está pronta para a entrega à Isadora na Umbra. Qualidade: %d%%. Nada foi cobrado antes do fechamento." % quality,[{"text":"Ver Caderno de Ofícios","action":"practice_caderno"},{"text":"Voltar ao expediente","action":"close"}])
     else:
         game()._save_game()
         game()._show("Seu Cinério Brasa","Progresso guardado. A urna permanece vinculada à ordem CE-027; retome comigo quando quiser.",[{"text":"Voltar","action":"close"}])

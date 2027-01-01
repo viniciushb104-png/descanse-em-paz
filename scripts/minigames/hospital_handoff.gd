@@ -59,6 +59,7 @@ func move_to(p: Vector2i) -> bool:
         _message("Acesso fechado no mapa de treino. Procure outra rota.",true)
         return false
     cell=p
+    var picked:=kind=="F" and not held
     var words:="Mantenha a ficha fechada e siga até o destino indicado."
     if kind=="F" and not held:
         held=true
@@ -75,12 +76,16 @@ func move_to(p: Vector2i) -> bool:
     checkpointed.emit(snapshot())
     _refresh()
     _message(words)
+    if (picked or delivered) and not tiles.is_empty():
+        UI.pulse(tiles[cell.y*7+cell.x])
+        UI.pulse(bag)
     return true
 
 func _message(words: String, warning:=false) -> void:
     if is_instance_valid(status):
         status.text=words
         status.add_theme_color_override("font_color",Color("#f1bd95") if warning else UI.GREEN)
+        if warning: UI.pulse(status,false)
 
 func advance() -> void:
     if ended or not delivered: return
